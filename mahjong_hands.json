@@ -3,9 +3,9 @@
   "year": 2026,
   "sections": [
     {
-      "name": "Year",
+      "name": "2026",
       "hands": [
-        { "name": "Year mix", "pattern": "FF 2026/1 2222/2 6666/3", "concealed": false, "points": 25 }
+        { "name": "Row 1", "pattern": "222/1 000/1 2222/2 6666/2", "concealed": false, "points": 25 }
       ]
     },
     {
