@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2f6fed">
 <title>BoltForge</title>
 <style>
 :root{--bg:#f4f5f8;--panel:#ffffff;--ink:#1d2330;--mute:#5d6577;--line:#d9dde6;--accent:#2f6fed;--accent-ink:#fff;--field:#f1f3f8;--stage:#e6e9f0}
@@ -25,7 +27,7 @@ button:disabled{opacity:.45;cursor:default}
 .filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .colorbox{display:flex;align-items:center;gap:6px}
 .colorbox input[type=color]{width:34px;height:30px;padding:0;border:1px solid var(--line);border-radius:6px;background:none}
-.colorbox input[type=text]{width:88px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field)}
+.colorbox input[type=text]{width:100px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field)}
 main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(300px,400px) 1fr}
 #controls{overflow:auto;padding:12px 14px 40px;background:var(--panel);border-right:1px solid var(--line)}
 .stage{position:relative;min-height:260px;background:var(--stage)}
@@ -56,28 +58,77 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(300px,400px) 
 .item b{display:block;font-size:12.5px;overflow-wrap:anywhere}
 .item .row{display:flex;gap:6px;align-items:center;margin-top:6px}.item .cnt{min-width:32px;text-align:center}
 #toast{font-size:12px;color:var(--mute)}
-@media (max-width:760px){main{grid-template-columns:1fr;grid-template-rows:46vh 1fr}.stage{order:-1}#controls{border-right:0;border-top:1px solid var(--line)}}
+@media (max-width:760px){.stage{order:-1}#controls{border-right:0;border-top:1px solid var(--line)}}
+
+#gl{top:0;left:0;right:0;bottom:0}
+#nogl{position:absolute;left:16px;right:16px;top:40%;text-align:center;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+header{padding-top:max(8px,env(safe-area-inset-top));padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+details.more{position:relative}
+details.more summary{list-style:none;cursor:pointer;background:var(--field);border:1px solid var(--line);border-radius:7px;padding:6px 11px;display:none}
+details.more summary::-webkit-details-marker{display:none}
+.morebody{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.exports{display:flex;gap:8px}
+.short{display:none}
+.mobileonly{display:none}
+input,select,textarea{font-size:16px}
+body{height:100vh;height:100dvh}
+@media (max-width:760px){
+  header{gap:6px 8px;padding-bottom:6px}
+  header h1{font-size:16px;margin-right:0}
+  #toast{display:none}
+  button{min-height:40px}
+  .tabs button{padding:6px 14px}
+  #addPlate{padding:6px 9px;font-size:13px}
+  details.more summary{display:block;min-height:40px;line-height:26px}
+  .mobileonly{display:inline-block}
+  body.hide3d .stage{display:none}
+  body.hide3d main{grid-template-rows:1fr}
+  #viewToggle{padding:6px 9px;font-size:13px;margin-left:auto}
+  #viewToggle+details.more{margin-left:0}
+  .long{display:none}.short{display:inline}
+  .grow{display:none}
+  .morebody{display:none;position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 58px);z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:0 8px 28px rgba(0,0,0,.28)}
+  details.more[open] .morebody{display:flex}
+  .exports{position:fixed;left:0;right:0;bottom:0;z-index:4;padding:10px max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:var(--panel);border-top:1px solid var(--line)}
+  .exports button{flex:1;min-height:46px;font-size:16px}
+  main{grid-template-columns:1fr;grid-template-rows:42vh 1fr;grid-template-rows:42dvh 1fr}
+  #controls{padding:10px 12px calc(86px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+  .field{grid-template-columns:1fr 112px 26px;margin:7px 0}
+  .field input,.field select{padding:9px 8px;min-height:40px}
+  .check{margin:10px 0;min-height:32px}
+  .check input{width:22px;height:22px}
+  .cards{gap:8px}
+  .card{padding:6px 3px;min-height:112px}
+  .viewbtns{right:6px;top:6px;gap:5px}
+  .viewbtns button,.viewbtns label{min-height:32px;padding:3px 8px}
+  .hud{bottom:6px;font-size:11px}
+  .group{padding:8px 11px 12px}
+  .kind .seg button{min-height:44px}
+}
 </style>
 </head>
 <body>
 <header>
   <h1>BoltForge</h1>
   <div class="tabs"><button id="modePart" class="on">Part</button><button id="modePlate">Plate</button></div>
-  <button id="addPlate" title="Put this part on the plate (up to 10 parts)">Add to plate</button>
+  <button id="addPlate" title="Put this part on the plate (up to 10 parts)"><span class="long">Add to plate</span><span class="short">+ Plate</span></button>
   <span id="toast"></span>
   <span class="grow"></span>
-  <div class="colorbox"><input type="color" id="colorPick" value="#c7ccd6" aria-label="Part color"><input type="text" id="colorHex" value="#C7CCD6" maxlength="7" aria-label="Color hex"></div>
-  <button id="savePreset">Save preset</button>
-  <span class="filebtn"><button type="button">Load preset</button><input type="file" id="loadPreset" accept=".json,application/json"></span>
-  <button id="reset">Reset all</button>
-  <button id="exp3MF">Export 3MF</button>
-  <button id="expSTL" class="primary">Export STL</button>
+  <button id="viewToggle" class="mobileonly" aria-pressed="true">3D view: On</button>
+  <details class="more" id="more"><summary aria-label="More options">More</summary><div class="morebody">
+    <div class="colorbox"><input type="color" id="colorPick" value="#c7ccd6" aria-label="Part color"><input type="text" id="colorHex" value="#C7CCD6" maxlength="7" aria-label="Color hex" autocapitalize="characters" autocomplete="off"></div>
+    <button id="savePreset">Save preset</button>
+    <span class="filebtn"><button type="button">Load preset</button><input type="file" id="loadPreset" accept=".json,application/json"></span>
+    <button id="reset">Reset all</button>
+  </div></details>
+  <div class="exports"><button id="exp3MF">Export 3MF</button><button id="expSTL" class="primary">Export STL</button></div>
 </header>
 <main>
   <div id="controls"></div>
   <div class="stage">
     <canvas id="gl"></canvas>
-    <div class="viewbtns"><label id="orientWrap"><input type="checkbox" id="orient"> Print orientation</label><button id="topView">Top</button><button id="resetView">Reset view</button></div>
+    <div id="nogl" hidden>3D preview is not available in this browser. Open this file in Safari, Chrome or Firefox (not a file preview). Exporting still works.</div>
+    <div class="viewbtns"><label id="orientWrap"><input type="checkbox" id="orient"> Print pose</label><button id="topView">Top</button><button id="resetView">Reset view</button></div>
     <div class="hud"><div id="status"></div><div id="warn"></div></div>
   </div>
 </main>
@@ -1163,7 +1214,7 @@ if (typeof module !== 'undefined') module.exports = BF;
     constructor(canvas, interactive, keepBuffer) {
       this.canvas = canvas; this.az = -0.9; this.el = 0.5; this.dist = 60; this.target = [0, 0, 0]; this.items = []; this.interactive = interactive;
       const gl = this.gl = canvas.getContext('webgl', { antialias: true, preserveDrawingBuffer: !!keepBuffer, alpha: true });
-      if (!gl) { this.dead = true; return; }
+      if (!gl) { this.dead = true; if (interactive) { const m = document.getElementById('nogl'); if (m) m.hidden = false; } return; }
       const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
       const p = this.prog = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p);
       this.loc = { pos: gl.getAttribLocation(p, 'aPos'), norm: gl.getAttribLocation(p, 'aNorm'), mvp: gl.getUniformLocation(p, 'uMVP'), rot: gl.getUniformLocation(p, 'uRot'), color: gl.getUniformLocation(p, 'uColor'), flat: gl.getUniformLocation(p, 'uFlat') };
@@ -1171,20 +1222,31 @@ if (typeof module !== 'undefined') module.exports = BF;
       if (interactive) this.bind();
     }
     bind() {
-      const c = this.canvas; let drag = null;
+      const c = this.canvas, ptrs = new Map(); let last = null;
       c.addEventListener('contextmenu', e => e.preventDefault());
-      c.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, pan: e.shiftKey || e.button === 2 || e.button === 1 }; c.setPointerCapture(e.pointerId); });
-      c.addEventListener('pointerup', e => { drag = null; });
+      const mid = () => { const p = [...ptrs.values()]; return { x: (p[0].x + p[1].x) / 2, y: (p[0].y + p[1].y) / 2, d: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) || 1 }; };
+      const panBy = (dx, dy) => {
+        const k = this.dist * 0.0016, ca = Math.cos(this.az), sa = Math.sin(this.az), ce = Math.cos(this.el), se = Math.sin(this.el);
+        const r = [-sa, ca, 0], u = [-se * ca, -se * sa, ce];
+        for (let i = 0; i < 3; i++) this.target[i] += -dx * k * r[i] + dy * k * u[i];
+      };
+      const clampDist = () => { this.dist = Math.max(this.rad * 0.4, Math.min(this.rad * 12, this.dist)); };
+      c.addEventListener('pointerdown', e => {
+        ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, pan: e.shiftKey || e.button === 2 || e.button === 1 }); c.setPointerCapture(e.pointerId);
+        last = ptrs.size === 2 ? mid() : null;
+      });
+      const up = e => { ptrs.delete(e.pointerId); last = ptrs.size === 2 ? mid() : null; };
+      c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
       c.addEventListener('pointermove', e => {
-        if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
-        if (drag.pan) {
-          const k = this.dist * 0.0016, ca = Math.cos(this.az), sa = Math.sin(this.az), ce = Math.cos(this.el), se = Math.sin(this.el);
-          const r = [-sa, ca, 0], u = [-se * ca, -se * sa, ce];
-          for (let i = 0; i < 3; i++) this.target[i] += -dx * k * r[i] + dy * k * u[i];
-        } else { this.az -= dx * 0.008; this.el = Math.max(-1.5, Math.min(1.5, this.el + dy * 0.008)); }
+        const p = ptrs.get(e.pointerId); if (!p) return;
+        const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+        if (ptrs.size >= 2) {
+          const m = mid(); if (last) { this.dist /= m.d / last.d; clampDist(); panBy(m.x - last.x, m.y - last.y); } last = m;
+        } else if (p.pan) panBy(dx, dy);
+        else { this.az -= dx * 0.008; this.el = Math.max(-1.5, Math.min(1.5, this.el + dy * 0.008)); }
         this.draw();
       });
-      c.addEventListener('wheel', e => { e.preventDefault(); this.dist *= Math.exp(e.deltaY * 0.0012); this.dist = Math.max(this.rad * 0.4, Math.min(this.rad * 12, this.dist)); this.draw(); }, { passive: false });
+      c.addEventListener('wheel', e => { e.preventDefault(); this.dist *= Math.exp(e.deltaY * 0.0012); clampDist(); this.draw(); }, { passive: false });
       new ResizeObserver(() => this.draw()).observe(c);
     }
     setItems(items, refit) {
@@ -1493,6 +1555,16 @@ if (typeof module !== 'undefined') module.exports = BF;
   document.getElementById('resetView').onclick = () => { viewer.az = -0.9; viewer.el = S.mode === 'plate' ? 1.0 : 0.5; viewer.fit(); if (S.mode === 'plate') { const ps = S.plateSettings; viewer.target = [ps.width / 2, ps.depth / 2, 0]; viewer.rad = Math.hypot(ps.width, ps.depth) / 2; viewer.dist = viewer.rad * 3.2; } viewer.draw(); };
   document.getElementById('topView').onclick = () => { viewer.el = 1.5; viewer.az = -1.5708; viewer.draw(); };
 
+  const mq = window.matchMedia('(max-width:760px)'), more = document.getElementById('more');
+  const syncMore = () => { if (!mq.matches) more.open = true; else if (!more.dataset.touched) more.open = false; };
+  more.addEventListener('toggle', () => { if (mq.matches) more.dataset.touched = '1'; });
+  mq.addEventListener ? mq.addEventListener('change', syncMore) : mq.addListener(syncMore); syncMore();
+  const vt = document.getElementById('viewToggle');
+  vt.onclick = () => {
+    const hide = !document.body.classList.contains('hide3d'); document.body.classList.toggle('hide3d', hide);
+    vt.textContent = hide ? '3D view: Off' : '3D view: On'; vt.setAttribute('aria-pressed', String(!hide));
+    if (!hide) requestAnimationFrame(() => viewer.draw());
+  };
   renderControls(); schedule(); runThumbs();
   window.__BF = { S, regenerate, viewer, schedule, renderControls };
 })();
