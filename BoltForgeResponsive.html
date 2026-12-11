@@ -69,6 +69,7 @@ details.more summary::-webkit-details-marker{display:none}
 .morebody{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
 .exports{display:flex;gap:8px}
 .short{display:none}
+.mobileonly{display:none}
 input,select,textarea{font-size:16px}
 body{height:100vh;height:100dvh}
 @media (max-width:760px){
@@ -79,9 +80,13 @@ body{height:100vh;height:100dvh}
   .tabs button{padding:6px 14px}
   #addPlate{padding:6px 9px;font-size:13px}
   details.more summary{display:block;min-height:40px;line-height:26px}
+  .mobileonly{display:inline-block}
+  body.hide3d .stage{display:none}
+  body.hide3d main{grid-template-rows:1fr}
+  #viewToggle{padding:6px 9px;font-size:13px;margin-left:auto}
+  #viewToggle+details.more{margin-left:0}
   .long{display:none}.short{display:inline}
   .grow{display:none}
-  details.more{margin-left:auto}
   .morebody{display:none;position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 58px);z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:0 8px 28px rgba(0,0,0,.28)}
   details.more[open] .morebody{display:flex}
   .exports{position:fixed;left:0;right:0;bottom:0;z-index:4;padding:10px max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:var(--panel);border-top:1px solid var(--line)}
@@ -109,6 +114,7 @@ body{height:100vh;height:100dvh}
   <button id="addPlate" title="Put this part on the plate (up to 10 parts)"><span class="long">Add to plate</span><span class="short">+ Plate</span></button>
   <span id="toast"></span>
   <span class="grow"></span>
+  <button id="viewToggle" class="mobileonly" aria-pressed="true">3D view: On</button>
   <details class="more" id="more"><summary aria-label="More options">More</summary><div class="morebody">
     <div class="colorbox"><input type="color" id="colorPick" value="#c7ccd6" aria-label="Part color"><input type="text" id="colorHex" value="#C7CCD6" maxlength="7" aria-label="Color hex" autocapitalize="characters" autocomplete="off"></div>
     <button id="savePreset">Save preset</button>
@@ -1553,6 +1559,12 @@ if (typeof module !== 'undefined') module.exports = BF;
   const syncMore = () => { if (!mq.matches) more.open = true; else if (!more.dataset.touched) more.open = false; };
   more.addEventListener('toggle', () => { if (mq.matches) more.dataset.touched = '1'; });
   mq.addEventListener ? mq.addEventListener('change', syncMore) : mq.addListener(syncMore); syncMore();
+  const vt = document.getElementById('viewToggle');
+  vt.onclick = () => {
+    const hide = !document.body.classList.contains('hide3d'); document.body.classList.toggle('hide3d', hide);
+    vt.textContent = hide ? '3D view: Off' : '3D view: On'; vt.setAttribute('aria-pressed', String(!hide));
+    if (!hide) requestAnimationFrame(() => viewer.draw());
+  };
   renderControls(); schedule(); runThumbs();
   window.__BF = { S, regenerate, viewer, schedule, renderControls };
 })();
