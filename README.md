@@ -8,7 +8,7 @@ https://<username>.github.io/<repo-name>/your-file.html
 https://kurt-crockett.github.io/ai/BoltForge.html
 
 ### Source
-https://www.google.com/search?q=how+do+i+get+the+link+to+an+html+file+on+github&oq=how+do+i+get+the+link+to+an+html+file+on+git&gs_lcrp=EgZjaHJvbWUqBwgBECEYoAEyBggAEEUYOTIHCAEQIRigATIHCAIQIRigATIHCAMQIRigATIHCAQQIRigAdIBCTEzNzA3ajBqNKgCAbACAQ&sourceid=chrome&source=chrome.ob&ie=UTF-8
+* [Resource Article]([https://github.com/matiassingers/awesome-readme](https://www.google.com/search?q=how+do+i+get+the+link+to+an+html+file+on+github&oq=how+do+i+get+the+link+to+an+html+file+on+git&gs_lcrp=EgZjaHJvbWUqBwgBECEYoAEyBggAEEUYOTIHCAEQIRigATIHCAIQIRigATIHCAMQIRigATIHCAQQIRigAdIBCTEzNzA3ajBqNKgCAbACAQ&sourceid=chrome&source=chrome.ob&ie=UTF-8))
 
 ## Description
 
