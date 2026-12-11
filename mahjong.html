@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f5a3c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hand Finder">
+<title>Mahjong hand finder</title>
+<meta name="claude:search" content="A phone-friendly helper for American mahjong. Snap a photo of your rack, tap in your tiles, and it ranks the hands from your own card by how many tiles you are away, with jokers counted only where allowed. Green felt table look with ivory tiles; a hand editor holds your card's patterns.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Noto+Serif+SC:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3efe4,#0d1712);--ink:light-dark(#18221c,#e9efe9);--mut:light-dark(#5d6b62,#9fb0a5);--felt:light-dark(#0f5a3c,#0b3d29);--card:light-dark(#fff,#15241c);--line:light-dark(#d9d2c0,#25392d);--acc:#c8371e;--ivory:#f8f3e4;--bam:#1e7a3f;--crak:#b8261a;--dot:#1d4fb8;--jok:#6b2fb3}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+h1,h2{line-height:1.05;margin:0}h2{font-size:clamp(20px,5.5vw,24px);margin-bottom:10px}
+.wrap{max-width:860px;margin:0 auto;padding-inline:max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right))}
+button,.btn{font:inherit;font-weight:600;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;-webkit-user-select:none;user-select:none}
+button:focus-visible,.btn:focus-within,textarea:focus-visible,.t:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.t{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:38px;aspect-ratio:3/4;border-radius:12%/9%;background:var(--ivory);border:1px solid #d6cdb3;box-shadow:0 3px 0 #cfc3a2;color:#222;line-height:1;padding:0;font-family:Figtree,sans-serif;flex:none;position:relative;-webkit-user-select:none;user-select:none;overflow:visible}
+.t b{font-size:21px;font-weight:800}.t i{font-style:normal;font-size:10px;font-weight:600;margin-top:3px;white-space:nowrap;letter-spacing:-.02em}
+.t.B{color:var(--bam)}.t.C{color:var(--crak)}.t.D{color:var(--dot)}.t.J{color:var(--jok)}.t.R b,.t.G b{font-family:'Noto Serif SC',serif}.t.R{color:var(--crak)}.t.G{color:var(--bam)}.t.Z{color:var(--dot)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--felt);color:#eef6f0;padding:max(18px,env(safe-area-inset-top)) 0 6px}
+header h1{font-size:clamp(28px,8vw,44px);font-weight:800}
+header p{margin:6px 0 0;color:#bfe0cc;max-width:60ch;font-size:clamp(15px,4vw,17px)}
+#photo{display:none;margin-top:12px;width:100%;max-height:min(34vh,260px);object-fit:contain;background:#0a3a26;border-radius:10px;border:2px solid #2c8d63}
+.dock{position:sticky;top:0;z-index:5;background:var(--felt);color:#fff;padding:8px 0 10px;padding-top:max(8px,env(safe-area-inset-top));box-shadow:0 6px 12px -8px #0008}
+.rack{background:#7a4a24;border-radius:12px;padding:8px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;min-height:calc((100vw - 28px - 46px)/7*4/3 + 16px);box-shadow:inset 0 -5px 0 #5d3618;align-content:center}
+.rack .t{width:100%;cursor:pointer}.rack .t b{font-size:clamp(15px,4.6vw,24px)}.rack .t i{font-size:clamp(8px,2.1vw,11px)}
+.rack .empty{grid-column:1/-1;color:#f1dcc2;font-size:15px;padding:0 6px;text-align:center}
+.bar{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:8px;margin-top:8px;align-items:center}
+.bar button,.bar .btn{padding:0 8px;white-space:nowrap}
+.bar .count{font-weight:800;font-size:18px;text-align:right;padding-left:4px;white-space:nowrap}
+.dock button,.dock .btn{background:#1b7650;border-color:#2c8d63;color:#fff}
+.dock .btn.main{background:var(--acc);border-color:var(--acc)}
+@media(min-width:700px){.rack{grid-template-columns:repeat(14,minmax(0,1fr));min-height:auto}}
+@media(max-height:560px){.dock{position:static}}
+</style>
+<header><div class="wrap">
+  <h1>Mahjong hand finder</h1>
+  <p>Snap your rack, tap in the tiles you see, and get the hands on your card ranked by how close you are.</p>
+  <img id="photo" alt="Photo of your tiles">
+</div></header>
+<div class="dock"><div class="wrap">
+  <div class="rack" id="rack"></div>
+  <div class="bar">
+    <label class="btn main"><input id="cam" type="file" accept="image/*" capture="environment" hidden>Take photo</label>
+    <button id="undo">Undo</button><button id="clear">Clear</button>
+    <span class="count" id="count">0 / 14</span>
+  </div>
+</div></div>
+
+<style>
+.picker{padding-block:18px 6px}
+.prow{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:clamp(4px,1.4vw,8px);margin-bottom:12px;max-width:620px}
+.prow .lab{grid-column:1/-1;font-size:13px;font-weight:700;color:var(--mut);margin-bottom:-1px}
+.picker .t{width:100%;cursor:pointer}.picker .t b{font-size:clamp(15px,4.6vw,24px)}.picker .t i{font-size:clamp(7.5px,2.1vw,11px)}
+.picker .t:active{transform:translateY(2px);box-shadow:0 1px 0 #cfc3a2}
+.picker .t[disabled]{opacity:.35;cursor:default}
+.picker .t s{position:absolute;top:-5px;right:-3px;background:var(--acc);color:#fff;text-decoration:none;font-size:11px;font-weight:800;border-radius:9px;min-width:18px;height:18px;display:grid;place-items:center}
+.hint{font-size:14px;color:var(--mut);margin:0 0 12px}
+</style>
+<section class="wrap picker">
+  <h2>Tap tiles to add them</h2>
+  <p class="hint">Tap a tile on the rack to take it back. The photo is a reference while you tap; the app doesn't read tiles from it yet.</p>
+  <div id="picker"></div>
+</section>
+
+<style>
+.res{padding-block:10px 20px}
+.pass{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:12px;padding:12px 14px;margin-bottom:14px}
+.pass .tiles{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.hand{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.hand .top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.hand .nm{font-weight:800;font-size:17px;flex:1}.hand .meta{color:var(--mut);font-size:13px;order:3;width:100%}
+.hand .away{margin-left:auto;font-weight:800;font-size:20px;color:var(--felt)}
+.hand .away.win{color:var(--acc)}
+.pat{display:flex;flex-wrap:wrap;gap:8px 9px;margin-top:10px}
+.grp{display:flex;gap:2px}
+.pat .t,.pass .t{width:clamp(23px,6.6vw,32px);box-shadow:0 2px 0 #cfc3a2}.pat .t b,.pass .t b{font-size:clamp(13px,3.8vw,17px)}.pat .t i,.pass .t i{font-size:clamp(6.5px,1.8vw,8.5px);margin-top:2px}
+@media(max-width:600px){.hand .away{font-size:18px}.hand{padding:12px}#more{width:100%}}
+.pat .t.no{opacity:.32}
+.pat .t.jk::after{content:"J";position:absolute;top:-6px;right:-5px;background:var(--jok);color:#fff;font-size:10px;font-weight:800;width:15px;height:15px;border-radius:8px;display:grid;place-items:center}
+.leg{font-size:13px;color:var(--mut);margin:0 0 12px}
+.none{color:var(--mut)}
+#more{margin-top:4px}
+</style>
+<section class="wrap res">
+  <h2>Best hands to go for</h2>
+  <p class="leg">Faded tiles are ones you still need. A purple J means one of your jokers fills that spot.</p>
+  <div id="results"></div>
+</section>
+
+<style>
+.card{padding-block:6px 40px}
+textarea{width:100%;min-height:min(50vh,320px);font:16px/1.5 ui-monospace,Menlo,monospace;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0}
+summary{font-weight:700;cursor:pointer;min-height:32px}
+details code{background:var(--bg);padding:1px 5px;border-radius:4px}
+.cbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.cbar>*{flex:1 1 140px}
+#cardmsg{margin:8px 0 0;min-height:1.5em}
+.errs{color:var(--acc);font-size:14px;margin:8px 0 0;padding-left:18px}
+.ok{color:var(--felt);font-weight:600;font-size:14px}
+.sample{font-size:13px;color:var(--mut);margin:0 0 8px}
+</style>
+<section class="wrap card">
+  <h2>Your card</h2>
+  <p class="sample" id="cardsrc">Loading hands from mahjong_hands.json…</p>
+  <details>
+    <summary>How to write a hand</summary>
+    <p>The card loads from <code>mahjong_hands.json</code>. Each hand there looks like <code>{"name": "Year mix", "pattern": "FF 2026/1 2222/2 6666/3", "concealed": false, "points": 25}</code>, grouped into sections. Use "Open JSON file" to load your own file from your phone, or edit the text below.</p><p>In the text box: one hand per line, <code>Name | pattern | X or C | points</code>. A line starting with <code>#</code> starts a new section (like a card heading).</p>
+    <p>The pattern is groups separated by spaces, 14 tiles in all. A suit tag after a slash says which suit a group uses: groups tagged <code>/1</code> share one suit, and <code>/1</code>, <code>/2</code>, <code>/3</code> are always different suits. The app tries every suit.</p>
+    <ul>
+      <li><code>1</code>–<code>9</code> fixed numbers, e.g. <code>222/1</code></li>
+      <li><code>a b c d e</code> consecutive numbers: if <code>a</code> is 4, <code>b</code> is 5… e.g. <code>aaa/1 bbbb/1</code>. Limit the start with <code>n=1,3,5</code></li>
+      <li><code>D</code> the dragon that matches the group's suit (Crak→Red, Bam→Green, Dot→Soap), e.g. <code>DDDD/2</code></li>
+      <li><code>R</code> red, <code>G</code> green, <code>0</code> soap (also the zero in a year, e.g. <code>2026/1</code>)</li>
+      <li><code>N E W S</code> winds, <code>F</code> flower</li>
+    </ul>
+    <p>Jokers only count in groups of 3 or more of the same tile, so singles, pairs and mixed groups like <code>NEWS</code> or <code>2026</code> need real tiles.</p>
+  </details>
+  <textarea id="cardtxt" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+  <div class="cbar"><button id="save">Save card</button><label class="btn"><input id="jsonfile" type="file" accept=".json,application/json" hidden>Open JSON file</label><button id="copyjson">Copy as JSON</button><button id="reset">Reload mahjong_hands.json</button></div>
+  <p id="cardmsg"></p>
+  <ul class="errs" id="errs"></ul>
+</section>
+
+<script>
+{
+const SUITS=['B','C','D'],SN={B:'Bam',C:'Crak',D:'Dot'},DRAG={B:'G',C:'R',D:'0'};
+const ROWS=[['Bams',[1,2,3,4,5,6,7,8,9].map(n=>n+'B')],['Craks',[1,2,3,4,5,6,7,8,9].map(n=>n+'C')],['Dots',[1,2,3,4,5,6,7,8,9].map(n=>n+'D')],['Winds',['N','E','W','S']],['Other',['R','G','0','F','J']]];
+const ORDER=ROWS.flatMap(r=>r[1]);
+const HON={N:['N','North'],E:['E','East'],W:['W','West'],S:['S','South'],R:['中','Red'],G:['發','Green'],'0':['0','Soap'],F:['F','Flower'],J:['J','Joker']};
+const maxOf=t=>t==='F'||t==='J'?8:4;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+function tile(t,cls='',attrs=''){
+  let big,small,c;
+  if(/^\d[BCD]$/.test(t)){big=t[0];small=SN[t[1]];c=t[1]}else{[big,small]=HON[t];c=t==='0'?'Z':t}
+  return `<span class="t ${c} ${cls}" ${attrs}><b>${big}</b><i>${small}</i></span>`;
+}
+
+let hand=[];try{hand=JSON.parse(store.get('mj.hand')||'[]').filter(t=>ORDER.includes(t))}catch(e){hand=[]}
+let history=[];
+const $=id=>document.getElementById(id);
+
+function sortHand(){hand.sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b))}
+function counts(arr){const o={};arr.forEach(t=>o[t]=(o[t]||0)+1);return o}
+
+function renderRack(){
+  sortHand();
+  $('rack').innerHTML=hand.length?hand.map((t,i)=>tile(t,'',`role="button" tabindex="0" data-i="${i}" aria-label="Remove ${t}"`)).join(''):'<span class="empty">Your tiles will show here</span>';
+  $('count').textContent=hand.length+' / 14';
+  const c=counts(hand);
+  $('picker').innerHTML=ROWS.map(([lab,ts])=>`<div class="prow"><span class="lab">${lab}</span>${ts.map(t=>{const n=c[t]||0;const full=n>=maxOf(t)||hand.length>=14;return tile(t,'',`role="button" tabindex="0" data-t="${t}" ${full?'disabled':''} aria-label="Add ${t}"`).replace('</span>',(n?`<s>${n}</s>`:'')+'</span>')}).join('')}</div>`).join('');
+  store.set('mj.hand',JSON.stringify(hand));
+  renderResults();
+}
+
+/* ---------- card parsing ---------- */
+function parseHand(s){
+  const groups=[];let nset=null;
+  for(const tok of s.split(/\s+/)){
+    if(!tok)continue;
+    if(/^n=/i.test(tok)){nset=tok.slice(2).split(',').map(Number).filter(Boolean);continue}
+    const [body,sv]=tok.split('/');
+    if(!/^[1-9a-e0DRGNEWSF]+$/.test(body))throw Error(`can't read "${tok}"`);
+    if(/[1-9a-eD]/.test(body)&&!sv)throw Error(`"${tok}" needs a suit tag like /1`);
+    groups.push({body,sv:sv||null,jok:body.length>=3&&new Set(body).size===1});
+  }
+  const total=groups.reduce((a,g)=>a+g.body.length,0);
+  if(total!==14)throw Error(`has ${total} tiles, needs 14`);
+  const svs=[...new Set(groups.map(g=>g.sv).filter(Boolean))];
+  if(svs.length>3)throw Error('more than 3 suit tags');
+  return{groups,nset,svs};
+}
+function perms(k){const out=[];const rec=a=>{if(a.length===k){out.push(a);return}for(const s of SUITS)if(!a.includes(s))rec([...a,s])};rec([]);return out}
+function variants(h){
+  let maxOff=-1;h.groups.forEach(g=>[...g.body].forEach(c=>{if(/[a-e]/.test(c))maxOff=Math.max(maxOff,c.charCodeAt(0)-97)}));
+  const ns=maxOff<0?[0]:Array.from({length:9-maxOff},(_,i)=>i+1).filter(n=>!h.nset||h.nset.includes(n));
+  const out=[],seen=new Set();
+  for(const p of perms(h.svs.length))for(const n of ns){
+    const m={};h.svs.forEach((v,i)=>m[v]=p[i]);
+    const groups=h.groups.map(g=>{const s=m[g.sv];return{jok:g.jok,tiles:[...g.body].map(c=>/[1-9]/.test(c)?c+s:/[a-e]/.test(c)?(n+c.charCodeAt(0)-97)+s:c==='D'?DRAG[s]:c)}});
+    const flat=groups.flatMap(g=>g.tiles.map(t=>t+(g.jok?'*':'')));
+    const key=flat.slice().sort().join();if(seen.has(key))continue;seen.add(key);
+    const c=counts(groups.flatMap(g=>g.tiles));if(Object.entries(c).some(([t,k])=>k>maxOf(t)))continue;
+    out.push(groups);
+  }
+  return out;
+}
+function parseCard(txt){
+  const hands=[],errs=[];let sec='';
+  txt.split('\n').forEach((raw,i)=>{
+    const l=raw.trim();if(!l)return;
+    if(l.startsWith('#')){sec=l.replace(/^#+/,'').trim();return}
+    const p=l.split('|').map(s=>s.trim());
+    if(p.length<2){errs.push(`Line ${i+1}: write it as "Name | pattern | X or C | points"`);return}
+    try{const h=parseHand(p[1]);Object.assign(h,{name:p[0]||'Hand',sec,conc:/^c/i.test(p[2]||''),pts:parseInt(p[3])||0});h.vars=variants(h);
+      if(!h.vars.length)throw Error('no possible tiles (too many of one tile?)');hands.push(h)}
+    catch(e){errs.push(`Line ${i+1}: ${e.message}`)}
+  });
+  return{hands,errs};
+}
+
+/* ---------- scoring ---------- */
+function score(groups,have){
+  const left={...have};let jk=left.J||0;delete left.J;
+  const marks=groups.map(g=>g.tiles.map(()=>'no'));
+  // real tiles go to singles and pairs first, since jokers can't fill those
+  for(const pass of [false,true])groups.forEach((g,gi)=>{if(g.jok!==pass)return;g.tiles.forEach((t,ti)=>{if(left[t]>0){left[t]--;marks[gi][ti]='ok'}})});
+  let ju=0;groups.forEach((g,gi)=>{if(!g.jok)return;g.tiles.forEach((t,ti)=>{if(marks[gi][ti]==='no'&&jk>0){jk--;ju++;marks[gi][ti]='jk'}})});
+  const miss=marks.flat().filter(m=>m==='no').length;
+  const unused=[];Object.entries(left).forEach(([t,k])=>{for(let i=0;i<k;i++)unused.push(t)});for(let i=0;i<jk;i++)unused.push('J');
+  return{miss,ju,marks,unused};
+}
+
+let card={hands:[],errs:[]};
+function renderResults(){
+  const el=$('results');
+  if(!hand.length){el.innerHTML='<p class="none">Add your tiles above to see which hands you\'re closest to.</p>';return}
+  if(!card.hands.length){el.innerHTML='<p class="none">Add some hands to your card below.</p>';return}
+  const have=counts(hand);
+  const ranked=card.hands.map(h=>{let best=null,bg=null;for(const g of h.vars){const s=score(g,have);if(!best||s.miss<best.miss||(s.miss===best.miss&&s.ju<best.ju)){best=s;bg=g}}return{h,s:best,g:bg}})
+    .sort((a,b)=>a.s.miss-b.s.miss||b.h.pts-a.h.pts);
+  const top=ranked.slice(0,3);
+  const keep=new Set(hand);const passT=hand.filter(t=>t!=='J'&&top.every(r=>r.s.unused.includes(t)));
+  const passUnique=[];const pc=counts(passT);const tc=top.map(r=>counts(r.s.unused));
+  Object.keys(pc).forEach(t=>{const k=Math.min(...tc.map(c=>c[t]||0));for(let i=0;i<k;i++)passUnique.push(t)});
+  const passHTML=`<div class="pass"><strong>Safe to pass or discard</strong> <span class="meta">(not used by any of your top 3 hands)</span><div class="tiles">${passUnique.length?passUnique.sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b)).map(t=>tile(t)).join(''):'<span class="none">Every tile helps at least one of your top hands.</span>'}</div></div>`;
+  const cardHTML=r=>{const {h,s,g}=r;const away=s.miss===0?'Mahjong!':s.miss+' away';
+    return `<div class="hand"><div class="top"><span class="nm"></span><span class="meta"></span><span class="away ${s.miss===0?'win':''}">${away}</span></div>
+    <div class="pat">${g.map((gr,gi)=>`<span class="grp">${gr.tiles.map((t,ti)=>tile(t,s.marks[gi][ti])).join('')}</span>`).join('')}</div></div>`};
+  const show=n=>{el.innerHTML=passHTML+ranked.slice(0,n).map(cardHTML).join('')+(ranked.length>n?`<button id="more">Show all ${ranked.length} hands</button>`:'');
+    el.querySelectorAll('.hand').forEach((d,i)=>{const h=ranked[i].h;d.querySelector('.nm').textContent=h.name;d.querySelector('.meta').textContent=[h.sec,h.conc?'Concealed':'Exposed ok',h.pts?h.pts+' pts':''].filter(Boolean).join(' · ')});
+    const mb=$('more');if(mb)mb.onclick=()=>show(ranked.length)};
+  show(8);
+}
+
+/* ---------- card editor ---------- */
+function loadCard(txt){
+  card=parseCard(txt);
+  $('errs').innerHTML=card.errs.map(e=>`<li></li>`).join('');
+  [...$('errs').children].forEach((li,i)=>li.textContent=card.errs[i]);
+  $('cardmsg').innerHTML=`<span class="ok">${card.hands.length} hands loaded</span>`;
+  renderResults();
+}
+/* ---------- mahjong_hands.json <-> text ---------- */
+function jsonToText(j){
+  if(!j||!Array.isArray(j.sections))throw Error('expected a "sections" list');
+  return j.sections.map(sec=>['# '+(sec.name||'Section'),...(sec.hands||[]).map(h=>{
+    if(!h.pattern)throw Error(`hand "${h.name||'?'}" has no pattern`);
+    return [h.name||'Hand',h.pattern,h.concealed?'C':'X',h.points||0].join(' | ')})].join('\n')).join('\n\n');
+}
+function textToJson(txt){
+  const out={card:cardTitle,year:2026,sections:[]};let sec=null;
+  txt.split('\n').forEach(raw=>{const l=raw.trim();if(!l)return;
+    if(l.startsWith('#')){sec={name:l.replace(/^#+/,'').trim(),hands:[]};out.sections.push(sec);return}
+    const p=l.split('|').map(x=>x.trim());if(p.length<2)return;
+    if(!sec){sec={name:'Hands',hands:[]};out.sections.push(sec)}
+    sec.hands.push({name:p[0],pattern:p[1],concealed:/^c/i.test(p[2]||''),points:parseInt(p[3])||0})});
+  return out;
+}
+let cardTitle='My card';
+function useJson(j,src){
+  const txt=jsonToText(j);cardTitle=j.card||cardTitle;
+  $('cardtxt').value=txt;store.set('mj.card',txt);store.set('mj.title',cardTitle);
+  $('cardsrc').textContent=`${cardTitle} · from ${src}`;loadCard(txt);
+}
+async function loadDefault(){
+  try{const r=await fetch('mahjong_hands.json',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);useJson(await r.json(),'mahjong_hands.json')}
+  catch(e){$('cardsrc').textContent=`Couldn't read mahjong_hands.json (${e.message}). Open a JSON file or type hands below.`}
+}
+$('save').onclick=()=>{store.set('mj.card',$('cardtxt').value);$('cardsrc').textContent=`${cardTitle} · edited on this phone`;loadCard($('cardtxt').value)};
+$('reset').onclick=loadDefault;
+$('jsonfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  try{useJson(JSON.parse(await f.text()),f.name)}catch(err){$('cardmsg').textContent=`Couldn't use ${f.name}: ${err.message}`}e.target.value=''};
+$('copyjson').onclick=async()=>{const js=JSON.stringify(textToJson($('cardtxt').value),null,2);
+  try{await navigator.clipboard.writeText(js);$('cardmsg').innerHTML='<span class="ok">Copied. Paste it into a mahjong_hands.json file.</span>'}
+  catch(e){$('cardmsg').textContent='Copy was blocked here. Select the text in the box instead.'}};
+
+/* ---------- tile input ---------- */
+const act=(e,fn)=>{const t=e.target.closest('.t');if(t&&!t.hasAttribute('disabled'))fn(t)};
+const addT=t=>{history.push(hand.slice());hand.push(t.dataset.t);renderRack()};
+const remT=t=>{history.push(hand.slice());hand.splice(+t.dataset.i,1);renderRack()};
+$('picker').addEventListener('click',e=>act(e,addT));
+$('rack').addEventListener('click',e=>act(e,remT));
+[['picker',addT],['rack',remT]].forEach(([id,fn])=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act(e,fn)}}));
+$('undo').onclick=()=>{if(history.length){hand=history.pop();renderRack()}};
+$('clear').onclick=()=>{if(hand.length){history.push(hand.slice());hand=[];renderRack()}};
+let lastURL=null;
+$('cam').onchange=e=>{const f=e.target.files[0];if(!f)return;if(lastURL)URL.revokeObjectURL(lastURL);lastURL=URL.createObjectURL(f);const img=$('photo');img.src=lastURL;img.style.display='block'};
+
+{const saved=store.get('mj.card');cardTitle=store.get('mj.title')||cardTitle;
+ if(saved){$('cardtxt').value=saved;$('cardsrc').textContent=`${cardTitle} · saved on this phone. Tap "Reload mahjong_hands.json" for the file version.`;loadCard(saved)}else loadDefault()}
+renderRack();
+}
+</script>
+</body>
+</html>

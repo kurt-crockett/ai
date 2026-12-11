@@ -1,0 +1,44 @@
+{
+  "card": "Practice hands (made up, not the NMJL card)",
+  "year": 2026,
+  "sections": [
+    {
+      "name": "Year",
+      "hands": [
+        { "name": "Year mix", "pattern": "FF 2026/1 2222/2 6666/3", "concealed": false, "points": 25 }
+      ]
+    },
+    {
+      "name": "Consecutive run",
+      "hands": [
+        { "name": "Run of three", "pattern": "aaa/1 bbbb/1 cccc/1 FFF", "concealed": false, "points": 25 },
+        { "name": "Dragons and a run", "pattern": "DDDD/1 DDD/2 aaaa/3 bbb/3", "concealed": false, "points": 25 }
+      ]
+    },
+    {
+      "name": "Like numbers",
+      "hands": [
+        { "name": "Same number, three suits", "pattern": "FF aaaa/1 aaaa/2 aaaa/3", "concealed": false, "points": 25 }
+      ]
+    },
+    {
+      "name": "Odds and evens",
+      "hands": [
+        { "name": "Odd climb", "pattern": "11/1 333/1 5555/1 777/2 99/2", "concealed": true, "points": 30 },
+        { "name": "Even kongs", "pattern": "n=2,4,6 FF aaaa/1 cccc/1 eeee/1", "concealed": false, "points": 25 }
+      ]
+    },
+    {
+      "name": "Winds",
+      "hands": [
+        { "name": "All the winds", "pattern": "NNNN EEE WWW SSSS", "concealed": false, "points": 25 }
+      ]
+    },
+    {
+      "name": "Singles and pairs",
+      "hands": [
+        { "name": "Low pairs", "pattern": "FF 11/1 22/1 33/1 44/2 55/2 66/2", "concealed": true, "points": 50 }
+      ]
+    }
+  ]
+}
