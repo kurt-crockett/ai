@@ -107,6 +107,8 @@ header p{margin:6px 0 0;color:#bfe0cc;max-width:60ch;font-size:clamp(15px,4vw,17
 textarea{width:100%;min-height:min(50vh,320px);font:16px/1.5 ui-monospace,Menlo,monospace;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0}
 summary{font-weight:700;cursor:pointer;min-height:32px}
+#edit textarea{margin-top:8px}
+.meta{color:var(--mut);font-weight:400;font-size:14px}
 details code{background:var(--bg);padding:1px 5px;border-radius:4px}
 .cbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.cbar>*{flex:1 1 140px}
 #cardmsg{margin:8px 0 0;min-height:1.5em}
@@ -130,10 +132,13 @@ details code{background:var(--bg);padding:1px 5px;border-radius:4px}
     </ul>
     <p>Jokers only count in groups of 3 or more of the same tile, so singles, pairs and mixed groups like <code>NEWS</code> or <code>2026</code> need real tiles.</p>
   </details>
+  <details id="edit">
+  <summary>Edit hands <span id="hcount" class="meta"></span></summary>
   <textarea id="cardtxt" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
   <div class="cbar"><button id="save">Save card</button><label class="btn"><input id="jsonfile" type="file" accept=".json,application/json" hidden>Open JSON file</label><button id="copyjson">Copy as JSON</button><button id="reset">Reload mahjong_hands.json</button></div>
   <p id="cardmsg"></p>
   <ul class="errs" id="errs"></ul>
+  </details>
 </section>
 
 <script>
@@ -254,6 +259,8 @@ function loadCard(txt){
   $('errs').innerHTML=card.errs.map(e=>`<li></li>`).join('');
   [...$('errs').children].forEach((li,i)=>li.textContent=card.errs[i]);
   $('cardmsg').innerHTML=`<span class="ok">${card.hands.length} hands loaded</span>`;
+  $('hcount').textContent=`(${card.hands.length} hands${card.errs.length?', '+card.errs.length+' with problems':''})`;
+  if(card.errs.length)$('edit').open=true;
   renderResults();
 }
 /* ---------- mahjong_hands.json <-> text ---------- */
