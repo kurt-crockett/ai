@@ -130,16 +130,47 @@ details code{background:var(--bg);padding:1px 5px;border-radius:4px}
       <li><code>R</code> red, <code>G</code> green, <code>0</code> soap (also the zero in a year, e.g. <code>2026/1</code>)</li>
       <li><code>N E W S</code> winds, <code>F</code> flower</li>
     </ul>
+    <p><strong>Seeing a hand on your card:</strong> add a photo or scan of your own card, either with "Add card photo" (kept on this phone) or by putting the image in your repo and adding <code>"cardImage": "mahjong_card.jpg"</code> to the JSON. Then tap View on a hand, "Mark on card", and drag over its line. The mark is saved as a 5th field, e.g. <code>| 4.5,31.2,88,3.1</code>, or <code>"box": [4.5, 31.2, 88, 3.1]</code> in JSON (left, top, width, height in % of the picture).</p>
     <p>Jokers only count in groups of 3 or more of the same tile, so singles, pairs and mixed groups like <code>NEWS</code> or <code>2026</code> need real tiles.</p>
   </details>
   <details id="edit">
   <summary>Edit hands <span id="hcount" class="meta"></span></summary>
   <textarea id="cardtxt" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
-  <div class="cbar"><button id="save">Save card</button><label class="btn"><input id="jsonfile" type="file" accept=".json,application/json" hidden>Open JSON file</label><button id="copyjson">Copy as JSON</button><button id="reset">Reload mahjong_hands.json</button></div>
+  <div class="cbar"><button id="save">Save card</button><label class="btn"><input id="jsonfile" type="file" accept=".json,application/json" hidden>Open JSON file</label><label class="btn"><input id="cardimgfile" type="file" accept="image/*" hidden>Add card photo</label><button id="copyjson">Copy as JSON</button><button id="reset">Reload mahjong_hands.json</button></div>
   <p id="cardmsg"></p>
   <ul class="errs" id="errs"></ul>
   </details>
 </section>
+
+<style>
+.view{min-height:36px;padding:0 12px;font-size:14px}
+.modal{position:fixed;inset:0;z-index:30;background:#000a;display:grid;place-items:end center}
+.modal[hidden]{display:none}
+.mbox{width:min(100%,760px);max-height:94dvh;overflow:auto;background:var(--card);color:var(--ink);border-radius:18px 18px 0 0;padding:14px 14px max(16px,env(safe-area-inset-bottom))}
+@media(min-width:700px){.modal{place-items:center}.mbox{border-radius:18px}}
+.mhead{display:flex;gap:10px;align-items:flex-start}.mhead>div{flex:1}.mhead h3{margin:0;font-size:21px;line-height:1.15}
+#mclose{min-width:44px;padding:0;font-size:20px}
+.cscroll{margin-top:12px;max-height:58dvh;overflow:auto;border-radius:10px;border:1px solid var(--line);background:#fff}
+.cimg{position:relative;overflow:hidden;line-height:0}.cimg img{width:100%;display:block}
+.cimg.marking{touch-action:none;cursor:crosshair}
+.hl{position:absolute;border:3px solid var(--acc);border-radius:4px;box-shadow:0 0 0 9999px #0007}
+.drag{position:absolute;border:2px dashed var(--acc);background:#c8371e2e}
+.clist{margin-top:12px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.csec{background:var(--felt);color:#fff;font-weight:800;padding:8px 12px}
+.crow{display:grid;gap:2px;padding:8px 12px;border-top:1px solid var(--line);opacity:.55}
+.crow.on{opacity:1;background:#c8371e1f;box-shadow:inset 5px 0 0 var(--acc)}
+.crow span{font-weight:700}.crow code{font-size:14px;overflow-wrap:anywhere}
+#mmsg{margin:10px 0 0}
+</style>
+<div id="modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mtitle">
+  <div class="mbox">
+    <div class="mhead"><div><h3 id="mtitle"></h3><div id="mmeta" class="meta"></div></div><button id="mclose" aria-label="Close">✕</button></div>
+    <div id="mtiles" class="pat"></div>
+    <div id="mcard"></div>
+    <p id="mmsg" class="meta"></p>
+    <div class="cbar" id="mtools"></div>
+  </div>
+</div>
 
 <script>
 {
@@ -205,6 +236,7 @@ function variants(h){
   }
   return out;
 }
+function parseBox(s){if(!s)return null;const b=s.split(',').map(Number);return b.length===4&&b.every(n=>isFinite(n))&&b[2]>0&&b[3]>0?b:null}
 function parseCard(txt){
   const hands=[],errs=[];let sec='';
   txt.split('\n').forEach((raw,i)=>{
@@ -212,7 +244,7 @@ function parseCard(txt){
     if(l.startsWith('#')){sec=l.replace(/^#+/,'').trim();return}
     const p=l.split('|').map(s=>s.trim());
     if(p.length<2){errs.push(`Line ${i+1}: write it as "Name | pattern | X or C | points"`);return}
-    try{const h=parseHand(p[1]);Object.assign(h,{name:p[0]||'Hand',sec,conc:/^c/i.test(p[2]||''),pts:parseInt(p[3])||0});h.vars=variants(h);
+    try{const h=parseHand(p[1]);Object.assign(h,{name:p[0]||'Hand',sec,conc:/^c/i.test(p[2]||''),pts:parseInt(p[3])||0,pat:p[1],line:i,box:parseBox(p[4])});h.vars=variants(h);
       if(!h.vars.length)throw Error('no possible tiles (too many of one tile?)');hands.push(h)}
     catch(e){errs.push(`Line ${i+1}: ${e.message}`)}
   });
@@ -245,10 +277,11 @@ function renderResults(){
   Object.keys(pc).forEach(t=>{const k=Math.min(...tc.map(c=>c[t]||0));for(let i=0;i<k;i++)passUnique.push(t)});
   const passHTML=`<div class="pass"><strong>Safe to pass or discard</strong> <span class="meta">(not used by any of your top 3 hands)</span><div class="tiles">${passUnique.length?passUnique.sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b)).map(t=>tile(t)).join(''):'<span class="none">Every tile helps at least one of your top hands.</span>'}</div></div>`;
   const cardHTML=r=>{const {h,s,g}=r;const away=s.miss===0?'Mahjong!':s.miss+' away';
-    return `<div class="hand"><div class="top"><span class="nm"></span><span class="meta"></span><span class="away ${s.miss===0?'win':''}">${away}</span></div>
+    return `<div class="hand"><div class="top"><span class="nm"></span><span class="meta"></span><span class="away ${s.miss===0?'win':''}">${away}</span><button class="view" data-i="${ranked.indexOf(r)}">View</button></div>
     <div class="pat">${g.map((gr,gi)=>`<span class="grp">${gr.tiles.map((t,ti)=>tile(t,s.marks[gi][ti])).join('')}</span>`).join('')}</div></div>`};
   const show=n=>{el.innerHTML=passHTML+ranked.slice(0,n).map(cardHTML).join('')+(ranked.length>n?`<button id="more">Show all ${ranked.length} hands</button>`:'');
     el.querySelectorAll('.hand').forEach((d,i)=>{const h=ranked[i].h;d.querySelector('.nm').textContent=h.name;d.querySelector('.meta').textContent=[h.sec,h.conc?'Concealed':'Exposed ok',h.pts?h.pts+' pts':''].filter(Boolean).join(' · ')});
+    el.querySelectorAll('.view').forEach(b=>b.onclick=()=>openView(ranked[+b.dataset.i]));
     const mb=$('more');if(mb)mb.onclick=()=>show(ranked.length)};
   show(8);
 }
@@ -268,7 +301,7 @@ function jsonToText(j){
   if(!j||!Array.isArray(j.sections))throw Error('expected a "sections" list');
   return j.sections.map(sec=>['# '+(sec.name||'Section'),...(sec.hands||[]).map(h=>{
     if(!h.pattern)throw Error(`hand "${h.name||'?'}" has no pattern`);
-    return [h.name||'Hand',h.pattern,h.concealed?'C':'X',h.points||0].join(' | ')})].join('\n')).join('\n\n');
+    return [h.name||'Hand',h.pattern,h.concealed?'C':'X',h.points||0,...(Array.isArray(h.box)?[h.box.join(',')]:[])].join(' | ')})].join('\n')).join('\n\n');
 }
 function textToJson(txt){
   const out={card:cardTitle,year:2026,sections:[]};let sec=null;
@@ -276,12 +309,13 @@ function textToJson(txt){
     if(l.startsWith('#')){sec={name:l.replace(/^#+/,'').trim(),hands:[]};out.sections.push(sec);return}
     const p=l.split('|').map(x=>x.trim());if(p.length<2)return;
     if(!sec){sec={name:'Hands',hands:[]};out.sections.push(sec)}
-    sec.hands.push({name:p[0],pattern:p[1],concealed:/^c/i.test(p[2]||''),points:parseInt(p[3])||0})});
+    const b=parseBox(p[4]);sec.hands.push({name:p[0],pattern:p[1],concealed:/^c/i.test(p[2]||''),points:parseInt(p[3])||0,...(b?{box:b}:{})})});
+  if(cardImageFile)out.cardImage=cardImageFile;
   return out;
 }
-let cardTitle='My card';
+let cardTitle='My card',cardImageFile=store.get('mj.imgfile')||'';
 function useJson(j,src){
-  const txt=jsonToText(j);cardTitle=j.card||cardTitle;
+  const txt=jsonToText(j);cardTitle=j.card||cardTitle;cardImageFile=j.cardImage||'';store.set('mj.imgfile',cardImageFile);
   $('cardtxt').value=txt;store.set('mj.card',txt);store.set('mj.title',cardTitle);
   $('cardsrc').textContent=`${cardTitle} · from ${src}`;loadCard(txt);
 }
@@ -308,6 +342,71 @@ $('undo').onclick=()=>{if(history.length){hand=history.pop();renderRack()}};
 $('clear').onclick=()=>{if(hand.length){history.push(hand.slice());hand=[];renderRack()}};
 let lastURL=null;
 $('cam').onchange=e=>{const f=e.target.files[0];if(!f)return;if(lastURL)URL.revokeObjectURL(lastURL);lastURL=URL.createObjectURL(f);const img=$('photo');img.src=lastURL;img.style.display='block'};
+
+
+/* ---------- card viewer popup ---------- */
+let phoneImg=store.get('mj.cardimg')||'',viewing=null,zoomed=true,marking=false;
+const cardSrc=()=>phoneImg||cardImageFile;
+function openView(r){viewing=r;zoomed=true;marking=false;renderView();$('modal').hidden=false;document.body.style.overflow='hidden';$('mclose').focus()}
+function closeView(){$('modal').hidden=true;document.body.style.overflow='';viewing=null}
+function renderView(){
+  const {h,s,g}=viewing;
+  $('mtitle').textContent=h.name;
+  $('mmeta').textContent=[h.sec,h.conc?'Concealed':'Exposed ok',h.pts?h.pts+' pts':'',s.miss===0?'Mahjong!':s.miss+' away'].filter(Boolean).join(' · ');
+  $('mtiles').innerHTML=g.map((gr,gi)=>`<span class="grp">${gr.tiles.map((t,ti)=>tile(t,s.marks[gi][ti])).join('')}</span>`).join('');
+  const src=cardSrc();$('mmsg').textContent='';
+  if(src){
+    const b=h.box;const z=b&&zoomed?Math.min(5,Math.max(1,90/b[2])):1;
+    $('mcard').innerHTML=`<div class="cscroll"><div class="cimg ${marking?'marking':''}" style="width:${z*100}%"><img alt="Your mahjong card"><div class="hl" ${b?'':'hidden'}></div><div class="drag" hidden></div></div></div>`;
+    const img=$('mcard').querySelector('img'),hl=$('mcard').querySelector('.hl');
+    if(b)Object.assign(hl.style,{left:b[0]+'%',top:b[1]+'%',width:b[2]+'%',height:b[3]+'%'});
+    img.onload=()=>{if(b)hl.scrollIntoView({block:'center',inline:'center'})};
+    img.onerror=()=>{renderList(`Couldn't load the card picture "${src}". Add a photo of your card below.`)};
+    img.src=src;
+    if(marking)$('mmsg').textContent='Drag a box over this hand on the card.';
+    else if(!b)$('mmsg').textContent='This hand isn\'t marked on your card yet. Tap "Mark on card" and drag a box over its line.';
+    bindMark();
+  }else renderList('Add a photo or scan of your 2026 card to see this hand highlighted on it.');
+  $('mtools').innerHTML=(src?`<button id="mmark">${marking?'Cancel marking':(h.box?'Re-mark on card':'Mark on card')}</button>${h.box&&!marking?`<button id="mzoom">${zoomed?'Show whole card':'Zoom to hand'}</button>`:''}`:'')+
+    `<label class="btn"><input id="mimg" type="file" accept="image/*" hidden>${src?'Change card photo':'Add card photo'}</label>`;
+  const mm=$('mmark');if(mm)mm.onclick=()=>{marking=!marking;zoomed=false;renderView()};
+  const mz=$('mzoom');if(mz)mz.onclick=()=>{zoomed=!zoomed;renderView()};
+  $('mimg').onchange=e=>{const f=e.target.files[0];if(f)setCardPhoto(f)};
+}
+function renderList(msg){
+  const {h}=viewing;const same=card.hands.filter(x=>x.sec===h.sec);
+  $('mcard').innerHTML=`<div class="clist"><div class="csec"></div>${same.map(x=>`<div class="crow ${x===h?'on':''}"><span></span><code></code></div>`).join('')}</div>`;
+  $('mcard').querySelector('.csec').textContent=h.sec||'Hands';
+  $('mcard').querySelectorAll('.crow').forEach((row,i)=>{row.children[0].textContent=same[i].name;row.children[1].textContent=same[i].pat+'  '+(same[i].conc?'C':'X')+' '+same[i].pts});
+  $('mmsg').textContent=msg;
+}
+function bindMark(){
+  const box=$('mcard').querySelector('.cimg');if(!box||!marking)return;
+  const drag=box.querySelector('.drag');let st=null;
+  const pt=e=>{const r=box.getBoundingClientRect();return[Math.min(100,Math.max(0,(e.clientX-r.left)/r.width*100)),Math.min(100,Math.max(0,(e.clientY-r.top)/r.height*100))]};
+  const rect=(a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1])];
+  box.onpointerdown=e=>{e.preventDefault();box.setPointerCapture(e.pointerId);st=pt(e);drag.hidden=false;Object.assign(drag.style,{left:st[0]+'%',top:st[1]+'%',width:0,height:0})};
+  box.onpointermove=e=>{if(!st)return;const r=rect(st,pt(e));Object.assign(drag.style,{left:r[0]+'%',top:r[1]+'%',width:r[2]+'%',height:r[3]+'%'})};
+  box.onpointerup=e=>{if(!st)return;const r=rect(st,pt(e)).map(n=>+n.toFixed(2));st=null;if(r[2]<1||r[3]<0.5){drag.hidden=true;return}saveBox(r)};
+}
+function saveBox(b){
+  const h=viewing.h;const lines=$('cardtxt').value.split('\n');const p=lines[h.line].split('|').map(x=>x.trim());
+  while(p.length<4)p.push(p.length===2?'X':'0');p[4]=b.join(',');lines[h.line]=p.slice(0,5).join(' | ');
+  const txt=lines.join('\n');$('cardtxt').value=txt;store.set('mj.card',txt);loadCard(txt);
+  h.box=b;marking=false;zoomed=true;renderView();$('mmsg').textContent='Saved on this phone. Use "Copy as JSON" to put the marks in your mahjong_hands.json.';
+}
+function setCardPhoto(f){
+  const url=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{const k=Math.min(1,2000/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);phoneImg=c.toDataURL('image/jpeg',.85);
+    try{localStorage.setItem('mj.cardimg',phoneImg)}catch(e){}
+    if(viewing)renderView()};
+  im.src=url;
+}
+$('mclose').onclick=closeView;
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeView()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden)closeView()});
+$('cardimgfile').onchange=e=>{const f=e.target.files[0];if(f){setCardPhoto(f);$('cardmsg').innerHTML='<span class="ok">Card photo saved on this phone.</span>'}};
 
 {const saved=store.get('mj.card');cardTitle=store.get('mj.title')||cardTitle;
  if(saved){$('cardtxt').value=saved;$('cardsrc').textContent=`${cardTitle} · saved on this phone. Tap "Reload mahjong_hands.json" for the file version.`;loadCard(saved)}else loadDefault()}
