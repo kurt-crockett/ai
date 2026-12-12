@@ -1,8 +1,14 @@
 # Mahjong URLs
+## Mahjong App
 - https://kurt-crockett.github.io/ai/mahjong/mahjong.html
+- https://tinyurl.com/4hs6e6xk
+  ## Mahjong Install App
 - https://kurt-crockett.github.io/ai/mahjong/installapp.html
-- https://kurt-crockett.github.io/ai/mahjong/howtouseapp.html
+- https://tinyurl.com/jhthtxjx
 
+- ## Mahjong How to Use App
+- https://kurt-crockett.github.io/ai/mahjong/howtouseapp.html
+- https://tinyurl.com/2t4rfkxm
 
 # Mahjong Hand Finder – Pattern Format
 
