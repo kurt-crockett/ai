@@ -218,10 +218,12 @@ details code{background:var(--bg);padding:1px 5px;border-radius:4px}
 .shead{display:flex;align-items:center;gap:10px;margin-bottom:8px}.shead h3{flex:1;margin:0;font-size:20px}
 .shead button{min-width:44px;padding:0;font-size:20px}
 .primary{background:var(--felt)!important;border-color:var(--felt)!important;color:#fff!important}
+.primary:disabled,button:disabled{opacity:.45;cursor:not-allowed}
 #lock{z-index:45}
 #lock .mbox{max-width:460px}
 .lf{display:grid;gap:6px;margin:10px 0}.lf label{font-weight:700;font-size:14px}
 .lf input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#lmatch{min-height:1.4em;margin:2px 0 0;font-size:14px;font-weight:600;color:var(--mut)}#lmatch.ok{color:var(--felt)}
 #lerr{color:var(--acc);font-weight:600;min-height:1.4em;margin:4px 0}
 #lout{width:100%;min-height:90px;font:12px/1.4 ui-monospace,Menlo,monospace}
 </style>
@@ -232,6 +234,7 @@ details code{background:var(--bg);padding:1px 5px;border-radius:4px}
     <form id="lform" autocomplete="off">
       <div class="lf"><label for="lpw">Password</label><input id="lpw" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
       <div class="lf" id="lpw2row"><label for="lpw2">Type it again</label><input id="lpw2" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <p id="lmatch" aria-live="polite"></p>
       <p id="lerr" role="alert"></p>
       <div class="cbar"><button type="submit" class="primary" id="lgo"></button></div>
     </form>
@@ -506,20 +509,25 @@ function lockDlg(mode,src){
   $('ltitle').textContent=mode==='unlock'?'This card is locked':'Lock with a password';
   $('lhint').textContent=mode==='unlock'?`Enter the password for ${src}. You won't be asked again until you close this browser.`:'This makes a locked copy of your hands. Nobody can read it, even in a text editor, without the password. There is no way to recover a forgotten password.';
   $('lpw2row').hidden=mode==='unlock';$('lgo').textContent=mode==='unlock'?'Unlock':'Lock';
-  $('lock').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$('lpw').focus(),50);
+  $('lock').hidden=false;document.body.style.overflow='hidden';lcheck();setTimeout(()=>$('lpw').focus(),50);
 }
 function closeLock(v){$('lock').hidden=true;document.body.style.overflow='';if(lockResolve){const r=lockResolve;lockResolve=null;r(v)}}
 let pendingLocked=null;
 function askUnlock(j,src){if(!crypto.subtle){$('cardsrc').textContent='This page must be opened from an https address to unlock the card.';return Promise.resolve(null)}
   pendingLocked=j;lockDlg('unlock',src);return new Promise(r=>lockResolve=r)}
-$('lform').onsubmit=async e=>{e.preventDefault();const pw=$('lpw').value;if(!pw){$('lerr').textContent='Enter a password.';return}
+$('lform').onsubmit=async e=>{e.preventDefault();if($('lgo').disabled)return;const pw=$('lpw').value;if(!pw){$('lerr').textContent='Enter a password.';return}
   const goTxt=$('lgo').textContent;$('lgo').disabled=true;$('lerr').textContent='';$('lgo').textContent=lockMode==='unlock'?'Unlocking…':'Locking…';
   try{
     if(lockMode==='unlock'){let plain;try{plain=await unlockJson(pendingLocked,pw)}catch(err){$('lerr').textContent='That password is not right.';return}closeLock(plain)}
     else{if(pw.length<6){$('lerr').textContent='Use at least 6 characters.';return}if(pw!==$('lpw2').value){$('lerr').textContent='The two passwords don\'t match.';return}
       const locked=await lockJson(textToJson($('cardtxt').value),pw);$('lout').value=JSON.stringify(locked,null,2);
       $('lform').hidden=true;$('ldone').hidden=false;$('ldmsg').textContent='Locked. Save this as mahjong_hands.json and share it with the password.';}
-  }finally{$('lgo').disabled=false;$('lgo').textContent=goTxt}};
+  }finally{$('lgo').textContent=goTxt;lcheck()}};
+function lcheck(){const a=$('lpw').value,b=$('lpw2').value,m=$('lmatch');m.className='';
+  if(lockMode==='unlock'){m.textContent='';$('lgo').disabled=!a;return}
+  let ok=false;if(!a&&!b)m.textContent='';else if(a.length<6)m.textContent='At least 6 characters';else if(!b)m.textContent='Type the password again';else if(a!==b)m.textContent='Passwords don\'t match yet';else{m.textContent='✓ Passwords match';m.className='ok';ok=true}
+  $('lgo').disabled=!ok}
+$('lpw').addEventListener('input',()=>{$('lerr').textContent='';lcheck()});$('lpw2').addEventListener('input',()=>{$('lerr').textContent='';lcheck()});
 $('lclose').onclick=()=>closeLock(null);
 $('lcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('lout').value);$('ldmsg').textContent='Copied. Paste it into mahjong_hands.json.'}catch(e){$('lout').select();$('ldmsg').textContent='Copy was blocked here. The text is selected so you can copy it.'}};
 $('ldl').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('lout').value],{type:'application/json'}));a.download='mahjong_hands.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}catch(e){$('ldmsg').textContent='Download is blocked here. Use Copy instead.'}};
