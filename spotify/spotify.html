@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Song Clips">
+<meta name="theme-color" content="#121212">
+<title>Song Clips</title>
+<style>
+  :root {
+    --bg: #121212; --panel: #1c1c1c; --panel2: #262626; --line: #333;
+    --text: #f2f2f2; --muted: #a7a7a7; --accent: #1ed760; --accent-dark: #169c46;
+    --danger: #ff5f57; --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { padding: env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 150px); }
+  header { display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px; position: sticky; top: 0; background: var(--bg); z-index: 5;
+    border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 20px; margin: 0; }
+  .tabs { display: flex; gap: 6px; }
+  .tab { background: var(--panel2); border: 0; color: var(--muted); padding: 8px 12px;
+    border-radius: 999px; font-size: 14px; cursor: pointer; }
+  .tab.active { background: var(--accent); color: #000; font-weight: 600; }
+  main { max-width: 720px; margin: 0 auto; padding: 12px 16px; }
+  section.view { display: none; } section.view.active { display: block; }
+  .card { background: var(--panel); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; }
+  .card h2 { font-size: 16px; margin: 0 0 10px; }
+  .muted { color: var(--muted); font-size: 14px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .grow { flex: 1; min-width: 0; }
+  button, .btn { background: var(--panel2); color: var(--text); border: 1px solid var(--line);
+    border-radius: 10px; padding: 10px 14px; font-size: 15px; cursor: pointer; }
+  button.primary { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 600; }
+  button.danger { color: var(--danger); }
+  button.small { padding: 6px 10px; font-size: 13px; }
+  button:disabled { opacity: .45; cursor: default; }
+  input, select { background: var(--panel2); color: var(--text); border: 1px solid var(--line);
+    border-radius: 10px; padding: 10px; font-size: 16px; width: 100%; }
+  input.time { width: 90px; text-align: center; }
+  label.field { display: block; font-size: 13px; color: var(--muted); margin: 8px 0 4px; }
+  code { background: var(--panel2); padding: 2px 6px; border-radius: 6px; font-size: 13px; word-break: break-all; }
+  ul.list { list-style: none; margin: 0; padding: 0; }
+  ul.list li { display: flex; align-items: center; gap: 10px; padding: 8px 4px;
+    border-bottom: 1px solid var(--line); cursor: pointer; }
+  ul.list li:last-child { border-bottom: 0; }
+  ul.list li.playing .t-name { color: var(--accent); }
+  .num { width: 24px; text-align: right; color: var(--muted); font-size: 13px; flex: none; }
+  .art { width: 44px; height: 44px; border-radius: 6px; background: var(--panel2); object-fit: cover; flex: none; }
+  .t-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .t-sub { color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dur { color: var(--muted); font-size: 13px; flex: none; }
+  .msg { padding: 10px 12px; border-radius: 10px; margin-bottom: 12px; font-size: 14px; display: none; }
+  .msg.show { display: block; } .msg.err { background: #3a1716; color: #ffb4ae; }
+  .msg.info { background: #12321f; color: #b6f5cb; }
+  /* Now playing bar */
+  #bar { position: fixed; left: 0; right: 0; bottom: 0; background: #181818; border-top: 1px solid var(--line);
+    padding: 10px 16px calc(env(safe-area-inset-bottom) + 10px); z-index: 10; }
+  #bar .inner { max-width: 720px; margin: 0 auto; }
+  #seek { width: 100%; padding: 0; accent-color: var(--accent); background: transparent; border: 0; }
+  .ctrls { display: flex; justify-content: center; gap: 14px; }
+  .ctrls button { width: 48px; height: 44px; padding: 0; font-size: 18px; border-radius: 50%; }
+  .ctrls button.play { background: var(--text); color: #000; width: 52px; height: 52px; }
+  .clip-badge { color: var(--accent); font-size: 12px; }
+  /* Clips */
+  .clip-item { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .clip-item:last-child { border-bottom: 0; }
+  /* MP3 tool */
+  #wave { width: 100%; height: 140px; background: var(--panel2); border-radius: 10px; touch-action: none; display: block; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎵 Song Clips</h1>
+  <div class="tabs">
+    <button class="tab active" data-view="player">Player</button>
+    <button class="tab" data-view="clips">Clips</button>
+    <button class="tab" data-view="mp3">MP3</button>
+    <button class="tab" data-view="settings" title="Settings">⚙︎</button>
+  </div>
+</header>
+
+<main>
+  <div id="msg" class="msg"></div>
+
+  <!-- PLAYER -->
+  <section class="view active" id="view-player">
+    <div class="card" id="loginCard">
+      <h2>Connect Spotify</h2>
+      <p class="muted" id="loginHint">Sign in with your Spotify Premium account.</p>
+      <button class="primary" id="loginBtn">Log in with Spotify</button>
+    </div>
+
+    <div id="appArea" class="hidden">
+      <div class="card">
+        <label class="field" for="playlistSel">Playlist</label>
+        <select id="playlistSel"><option>Loading…</option></select>
+        <label class="field" for="deviceSel">Play on</label>
+        <div class="row">
+          <select id="deviceSel" class="grow"></select>
+          <button class="small" id="refreshDevices" title="Refresh devices">↻</button>
+        </div>
+        <p class="muted" id="deviceHint" style="margin:8px 0 0"></p>
+      </div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:6px">
+          <h2 style="margin:0" id="plName">Songs</h2>
+          <button class="small" id="shuffleBtn">Shuffle: off</button>
+        </div>
+        <ul class="list" id="trackList"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLIPS -->
+  <section class="view" id="view-clips">
+    <div class="card">
+      <h2>New clip from the current song</h2>
+      <p class="muted" id="clipSong">Play a song first.</p>
+      <div class="row">
+        <div>
+          <label class="field">Start</label>
+          <div class="row"><input class="time" id="clipStart" value="0:00"><button class="small" id="markStart">Now</button></div>
+        </div>
+        <div>
+          <label class="field">End</label>
+          <div class="row"><input class="time" id="clipEnd" value="0:30"><button class="small" id="markEnd">Now</button></div>
+        </div>
+      </div>
+      <label class="field" for="clipName">Name (optional)</label>
+      <input id="clipName" placeholder="e.g. Best chorus">
+      <div class="row" style="margin-top:10px">
+        <button id="previewClip">▶ Preview</button>
+        <button class="primary" id="saveClip">Save clip</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">Saved clips</h2>
+        <div class="row">
+          <button class="small" id="exportClips">Export</button>
+          <button class="small" id="importClipsBtn">Import</button>
+          <input type="file" id="importClips" accept=".json,application/json" class="hidden">
+        </div>
+      </div>
+      <p class="muted">Clips are saved on this device. Use Export and Import to copy them between your phone and computer.</p>
+      <div id="clipList"></div>
+    </div>
+  </section>
+
+  <!-- MP3 -->
+  <section class="view" id="view-mp3">
+    <div class="card">
+      <h2>Cut an MP3 from your own audio file</h2>
+      <p class="muted">Works on MP3, M4A, WAV and similar files you own. Spotify songs can't be used here. Everything stays on your device.</p>
+      <input type="file" id="audioFile" accept="audio/*,.mp3,.m4a,.wav,.aac,.flac,.ogg">
+    </div>
+    <div class="card hidden" id="mp3Editor">
+      <p class="muted" id="audioInfo" style="margin-top:0"></p>
+      <canvas id="wave"></canvas>
+      <p class="muted" style="margin:6px 0 0">Drag on the waveform to select a section.</p>
+      <div class="row" style="margin-top:8px">
+        <div><label class="field">Start</label><input class="time" id="mStart" value="0:00"></div>
+        <div><label class="field">End</label><input class="time" id="mEnd" value="0:30"></div>
+        <div><label class="field">Fade</label>
+          <select id="mFade" style="width:110px"><option value="0">None</option><option value="0.5" selected>0.5 s</option><option value="1">1 s</option><option value="2">2 s</option></select></div>
+        <div><label class="field">Quality</label>
+          <select id="mRate" style="width:110px"><option>128</option><option selected>192</option><option>320</option></select></div>
+      </div>
+      <label class="field" for="mName">File name</label>
+      <input id="mName" placeholder="clip">
+      <div class="row" style="margin-top:10px">
+        <button id="mPreview">▶ Preview</button>
+        <button class="primary" id="mExport">Save as MP3</button>
+      </div>
+      <p class="muted" id="mStatus"></p>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="view" id="view-settings">
+    <div class="card">
+      <h2>Spotify app setup</h2>
+      <label class="field" for="clientId">Client ID (from developer.spotify.com)</label>
+      <input id="clientId" placeholder="Paste your Client ID" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <label class="field">Redirect URI: add this exact address to your Spotify app</label>
+      <p><code id="redirectShow"></code></p>
+      <div class="row">
+        <button class="primary" id="saveClientId">Save</button>
+        <button class="danger" id="logoutBtn">Log out</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Playback</h2>
+      <label class="row" style="gap:10px"><input type="checkbox" id="useSdk" style="width:auto"> Play inside this browser when possible</label>
+      <p class="muted">If browser playback won't start, turn this off. The page will then control the Spotify app on this phone or computer instead.</p>
+    </div>
+  </section>
+</main>
+
+<!-- NOW PLAYING BAR -->
+<div id="bar" class="hidden">
+  <div class="inner">
+    <div class="row" style="flex-wrap:nowrap">
+      <img class="art" id="npArt" alt="">
+      <div class="grow">
+        <div class="t-name" id="npName">Nothing playing</div>
+        <div class="t-sub" id="npArtist"></div>
+      </div>
+      <span class="clip-badge" id="npClip"></span>
+    </div>
+    <div class="row" style="flex-wrap:nowrap;margin:6px 0">
+      <span class="dur" id="npPos">0:00</span>
+      <input type="range" id="seek" min="0" max="1000" value="0" class="grow">
+      <span class="dur" id="npDur">0:00</span>
+    </div>
+    <div class="ctrls">
+      <button id="prevBtn" title="Previous">⏮</button>
+      <button id="playBtn" class="play" title="Play/Pause">▶</button>
+      <button id="nextBtn" title="Next">⏭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+// ---------- Small helpers ----------
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  del(k) { try { localStorage.removeItem(k); } catch {} }
+};
+const fmt = ms => { ms = Math.max(0, Math.round(ms / 1000)); return Math.floor(ms / 60) + ':' + String(ms % 60).padStart(2, '0'); };
+const fmtS = s => { const t = Math.max(0, s); const m = Math.floor(t / 60); const r = t - m * 60; return m + ':' + r.toFixed(1).padStart(4, '0'); };
+function parseTime(str) { // "1:23", "1:23.5", "83" -> ms
+  str = String(str).trim(); if (!str) return NaN;
+  const parts = str.split(':').map(Number); if (parts.some(isNaN)) return NaN;
+  let s = 0; for (const p of parts) s = s * 60 + p; return Math.round(s * 1000);
+}
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let msgTimer;
+function showMsg(text, type = 'info', ms = 5000) {
+  const m = $('msg'); m.textContent = text; m.className = 'msg show ' + type;
+  clearTimeout(msgTimer); if (ms) msgTimer = setTimeout(() => m.className = 'msg', ms);
+}
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+// ---------- Tabs ----------
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === b));
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + b.dataset.view));
+  if (b.dataset.view === 'clips') renderClips();
+  if (b.dataset.view === 'mp3') setTimeout(drawWave, 0);
+});
+
+// ---------- Auth (PKCE, no server) ----------
+const REDIRECT = location.origin + location.pathname;
+const SCOPES = 'streaming user-read-email user-read-private playlist-read-private playlist-read-collaborative user-read-playback-state user-modify-playback-state';
+$('redirectShow').textContent = REDIRECT;
+$('clientId').value = store.get('sp_client_id', '');
+$('useSdk').checked = store.get('sp_use_sdk', !isIOS);
+$('useSdk').onchange = () => { store.set('sp_use_sdk', $('useSdk').checked); location.reload(); };
+
+const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+function randStr(n = 64) { const a = new Uint8Array(n); crypto.getRandomValues(a); return b64url(a).slice(0, n); }
+
+async function login() {
+  const cid = store.get('sp_client_id', '');
+  if (!cid) { showMsg('Add your Spotify Client ID in Settings (⚙︎) first.', 'err'); document.querySelector('[data-view=settings]').click(); return; }
+  const verifier = randStr(64);
+  const challenge = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
+  const state = randStr(16);
+  sessionStorage.setItem('sp_verifier', verifier); sessionStorage.setItem('sp_state', state);
+  const p = new URLSearchParams({ client_id: cid, response_type: 'code', redirect_uri: REDIRECT,
+    code_challenge_method: 'S256', code_challenge: challenge, scope: SCOPES, state });
+  location.href = 'https://accounts.spotify.com/authorize?' + p;
+}
+
+async function tokenRequest(params) {
+  const r = await fetch('https://accounts.spotify.com/api/token', {
+    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(params) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error_description || j.error || ('Token error ' + r.status));
+  const tok = { access: j.access_token, refresh: j.refresh_token || store.get('sp_tok', {}).refresh, exp: Date.now() + (j.expires_in - 60) * 1000 };
+  store.set('sp_tok', tok); return tok;
+}
+
+async function handleRedirect() {
+  const q = new URLSearchParams(location.search);
+  if (!q.has('code') && !q.has('error')) return;
+  history.replaceState(null, '', REDIRECT);
+  if (q.get('error')) { showMsg('Spotify login was cancelled: ' + q.get('error'), 'err'); return; }
+  if (q.get('state') !== sessionStorage.getItem('sp_state')) { showMsg('Login check failed. Please try again.', 'err'); return; }
+  await tokenRequest({ grant_type: 'authorization_code', code: q.get('code'), redirect_uri: REDIRECT,
+    client_id: store.get('sp_client_id', ''), code_verifier: sessionStorage.getItem('sp_verifier') });
+}
+
+let refreshing = null;
+async function getToken() {
+  const tok = store.get('sp_tok');
+  if (!tok) throw new Error('not logged in');
+  if (Date.now() < tok.exp) return tok.access;
+  if (!refreshing) refreshing = tokenRequest({ grant_type: 'refresh_token', refresh_token: tok.refresh, client_id: store.get('sp_client_id', '') })
+    .finally(() => refreshing = null);
+  return (await refreshing).access;
+}
+
+async function api(path, opts = {}) {
+  const url = path.startsWith('http') ? path : 'https://api.spotify.com/v1' + path;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const r = await fetch(url, { ...opts, headers: { Authorization: 'Bearer ' + await getToken(),
+      ...(opts.body ? { 'Content-Type': 'application/json' } : {}) } });
+    if (r.status === 429) { await new Promise(res => setTimeout(res, (Number(r.headers.get('Retry-After')) || 2) * 1000)); continue; }
+    if (r.status === 401 && attempt === 0) { const t = store.get('sp_tok'); if (t) { t.exp = 0; store.set('sp_tok', t); } continue; }
+    if (r.status === 204 || r.status === 202) return null;
+    const text = await r.text(); let j = null; try { j = text ? JSON.parse(text) : null; } catch {}
+    if (!r.ok) { const e = new Error((j && j.error && (j.error.message || j.error)) || ('Spotify error ' + r.status)); e.status = r.status; e.reason = j && j.error && j.error.reason; throw e; }
+    return j;
+  }
+  throw new Error('Spotify is busy. Try again in a moment.');
+}
+
+$('loginBtn').onclick = login;
+$('saveClientId').onclick = () => { store.set('sp_client_id', $('clientId').value.trim()); showMsg('Saved. Now log in on the Player tab.'); };
+$('logoutBtn').onclick = () => { store.del('sp_tok'); location.reload(); };
+
+// ---------- Player state ----------
+let playlists = [], tracks = [], currentPlaylist = null;
+let sdkPlayer = null, sdkDeviceId = null, selectedDevice = store.get('sp_device', '');
+let np = { uri: null, pos: 0, dur: 0, playing: false, at: 0, item: null, shuffle: false };
+let clipTimer = null, activeClip = null;
+
+async function loadPlaylists() {
+  playlists = [];
+  let next = '/me/playlists?limit=50';
+  while (next) { const j = await api(next); playlists.push(...j.items.filter(Boolean)); next = j.next; }
+  const sel = $('playlistSel');
+  sel.innerHTML = '<option value="">Choose a playlist…</option>' +
+    playlists.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+  const saved = store.get('sp_playlist', '');
+  if (saved && playlists.some(p => p.id === saved)) { sel.value = saved; await loadTracks(saved); }
+}
+
+async function loadTracks(id) {
+  currentPlaylist = playlists.find(p => p.id === id) || null;
+  store.set('sp_playlist', id);
+  $('plName').textContent = currentPlaylist ? currentPlaylist.name : 'Songs';
+  $('trackList').innerHTML = '<li class="muted">Loading…</li>';
+  tracks = [];
+  try {
+    let next = `/playlists/${id}/items?limit=50`;
+    while (next) {
+      const j = await api(next);
+      for (const row of j.items || []) {
+        const t = row.item || row.track; // new field name is "item"; older responses used "track"
+        if (t && t.uri && t.type === 'track' && !row.is_local) tracks.push(t);
+      }
+      next = j.next;
+    }
+  } catch (e) {
+    $('trackList').innerHTML = `<li class="muted">Couldn't load songs (${esc(e.message)}). Spotify only lets this kind of app read playlists you own. If you follow this playlist, make your own copy of it in Spotify.</li>`;
+    return;
+  }
+  renderTracks();
+}
+
+function renderTracks() {
+  if (!tracks.length) { $('trackList').innerHTML = '<li class="muted">No playable songs in this playlist.</li>'; return; }
+  $('trackList').innerHTML = tracks.map((t, i) => {
+    const img = (t.album && t.album.images && t.album.images.length) ? t.album.images[t.album.images.length - 1].url : '';
+    return `<li data-i="${i}" class="${t.uri === np.uri ? 'playing' : ''}">
+      <span class="num">${i + 1}</span>
+      ${img ? `<img class="art" src="${esc(img)}" alt="" loading="lazy">` : '<span class="art"></span>'}
+      <div class="grow"><div class="t-name">${esc(t.name)}</div><div class="t-sub">${esc((t.artists || []).map(a => a.name).join(', '))}</div></div>
+      <span class="dur">${fmt(t.duration_ms)}</span></li>`;
+  }).join('');
+}
+$('trackList').onclick = e => { const li = e.target.closest('li[data-i]'); if (li) playTrack(tracks[+li.dataset.i].uri); };
+$('playlistSel').onchange = e => { if (e.target.value) loadTracks(e.target.value); };
+
+// ---------- Devices ----------
+function initSdk() {
+  if (!$('useSdk').checked) return;
+  window.onSpotifyWebPlaybackSDKReady = () => {
+    sdkPlayer = new Spotify.Player({ name: 'Song Clips (browser)', getOAuthToken: cb => getToken().then(cb), volume: 0.8 });
+    sdkPlayer.addListener('ready', ({ device_id }) => {
+      sdkDeviceId = device_id;
+      if (!selectedDevice || selectedDevice === 'browser') selectedDevice = 'browser';
+      refreshDevices();
+    });
+    sdkPlayer.addListener('not_ready', () => { sdkDeviceId = null; refreshDevices(); });
+    ['initialization_error', 'authentication_error', 'account_error'].forEach(ev =>
+      sdkPlayer.addListener(ev, ({ message }) => { showMsg('Browser playback unavailable (' + message + '). Pick your Spotify app under "Play on".', 'err', 9000); }));
+    sdkPlayer.addListener('player_state_changed', s => { if (s) applySdkState(s); });
+    sdkPlayer.connect();
+    setTimeout(() => { if (!sdkDeviceId) $('deviceHint').textContent = 'Browser playback is not starting. Open Spotify on this phone or computer, tap ↻, and pick it above.'; }, 12000);
+  };
+  const s = document.createElement('script'); s.src = 'https://sdk.scdn.co/spotify-player.js'; document.head.appendChild(s);
+}
+function enableAudioOnTap() { if (sdkPlayer && sdkPlayer.activateElement) sdkPlayer.activateElement(); }
+
+async function refreshDevices() {
+  let list = [];
+  try { list = ((await api('/me/player/devices')) || {}).devices || []; } catch {}
+  const opts = [];
+  if (sdkDeviceId) opts.push({ id: 'browser', name: '🌐 This browser' });
+  for (const d of list) if (d.id !== sdkDeviceId) opts.push({ id: d.id, name: (d.type === 'Smartphone' ? '📱 ' : d.type === 'Computer' ? '💻 ' : '🔊 ') + d.name });
+  const sel = $('deviceSel');
+  if (!opts.length) {
+    sel.innerHTML = '<option value="">No devices found</option>';
+    $('deviceHint').textContent = 'Open the Spotify app on this phone or computer (play anything for a second), then tap ↻.';
+    return;
+  }
+  sel.innerHTML = opts.map(o => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('');
+  if (!opts.some(o => o.id === selectedDevice)) selectedDevice = (list.find(d => d.is_active) || {}).id || opts[0].id;
+  sel.value = selectedDevice; store.set('sp_device', selectedDevice);
+  $('deviceHint').textContent = selectedDevice === 'browser' ? 'Playing in this browser.' : 'This page is the remote; sound comes from the Spotify app.';
+}
+$('deviceSel').onchange = async e => {
+  selectedDevice = e.target.value; store.set('sp_device', selectedDevice); await refreshDevices();
+  try { await api('/me/player', { method: 'PUT', body: JSON.stringify({ device_ids: [deviceId()], play: false }) }); } catch {}
+};
+$('refreshDevices').onclick = refreshDevices;
+const deviceId = () => selectedDevice === 'browser' ? sdkDeviceId : selectedDevice;
+
+// ---------- Playback ----------
+async function play(body) {
+  enableAudioOnTap();
+  const id = deviceId();
+  if (!id) { showMsg('Pick a device under "Play on" first. If none show up, open the Spotify app and tap ↻.', 'err', 8000); return false; }
+  try {
+    await api('/me/player/play?device_id=' + encodeURIComponent(id), { method: 'PUT', body: body ? JSON.stringify(body) : undefined });
+    setTimeout(pollState, 600); return true;
+  } catch (e) {
+    if (e.status === 404) { showMsg('That device is asleep. Open Spotify on it, tap ↻, and try again.', 'err', 8000); refreshDevices(); }
+    else if (e.status === 403) showMsg('Spotify refused playback (Premium is required): ' + e.message, 'err', 8000);
+    else showMsg('Playback error: ' + e.message, 'err');
+    return false;
+  }
+}
+function playTrack(uri, posMs = 0) {
+  cancelClip();
+  const body = currentPlaylist && tracks.some(t => t.uri === uri)
+    ? { context_uri: currentPlaylist.uri, offset: { uri }, position_ms: posMs }
+    : { uris: [uri], position_ms: posMs };
+  return play(body);
+}
+async function togglePlay() {
+  enableAudioOnTap();
+  if (np.playing) { cancelClip(); try { await api('/me/player/pause?device_id=' + encodeURIComponent(deviceId() || ''), { method: 'PUT' }); } catch (e) { showMsg(e.message, 'err'); } }
+  else if (np.uri) await play();
+  else if (tracks.length) await playTrack(tracks[0].uri);
+  setTimeout(pollState, 500);
+}
+$('playBtn').onclick = togglePlay;
+$('nextBtn').onclick = async () => { cancelClip(); try { await api('/me/player/next', { method: 'POST' }); } catch (e) { showMsg(e.message, 'err'); } setTimeout(pollState, 600); };
+$('prevBtn').onclick = async () => { cancelClip(); try { await api('/me/player/previous', { method: 'POST' }); } catch (e) { showMsg(e.message, 'err'); } setTimeout(pollState, 600); };
+$('shuffleBtn').onclick = async () => {
+  try { await api('/me/player/shuffle?state=' + (!np.shuffle) + '&device_id=' + encodeURIComponent(deviceId() || ''), { method: 'PUT' });
+    np.shuffle = !np.shuffle; $('shuffleBtn').textContent = 'Shuffle: ' + (np.shuffle ? 'on' : 'off'); }
+  catch (e) { showMsg('Start playing first, then turn on shuffle.', 'err'); }
+};
+let seeking = false;
+$('seek').oninput = () => { seeking = true; $('npPos').textContent = fmt($('seek').value / 1000 * np.dur); };
+$('seek').onchange = async () => {
+  const pos = Math.round($('seek').value / 1000 * np.dur); cancelClip();
+  try { await api('/me/player/seek?position_ms=' + pos + '&device_id=' + encodeURIComponent(deviceId() || ''), { method: 'PUT' }); np.pos = pos; np.at = Date.now(); }
+  catch (e) { showMsg(e.message, 'err'); }
+  seeking = false;
+};
+
+function setNowPlaying(item, pos, playing) {
+  const changed = item && item.uri !== np.uri;
+  np.item = item || np.item; np.uri = item ? item.uri : np.uri; np.dur = item ? item.duration_ms : np.dur;
+  np.pos = pos; np.playing = playing; np.at = Date.now();
+  $('bar').classList.remove('hidden');
+  if (item) {
+    $('npName').textContent = item.name;
+    $('npArtist').textContent = (item.artists || []).map(a => a.name).join(', ');
+    const imgs = (item.album && item.album.images) || [];
+    $('npArt').src = imgs.length ? imgs[imgs.length - 1].url : '';
+    $('npDur').textContent = fmt(item.duration_ms);
+    $('clipSong').textContent = item.name + ' — ' + $('npArtist').textContent;
+  }
+  $('playBtn').textContent = playing ? '⏸' : '▶';
+  if (changed) renderTracks();
+}
+function applySdkState(s) {
+  const t = s.track_window && s.track_window.current_track;
+  const item = t ? { uri: t.uri, name: t.name, duration_ms: s.duration || t.duration_ms, artists: t.artists, album: t.album } : null;
+  setNowPlaying(item, s.position, !s.paused);
+  np.shuffle = !!s.shuffle; $('shuffleBtn').textContent = 'Shuffle: ' + (np.shuffle ? 'on' : 'off');
+}
+async function pollState() {
+  if (!store.get('sp_tok') || document.hidden) return;
+  try {
+    const s = await api('/me/player');
+    if (s && s.item) {
+      setNowPlaying(s.item, s.progress_ms, s.is_playing);
+      np.shuffle = !!s.shuffle_state; $('shuffleBtn').textContent = 'Shuffle: ' + (np.shuffle ? 'on' : 'off');
+    }
+  } catch {}
+}
+setInterval(() => { // smooth progress between polls
+  if (!np.dur) return;
+  const pos = np.playing ? Math.min(np.dur, np.pos + (Date.now() - np.at)) : np.pos;
+  if (!seeking) { $('seek').value = Math.round(pos / np.dur * 1000); $('npPos').textContent = fmt(pos); }
+}, 250);
+setInterval(pollState, 3000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) pollState(); });
+const currentPos = () => np.playing ? Math.min(np.dur, np.pos + (Date.now() - np.at)) : np.pos;
+
+// ---------- Clips (timestamps) ----------
+let clips = store.get('sp_clips', []);
+const saveClips = () => store.set('sp_clips', clips);
+
+function cancelClip() { clearTimeout(clipTimer); clipTimer = null; activeClip = null; $('npClip').textContent = ''; }
+async function playClip(c) {
+  cancelClip();
+  const ok = await play({ uris: [c.uri], position_ms: c.start });
+  if (!ok) return;
+  activeClip = c; $('npClip').textContent = '✂ ' + fmt(c.start) + '–' + fmt(c.end);
+  clipTimer = setTimeout(async () => {
+    if (activeClip !== c) return;
+    try { await api('/me/player/pause?device_id=' + encodeURIComponent(deviceId() || ''), { method: 'PUT' }); } catch {}
+    cancelClip(); setTimeout(pollState, 400);
+  }, c.end - c.start + 400); // small allowance for the play request to start
+}
+
+$('markStart').onclick = () => { if (!np.uri) return showMsg('Play a song first.', 'err'); $('clipStart').value = fmt(currentPos()); };
+$('markEnd').onclick = () => { if (!np.uri) return showMsg('Play a song first.', 'err'); $('clipEnd').value = fmt(currentPos()); };
+function clipFromForm() {
+  if (!np.uri || !np.item) { showMsg('Play the song you want to clip first.', 'err'); return null; }
+  const start = parseTime($('clipStart').value), end = parseTime($('clipEnd').value);
+  if (isNaN(start) || isNaN(end)) { showMsg('Use times like 1:05.', 'err'); return null; }
+  if (end <= start) { showMsg('End must be after start.', 'err'); return null; }
+  if (np.dur && end > np.dur) { showMsg('End is past the end of the song (' + fmt(np.dur) + ').', 'err'); return null; }
+  const it = np.item;
+  return { id: Date.now().toString(36), uri: it.uri, song: it.name, artist: (it.artists || []).map(a => a.name).join(', '),
+    start, end, name: $('clipName').value.trim(), created: new Date().toISOString() };
+}
+$('previewClip').onclick = () => { const c = clipFromForm(); if (c) playClip(c); };
+$('saveClip').onclick = () => {
+  const c = clipFromForm(); if (!c) return;
+  clips.unshift(c); saveClips(); $('clipName').value = ''; renderClips(); showMsg('Clip saved.');
+};
+
+function renderClips() {
+  const el = $('clipList');
+  if (!clips.length) { el.innerHTML = '<p class="muted">No clips yet.</p>'; return; }
+  el.innerHTML = clips.map((c, i) => `<div class="clip-item">
+    <button class="small primary" data-play="${i}">▶</button>
+    <div class="grow"><div class="t-name">${esc(c.name || c.song)}</div>
+      <div class="t-sub">${c.name ? esc(c.song) + ' · ' : ''}${esc(c.artist)} · ${fmt(c.start)}–${fmt(c.end)}</div></div>
+    <button class="small danger" data-del="${i}" title="Delete">✕</button></div>`).join('');
+}
+$('clipList').onclick = e => {
+  const p = e.target.closest('[data-play]'), d = e.target.closest('[data-del]');
+  if (p) playClip(clips[+p.dataset.play]);
+  if (d && confirm('Delete this clip?')) { clips.splice(+d.dataset.del, 1); saveClips(); renderClips(); }
+};
+$('exportClips').onclick = () => {
+  const blob = new Blob([JSON.stringify({ app: 'song-clips', version: 1, clips }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'song-clips.json'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+};
+$('importClipsBtn').onclick = () => $('importClips').click();
+$('importClips').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text()); const incoming = Array.isArray(j) ? j : j.clips;
+    if (!Array.isArray(incoming)) throw new Error('not a clips file');
+    const have = new Set(clips.map(c => c.uri + '|' + c.start + '|' + c.end));
+    let added = 0;
+    for (const c of incoming) if (c && c.uri && Number.isFinite(c.start) && Number.isFinite(c.end) && !have.has(c.uri + '|' + c.start + '|' + c.end)) { clips.push(c); added++; }
+    saveClips(); renderClips(); showMsg(`Imported ${added} new clip${added === 1 ? '' : 's'}.`);
+  } catch (err) { showMsg('Could not read that file: ' + err.message, 'err'); }
+  e.target.value = '';
+};
+
+// ---------- MP3 clipper (local files only) ----------
+let audioBuf = null, actx = null, srcNode = null, selA = 0, selB = 0, peaks = null;
+const getCtx = () => (actx = actx || new (window.AudioContext || window.webkitAudioContext)());
+
+$('audioFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  $('mStatus').textContent = 'Reading file…';
+  try {
+    const data = await f.arrayBuffer();
+    audioBuf = await new Promise((res, rej) => getCtx().decodeAudioData(data, res, rej));
+  } catch { $('mStatus').textContent = ''; showMsg("This file can't be read. It may be protected (DRM) or in an unsupported format.", 'err', 8000); return; }
+  selA = 0; selB = Math.min(audioBuf.duration, 30);
+  $('mName').value = f.name.replace(/\.[^.]+$/, '') + ' (clip)';
+  $('audioInfo').textContent = `${f.name} · ${fmtS(audioBuf.duration)} · ${audioBuf.numberOfChannels === 1 ? 'mono' : 'stereo'}`;
+  $('mStatus').textContent = '';
+  $('mp3Editor').classList.remove('hidden');
+  computePeaks(); syncInputs(); drawWave();
+};
+
+function computePeaks() {
+  const n = 1000, ch = audioBuf.getChannelData(0), step = Math.max(1, Math.floor(ch.length / n));
+  peaks = new Float32Array(n);
+  for (let i = 0; i < n; i++) { let m = 0; const s = i * step; for (let j = 0; j < step && s + j < ch.length; j += 4) m = Math.max(m, Math.abs(ch[s + j])); peaks[i] = m; }
+}
+function drawWave() {
+  const c = $('wave'); if (!audioBuf || !peaks || !c.offsetWidth) return;
+  const dpr = window.devicePixelRatio || 1; c.width = c.offsetWidth * dpr; c.height = c.offsetHeight * dpr;
+  const g = c.getContext('2d'), W = c.width, H = c.height, d = audioBuf.duration;
+  g.clearRect(0, 0, W, H);
+  const xa = selA / d * W, xb = selB / d * W;
+  g.fillStyle = 'rgba(30,215,96,.18)'; g.fillRect(xa, 0, xb - xa, H);
+  for (let x = 0; x < W; x++) {
+    const p = peaks[Math.floor(x / W * peaks.length)] || 0, h = Math.max(1, p * H * 0.9);
+    g.fillStyle = (x >= xa && x <= xb) ? '#1ed760' : '#555'; g.fillRect(x, (H - h) / 2, 1, h);
+  }
+  g.fillStyle = '#fff'; g.fillRect(xa - dpr, 0, 2 * dpr, H); g.fillRect(xb - dpr, 0, 2 * dpr, H);
+}
+window.addEventListener('resize', drawWave);
+function syncInputs() { $('mStart').value = fmtS(selA); $('mEnd').value = fmtS(selB); drawWave(); }
+
+(() => { // drag to select on the waveform; grabbing near a handle moves just that handle
+  const c = $('wave'); let mode = null, anchor = 0;
+  const tAt = e => { const r = c.getBoundingClientRect(); return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * audioBuf.duration; };
+  c.addEventListener('pointerdown', e => {
+    if (!audioBuf) return; c.setPointerCapture(e.pointerId);
+    const t = tAt(e), tol = audioBuf.duration * 0.03;
+    if (Math.abs(t - selA) < tol) mode = 'a'; else if (Math.abs(t - selB) < tol) mode = 'b';
+    else { mode = 'new'; anchor = t; selA = selB = t; }
+    syncInputs();
+  });
+  c.addEventListener('pointermove', e => {
+    if (!mode) return; const t = tAt(e);
+    if (mode === 'a') selA = Math.min(t, selB - 0.1); else if (mode === 'b') selB = Math.max(t, selA + 0.1);
+    else { selA = Math.min(anchor, t); selB = Math.max(anchor, t); }
+    syncInputs();
+  });
+  const up = () => { if (mode === 'new' && selB - selA < 0.1) selB = Math.min(audioBuf.duration, selA + 5); mode = null; syncInputs(); };
+  c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+})();
+['mStart', 'mEnd'].forEach(id => $(id).onchange = () => {
+  const a = parseTime($('mStart').value) / 1000, b = parseTime($('mEnd').value) / 1000;
+  if (isNaN(a) || isNaN(b) || b <= a || !audioBuf) { showMsg('Check the start and end times.', 'err'); syncInputs(); return; }
+  selA = Math.max(0, a); selB = Math.min(audioBuf.duration, b); syncInputs();
+});
+
+$('mPreview').onclick = () => {
+  if (!audioBuf) return;
+  const ctx = getCtx(); ctx.resume();
+  if (srcNode) { try { srcNode.stop(); } catch {} srcNode = null; $('mPreview').textContent = '▶ Preview'; return; }
+  const fade = +$('mFade').value, dur = selB - selA, gain = ctx.createGain(), now = ctx.currentTime;
+  const f = Math.min(fade, dur / 2);
+  gain.gain.setValueAtTime(f ? 0 : 1, now); if (f) { gain.gain.linearRampToValueAtTime(1, now + f); gain.gain.setValueAtTime(1, now + dur - f); gain.gain.linearRampToValueAtTime(0, now + dur); }
+  srcNode = ctx.createBufferSource(); srcNode.buffer = audioBuf; srcNode.connect(gain).connect(ctx.destination);
+  srcNode.onended = () => { srcNode = null; $('mPreview').textContent = '▶ Preview'; };
+  srcNode.start(0, selA, dur); $('mPreview').textContent = '■ Stop';
+};
+
+let lameLoading = null;
+function loadLame() {
+  if (window.lamejs) return Promise.resolve();
+  return lameLoading = lameLoading || new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js';
+    s.onload = res; s.onerror = () => { lameLoading = null; rej(new Error('Could not load the MP3 encoder. Check your connection.')); };
+    document.head.appendChild(s);
+  });
+}
+
+$('mExport').onclick = async () => {
+  if (!audioBuf) return;
+  const btn = $('mExport'); btn.disabled = true; $('mStatus').textContent = 'Encoding MP3…';
+  try {
+    await loadLame();
+    const sr = audioBuf.sampleRate, chans = Math.min(2, audioBuf.numberOfChannels);
+    const s0 = Math.floor(selA * sr), s1 = Math.floor(selB * sr), len = s1 - s0;
+    const fadeN = Math.min(Math.floor(+$('mFade').value * sr), Math.floor(len / 2));
+    const toInt16 = data => {
+      const out = new Int16Array(len);
+      for (let i = 0; i < len; i++) {
+        let v = data[s0 + i];
+        if (fadeN) { if (i < fadeN) v *= i / fadeN; else if (i >= len - fadeN) v *= (len - 1 - i) / fadeN; }
+        v = Math.max(-1, Math.min(1, v)); out[i] = v < 0 ? v * 0x8000 : v * 0x7FFF;
+      }
+      return out;
+    };
+    const L = toInt16(audioBuf.getChannelData(0)), R = chans > 1 ? toInt16(audioBuf.getChannelData(1)) : null;
+    const enc = new lamejs.Mp3Encoder(chans, sr, +$('mRate').value), parts = [], block = 1152;
+    for (let i = 0; i < len; i += block) {
+      const buf = R ? enc.encodeBuffer(L.subarray(i, i + block), R.subarray(i, i + block)) : enc.encodeBuffer(L.subarray(i, i + block));
+      if (buf.length) parts.push(new Uint8Array(buf));
+      if (i % (block * 400) === 0) { $('mStatus').textContent = `Encoding MP3… ${Math.round(i / len * 100)}%`; await new Promise(r => setTimeout(r)); }
+    }
+    const end = enc.flush(); if (end.length) parts.push(new Uint8Array(end));
+    const blob = new Blob(parts, { type: 'audio/mpeg' });
+    const name = ($('mName').value.trim() || 'clip').replace(/[\\/:*?"<>|]/g, '') + '.mp3';
+    const file = new File([blob], name, { type: 'audio/mpeg' });
+    if (isIOS && navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file] }).catch(() => {}); // iPhone: opens the share sheet (Save to Files, AirDrop, Messages…)
+    } else {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    }
+    $('mStatus').textContent = `Saved ${name} (${(blob.size / 1024 / 1024).toFixed(1)} MB).`;
+  } catch (e) { $('mStatus').textContent = ''; showMsg(e.message, 'err'); }
+  btn.disabled = false;
+};
+
+// ---------- Start ----------
+(async () => {
+  try { await handleRedirect(); } catch (e) { showMsg('Login failed: ' + e.message, 'err', 10000); }
+  if (!store.get('sp_client_id')) $('loginHint').textContent = 'First, add your Spotify Client ID in Settings (⚙︎).';
+  if (!store.get('sp_tok')) return;
+  $('loginCard').classList.add('hidden'); $('appArea').classList.remove('hidden'); $('bar').classList.remove('hidden');
+  initSdk();
+  try { await loadPlaylists(); }
+  catch (e) {
+    if (e.status === 403) showMsg('Spotify says this account is not allowed to use the app. Add it under User Management in your Spotify developer dashboard.', 'err', 0);
+    else showMsg('Could not load playlists: ' + e.message, 'err', 0);
+  }
+  refreshDevices(); pollState(); renderClips();
+})();
+})();
+</script>
+</body>
+</html>
