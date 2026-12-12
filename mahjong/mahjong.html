@@ -244,6 +244,29 @@ body:not(.admin) .admin-only{display:none!important}
 #lerr{color:var(--acc);font-weight:600;min-height:1.4em;margin:4px 0}
 #lout{width:100%;min-height:90px;font:12px/1.4 ui-monospace,Menlo,monospace}
 </style>
+<style>
+#lockcover{position:fixed;inset:0;z-index:44;background:radial-gradient(120% 80% at 50% 0%,#2f8a60,#0f5a3c 60%,#0b4a31);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));overflow:auto}
+#lockcover img{width:150px;height:150px;border-radius:34px;box-shadow:0 12px 30px -10px #000a;margin-bottom:22px}
+#lockcover h2{margin:0;font-size:clamp(28px,8vw,38px);line-height:1.1}
+#lockcover>p{margin:10px 0 24px;color:#cfe8da;font-size:17px;font-weight:600}
+#lcunlock{min-height:54px;width:min(100%,320px);border:0;border-radius:14px;background:#c8371e;color:#fff;font-size:19px;font-weight:800}
+#lockcover .lhelp{width:min(100%,360px);margin-top:26px;border-top-color:#ffffff33;text-align:left}
+#lockcover .lhelp strong{color:#fff}
+#lockcover .lhelp a{background:#ffffff14;border-color:#ffffff33;color:#fff}
+#lockcover .lhelp small{color:#cfe8da}
+#lockcover .lh-ic{background:#e8be46;color:#3c230a}
+</style>
+<div id="lockcover" hidden>
+  <img src="mahjong_guru_128.png" alt="The Mahjong Guru">
+  <h2>Mahjong Hand Finder is Locked</h2>
+  <p>See the Mahjong Guru for password.</p>
+  <button id="lcunlock">Unlock</button>
+  <div class="lhelp">
+    <strong>Need help?</strong>
+    <a href="installapp.html"><span class="lh-ic">▶</span><span><b>How to install MJ Finder</b><small>Add the app to your Home Screen</small></span></a>
+    <a href="howtouseapp.html"><span class="lh-ic">▶</span><span><b>How to use MJ Finder</b><small>Tap in tiles and find your best hands</small></span></a>
+  </div>
+</div>
 <div id="lock" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="ltitle">
   <div class="mbox">
     <div class="shead"><h3 id="ltitle"></h3><button id="lclose" aria-label="Close">✕</button></div>
@@ -539,10 +562,14 @@ function lockDlg(mode,src){
   $('lpw2row').hidden=!(mode==='lock'||mode==='adminset');$('lhint').style.textAlign=mode==='unlock'?'center':'';$('lhelp').hidden=mode!=='unlock';$('lguru').hidden=mode!=='unlock';
   $('lock').hidden=false;document.body.style.overflow='hidden';lcheck();setTimeout(()=>$('lpw').focus(),50);
 }
-function closeLock(v){$('lock').hidden=true;document.body.style.overflow='';if(lockResolve){const r=lockResolve;lockResolve=null;r(v)}}
-let pendingLocked=null;
+function closeLock(v){$('lock').hidden=true;document.body.style.overflow='';
+  if(lockMode==='unlock'){$('lockcover').hidden=!!v;if(!v)document.body.style.overflow='hidden'}
+  if(lockResolve){const r=lockResolve;lockResolve=null;r(v)}}
+let pendingLocked=null,lastLockedSrc='';
+$('lcunlock').onclick=()=>{const j=pendingLocked,src=lastLockedSrc;if(!j)return;
+  askUnlock(j,src).then(p=>{if(!p)return;lockedMode=true;store.set('mj.locked',JSON.stringify(j));try{localStorage.removeItem('mj.card')}catch(e){}applyPlain(p,src+' (locked)')})};
 function askUnlock(j,src){if(!crypto.subtle){$('cardsrc').textContent='This page must be opened from an https address to unlock the card.';return Promise.resolve(null)}
-  pendingLocked=j;lockDlg('unlock',src);return new Promise(r=>lockResolve=r)}
+  pendingLocked=j;lastLockedSrc=src;lockDlg('unlock',src);return new Promise(r=>lockResolve=r)}
 $('lform').onsubmit=async e=>{e.preventDefault();if($('lgo').disabled)return;const pw=$('lpw').value;if(!pw){$('lerr').textContent='Enter a password.';return}
   const goTxt=$('lgo').textContent;$('lgo').disabled=true;$('lerr').textContent='';$('lgo').textContent={unlock:'Unlocking…',lock:'Locking…',admin:'Checking…',adminset:'Saving…'}[lockMode];
   try{
