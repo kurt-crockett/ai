@@ -135,6 +135,7 @@ details code{background:var(--bg);padding:1px 5px;border-radius:4px}
       <li><code>R</code> red, <code>G</code> green, <code>0</code> soap (also the zero in a year, e.g. <code>2026/1</code>)</li>
       <li><code>N E W S</code> winds, <code>F</code> flower</li>
     </ul>
+    <p><strong>Locking with a password:</strong> "Lock with password" makes a scrambled copy of your hands that can only be read with the password. Save it as <code>mahjong_hands.json</code> and share it. Whoever opens it is asked for the password once per browser session. Edits made while a locked card is open last only for that session.</p>
     <p><strong>Page and section order:</strong> each section has a <code>"page"</code> (which panel of the card it is on) and a <code>"sectionorder"</code> (its place in the list of sections, 1 = first). In the text box the page goes on the heading line, like <code># 2026 | page 1</code>, and the section order is the order of the headings.</p>
     <p><strong>Total rows:</strong> each section has a <code>"totalrows"</code>, the number of hands under that heading. Copy as JSON fills it in for you.</p>
     <p><strong>Row:</strong> each hand has a <code>"row"</code>, its line number within its section on the card (1 = first hand under the heading). Hands are shown in row order, and the text box keeps them in that order.</p>
@@ -144,7 +145,7 @@ details code{background:var(--bg);padding:1px 5px;border-radius:4px}
   <details id="edit">
   <summary>Edit hands <span id="hcount" class="meta"></span></summary>
   <textarea id="cardtxt" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
-  <div class="cbar"><button id="save">Save card</button><label class="btn"><input id="jsonfile" type="file" accept=".json,application/json" hidden>Open JSON file</label><button id="copyjson">Copy as JSON</button><button id="reset">Reload mahjong_hands.json</button></div>
+  <div class="cbar"><button id="save">Save card</button><label class="btn"><input id="jsonfile" type="file" accept=".json,application/json" hidden>Open JSON file</label><button id="copyjson">Copy as JSON</button><button id="lockbtn">Lock with password</button><button id="reset">Reload mahjong_hands.json</button></div>
   <p id="cardmsg"></p>
   <ul class="errs" id="errs"></ul>
   </details>
@@ -244,6 +245,32 @@ details code{background:var(--bg);padding:1px 5px;border-radius:4px}
     <div class="shead"><h3 id="ptitle">Which tile is this?</h3><button id="pclose" aria-label="Close">✕</button></div>
     <div class="picker" id="pickgrid"></div>
     <button id="pskip">Not a tile, skip it</button>
+  </div>
+</div>
+
+<style>
+#lock{z-index:45}
+#lock .mbox{max-width:460px}
+.lf{display:grid;gap:6px;margin:10px 0}.lf label{font-weight:700;font-size:14px}
+.lf input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#lerr{color:var(--acc);font-weight:600;min-height:1.4em;margin:4px 0}
+#lout{width:100%;min-height:90px;font:12px/1.4 ui-monospace,Menlo,monospace}
+</style>
+<div id="lock" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="ltitle">
+  <div class="mbox">
+    <div class="shead"><h3 id="ltitle"></h3><button id="lclose" aria-label="Close">✕</button></div>
+    <p class="hint" id="lhint"></p>
+    <form id="lform" autocomplete="off">
+      <div class="lf"><label for="lpw">Password</label><input id="lpw" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <div class="lf" id="lpw2row"><label for="lpw2">Type it again</label><input id="lpw2" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <p id="lerr" role="alert"></p>
+      <div class="cbar"><button type="submit" class="primary" id="lgo"></button></div>
+    </form>
+    <div id="ldone" hidden>
+      <p class="ok" id="ldmsg"></p>
+      <textarea id="lout" readonly></textarea>
+      <div class="cbar"><button id="lcopy">Copy locked JSON</button><button id="ldl">Download file</button></div>
+    </div>
   </div>
 </div>
 
@@ -401,19 +428,25 @@ function textToJson(txt){
   return out;
 }
 let cardTitle='My card';
-function useJson(j,src){
+async function useJson(j,src){
+  if(j&&j.encrypted){const plain=await askUnlock(j,src);if(!plain){$('cardsrc').textContent=`${src} is locked. Tap "Open JSON file" or "Reload" to enter the password.`;return}
+    lockedMode=true;store.set('mj.locked',JSON.stringify(j));try{localStorage.removeItem('mj.card')}catch(e){}applyPlain(plain,src+' (locked)');return}
+  lockedMode=false;try{localStorage.removeItem('mj.locked')}catch(e){}applyPlain(j,src);
+}
+function saveText(txt){if(lockedMode)sess.set('mj.card',txt);else store.set('mj.card',txt)}
+function applyPlain(j,src){
   const txt=jsonToText(j);cardTitle=j.card||cardTitle;
-  $('cardtxt').value=txt;store.set('mj.card',txt);store.set('mj.title',cardTitle);
+  $('cardtxt').value=txt;saveText(txt);store.set('mj.title',cardTitle);
   $('cardsrc').textContent=`${cardTitle} · from ${src}`;loadCard(txt);
 }
 async function loadDefault(){
-  try{const r=await fetch('mahjong_hands.json',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);useJson(await r.json(),'mahjong_hands.json')}
+  try{const r=await fetch('mahjong_hands.json',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);await useJson(await r.json(),'mahjong_hands.json')}
   catch(e){$('cardsrc').textContent=`Couldn't read mahjong_hands.json (${e.message}). Open a JSON file or type hands below.`}
 }
-$('save').onclick=()=>{store.set('mj.card',$('cardtxt').value);$('cardsrc').textContent=`${cardTitle} · edited on this phone`;loadCard($('cardtxt').value)};
+$('save').onclick=()=>{saveText($('cardtxt').value);$('cardsrc').textContent=lockedMode?`${cardTitle} · edited for this session only (locked card)`:`${cardTitle} · edited on this phone`;loadCard($('cardtxt').value)};
 $('reset').onclick=loadDefault;
 $('jsonfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;
-  try{useJson(JSON.parse(await f.text()),f.name)}catch(err){$('cardmsg').textContent=`Couldn't use ${f.name}: ${err.message}`}e.target.value=''};
+  try{await useJson(JSON.parse(await f.text()),f.name)}catch(err){$('cardmsg').textContent=`Couldn't use ${f.name}: ${err.message}`}e.target.value=''};
 $('copyjson').onclick=async()=>{const js=JSON.stringify(textToJson($('cardtxt').value),null,2);
   try{await navigator.clipboard.writeText(js);$('cardmsg').innerHTML='<span class="ok">Copied. Paste it into a mahjong_hands.json file.</span>'}
   catch(e){$('cardmsg').textContent='Copy was blocked here. Select the text in the box instead.'}};
@@ -561,9 +594,49 @@ function finishScan(replace){
 $('sadd').onclick=()=>finishScan(false);$('sreplace').onclick=()=>finishScan(true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('pick').hidden)$('pick').hidden=true;else if(!$('scan').hidden)closeScan()}});
 
+/* ---------- password-locked JSON (AES-GCM, key from PBKDF2-SHA256) ---------- */
+const sess={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}};
+let lockedMode=false;
+const b64=u=>{u=new Uint8Array(u);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function keyFrom(pw,salt,iter){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function lockJson(obj,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),iter=250000;
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await keyFrom(pw,salt,iter),new TextEncoder().encode(JSON.stringify(obj)));
+  return{locked:true,encrypted:{v:1,alg:'AES-GCM',kdf:'PBKDF2-SHA256',iter,salt:b64(salt),iv:b64(iv),data:b64(ct)}}}
+async function unlockJson(j,pw){const e=j.encrypted;const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(e.iv)},await keyFrom(pw,ub64(e.salt),e.iter||250000),ub64(e.data));return JSON.parse(new TextDecoder().decode(pt))}
+let lockResolve=null,lockMode='';
+function lockDlg(mode,src){
+  lockMode=mode;$('lerr').textContent='';$('lpw').value='';$('lpw2').value='';$('lform').hidden=false;$('ldone').hidden=true;
+  $('ltitle').textContent=mode==='unlock'?'This card is locked':'Lock with a password';
+  $('lhint').textContent=mode==='unlock'?`Enter the password for ${src}. You won't be asked again until you close this browser.`:'This makes a locked copy of your hands. Nobody can read it, even in a text editor, without the password. There is no way to recover a forgotten password.';
+  $('lpw2row').hidden=mode==='unlock';$('lgo').textContent=mode==='unlock'?'Unlock':'Lock';
+  $('lock').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$('lpw').focus(),50);
+}
+function closeLock(v){$('lock').hidden=true;document.body.style.overflow='';if(lockResolve){const r=lockResolve;lockResolve=null;r(v)}}
+let pendingLocked=null;
+function askUnlock(j,src){if(!crypto.subtle){$('cardsrc').textContent='This page must be opened from an https address to unlock the card.';return Promise.resolve(null)}
+  pendingLocked=j;lockDlg('unlock',src);return new Promise(r=>lockResolve=r)}
+$('lform').onsubmit=async e=>{e.preventDefault();const pw=$('lpw').value;if(!pw){$('lerr').textContent='Enter a password.';return}
+  $('lgo').disabled=true;$('lerr').textContent=lockMode==='unlock'?'Checking…':'Locking…';
+  try{
+    if(lockMode==='unlock'){let plain;try{plain=await unlockJson(pendingLocked,pw)}catch(err){$('lerr').textContent='That password is not right.';return}closeLock(plain)}
+    else{if(pw.length<6){$('lerr').textContent='Use at least 6 characters.';return}if(pw!==$('lpw2').value){$('lerr').textContent='The two passwords don\'t match.';return}
+      const locked=await lockJson(textToJson($('cardtxt').value),pw);$('lout').value=JSON.stringify(locked,null,2);
+      $('lform').hidden=true;$('ldone').hidden=false;$('ldmsg').textContent='Locked. Save this as mahjong_hands.json and share it with the password.';}
+  }finally{$('lgo').disabled=false;if($('lerr').textContent.endsWith('…'))$('lerr').textContent=''}};
+$('lclose').onclick=()=>closeLock(null);
+$('lcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('lout').value);$('ldmsg').textContent='Copied. Paste it into mahjong_hands.json.'}catch(e){$('lout').select();$('ldmsg').textContent='Copy was blocked here. The text is selected so you can copy it.'}};
+$('ldl').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('lout').value],{type:'application/json'}));a.download='mahjong_hands.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}catch(e){$('ldmsg').textContent='Download is blocked here. Use Copy instead.'}};
+$('lockbtn').onclick=()=>lockDlg('lock');
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('lock').hidden)closeLock(null)});
+
 try{localStorage.removeItem('mj.cardimg');localStorage.removeItem('mj.imgfile')}catch(e){}
-{const saved=store.get('mj.card');cardTitle=store.get('mj.title')||cardTitle;
- if(saved){$('cardtxt').value=saved;$('cardsrc').textContent=`${cardTitle} · saved on this phone. Tap "Reload mahjong_hands.json" for the file version.`;loadCard(saved)}else loadDefault()}
+{const lk=store.get('mj.locked'),saved=store.get('mj.card');cardTitle=store.get('mj.title')||cardTitle;
+ if(lk){lockedMode=true;const t=sess.get('mj.card');
+   if(t){$('cardtxt').value=t;$('cardsrc').textContent=`${cardTitle} · unlocked for this session`;loadCard(t)}
+   else{let j=null;try{j=JSON.parse(lk)}catch(e){}if(j)askUnlock(j,'your locked card').then(p=>{if(p)applyPlain(p,'your locked card');else $('cardsrc').textContent='Your card is locked. Tap "Reload mahjong_hands.json" or "Open JSON file" to enter the password.'})}}
+ else if(saved){$('cardtxt').value=saved;$('cardsrc').textContent=`${cardTitle} · saved on this phone. Tap "Reload mahjong_hands.json" for the file version.`;loadCard(saved)}else loadDefault()}
 renderRack();
 }
 </script>
