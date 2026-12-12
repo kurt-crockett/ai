@@ -531,12 +531,12 @@ async function unlockJson(j,pw){const e=j.encrypted;const pt=await crypto.subtle
 let lockResolve=null,lockMode='';
 function lockDlg(mode,src){
   lockMode=mode;$('lerr').textContent='';$('lpw').value='';$('lpw2').value='';$('lform').hidden=false;$('ldone').hidden=true;
-  const M={unlock:['This card is locked',`You won't be asked again until you close this browser.`,'Unlock'],
+  const M={unlock:['This App is Locked',`You won't be asked again until you close this browser.`,'Unlock'],
     lock:['Lock with a password','This makes a locked copy of your hands. Nobody can read it, even in a text editor, without the password. There is no way to recover a forgotten password.','Lock'],
     admin:['Administrator','Enter the admin password to show the card editor.','Sign in'],
     adminset:['Set admin password',adminHash?'Choose a new admin password.':'No admin password is set yet. Choose one. It is saved into your card file when you use Copy as JSON or Lock, so it works everywhere you share that file.','Save password']}[mode];
   $('ltitle').textContent=M[0];$('lhint').textContent=M[1];$('lgo').textContent=M[2];
-  $('lpw2row').hidden=!(mode==='lock'||mode==='adminset');$('lhelp').hidden=mode!=='unlock';$('lguru').hidden=mode!=='unlock';
+  $('lpw2row').hidden=!(mode==='lock'||mode==='adminset');$('lhint').style.textAlign=mode==='unlock'?'center':'';$('lhelp').hidden=mode!=='unlock';$('lguru').hidden=mode!=='unlock';
   $('lock').hidden=false;document.body.style.overflow='hidden';lcheck();setTimeout(()=>$('lpw').focus(),50);
 }
 function closeLock(v){$('lock').hidden=true;document.body.style.overflow='';if(lockResolve){const r=lockResolve;lockResolve=null;r(v)}}
