@@ -513,13 +513,13 @@ let pendingLocked=null;
 function askUnlock(j,src){if(!crypto.subtle){$('cardsrc').textContent='This page must be opened from an https address to unlock the card.';return Promise.resolve(null)}
   pendingLocked=j;lockDlg('unlock',src);return new Promise(r=>lockResolve=r)}
 $('lform').onsubmit=async e=>{e.preventDefault();const pw=$('lpw').value;if(!pw){$('lerr').textContent='Enter a password.';return}
-  $('lgo').disabled=true;$('lerr').textContent=lockMode==='unlock'?'Checking…':'Locking…';
+  const goTxt=$('lgo').textContent;$('lgo').disabled=true;$('lerr').textContent='';$('lgo').textContent=lockMode==='unlock'?'Unlocking…':'Locking…';
   try{
     if(lockMode==='unlock'){let plain;try{plain=await unlockJson(pendingLocked,pw)}catch(err){$('lerr').textContent='That password is not right.';return}closeLock(plain)}
     else{if(pw.length<6){$('lerr').textContent='Use at least 6 characters.';return}if(pw!==$('lpw2').value){$('lerr').textContent='The two passwords don\'t match.';return}
       const locked=await lockJson(textToJson($('cardtxt').value),pw);$('lout').value=JSON.stringify(locked,null,2);
       $('lform').hidden=true;$('ldone').hidden=false;$('ldmsg').textContent='Locked. Save this as mahjong_hands.json and share it with the password.';}
-  }finally{$('lgo').disabled=false;if($('lerr').textContent.endsWith('…'))$('lerr').textContent=''}};
+  }finally{$('lgo').disabled=false;$('lgo').textContent=goTxt}};
 $('lclose').onclick=()=>closeLock(null);
 $('lcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('lout').value);$('ldmsg').textContent='Copied. Paste it into mahjong_hands.json.'}catch(e){$('lout').select();$('ldmsg').textContent='Copy was blocked here. The text is selected so you can copy it.'}};
 $('ldl').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('lout').value],{type:'application/json'}));a.download='mahjong_hands.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}catch(e){$('ldmsg').textContent='Download is blocked here. Use Copy instead.'}};
