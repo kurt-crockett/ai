@@ -1,0 +1,29 @@
+# Year | page 1
+Year mix | FF 2026/1 2222/2 6666/3 | X | 25 | Any 3 suits, flowers and a 2026 in one suit
+
+
+
+
+
+
+
+
+
+
+# Consecutive run | page 2
+Run of three | aaa/1 bbbb/1 cccc/1 FFF | X | 25 | Any 1 suit, any 3 consecutive numbers
+Dragons and a run | DDDD/1 DDD/2 aaaa/3 bbb/3 | X | 25 | Two suits with matching dragons, run in the third suit
+
+
+
+
+
+
+
+
+
+# Winds | page 3
+All the winds | NNNN EEE WWW SSSS | X | 25 | Winds only
+
+# Singles and pairs | page 3
+Low pairs | FF 11/1 22/1 33/1 44/2 55/2 66/2 | C | 50 | Pairs 1 to 6, any 2 suits
