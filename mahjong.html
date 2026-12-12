@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MJ Finder">
 <title>Mah Jongg Hand Finder</title>
-<meta name="claude:search" content="A phone-friendly helper for American mahjong. Snap a photo of your rack, tap in your tiles, and it ranks the hands from your own card by how many tiles you are away, with jokers counted only where allowed. Green felt table look with ivory tiles; a hand editor holds your card's patterns.">
+<meta name="claude:search" content="A phone-friendly helper for American mahjong. Tap in your tiles, and it ranks the hands from your own card by how many tiles you are away, with jokers counted only where allowed. Green felt table look with ivory tiles; a hand editor holds your card's patterns.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Noto+Serif+SC:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -34,27 +34,25 @@ button:focus-visible,.btn:focus-within,textarea:focus-visible,.t:focus-visible{o
 header{background:var(--felt);color:#eef6f0;padding:max(18px,env(safe-area-inset-top)) 0 6px}
 header h1{font-size:clamp(28px,8vw,44px);font-weight:800}
 header p{margin:6px 0 0;color:#bfe0cc;max-width:60ch;font-size:clamp(15px,4vw,17px)}
-#photo{display:none;margin-top:12px;width:100%;max-height:min(34vh,260px);object-fit:contain;background:#0a3a26;border-radius:10px;border:2px solid #2c8d63}
 .dock{position:sticky;top:0;z-index:5;background:var(--felt);color:#fff;padding:8px 0 10px;padding-top:max(8px,env(safe-area-inset-top));box-shadow:0 6px 12px -8px #0008}
 .rack{background:#7a4a24;border-radius:12px;padding:8px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;min-height:calc((100vw - 28px - 46px)/7*4/3 + 16px);box-shadow:inset 0 -5px 0 #5d3618;align-content:center}
 .rack .t{width:100%;cursor:pointer}.rack .t b{font-size:clamp(15px,4.6vw,24px)}.rack .t i{font-size:clamp(8px,2.1vw,11px)}
 .rack .empty{grid-column:1/-1;color:#f1dcc2;font-size:15px;padding:0 6px;text-align:center}
-.bar{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:8px;margin-top:8px;align-items:center}
+.bar{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:8px;align-items:center}
 .bar button,.bar .btn{padding:0 8px;white-space:nowrap}
 .bar .count{font-weight:800;font-size:18px;text-align:right;padding-left:4px;white-space:nowrap}
 .dock button,.dock .btn{background:#1b7650;border-color:#2c8d63;color:#fff}
-.dock .btn.main{background:var(--acc);border-color:var(--acc)}
+
 @media(min-width:700px){.rack{grid-template-columns:repeat(14,minmax(0,1fr));min-height:auto}}
 @media(max-height:560px){.dock{position:static}}
 </style>
 <header><div class="wrap">
   <h1>Mah Jongg Hand Finder</h1>
-  <p>Snap your rack, tap in the tiles you see, and get the hands on your card ranked by how close you are.</p>
+  <p>Tap in your tiles and get the hands on your card ranked by how close you are.</p>
 </div></header>
 <div class="dock"><div class="wrap">
   <div class="rack" id="rack"></div>
   <div class="bar">
-    <label class="btn main"><input id="cam" type="file" accept="image/*" capture="environment" hidden>Take photo</label>
     <button id="undo">Undo</button><button id="clear">Clear</button>
     <span class="count" id="count">0 / 14</span>
   </div>
@@ -72,7 +70,7 @@ header p{margin:6px 0 0;color:#bfe0cc;max-width:60ch;font-size:clamp(15px,4vw,17
 </style>
 <section class="wrap picker">
   <h2>Tap tiles to add them</h2>
-  <p class="hint">Tap a tile on the rack to take it back. Or use Take photo to read your rack from a picture.</p>
+  <p class="hint">Tap a tile on the rack to take it back.</p>
   <div id="picker"></div>
 </section>
 
@@ -197,58 +195,7 @@ details code{background:var(--bg);padding:1px 5px;border-radius:4px}
 <style>
 .shead{display:flex;align-items:center;gap:10px;margin-bottom:8px}.shead h3{flex:1;margin:0;font-size:20px}
 .shead button{min-width:44px;padding:0;font-size:20px}
-.sstage{position:relative;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:10px;overflow:hidden;background:#000;cursor:crosshair}
-.sstage canvas{display:block;width:100%;height:auto}
-.sbox{position:absolute;border:3px solid #ffd23f;box-shadow:0 0 0 1px #000a;border-radius:4px}
-.sbox.tmp{border-style:dashed}
-.sbox b{position:absolute;top:-3px;left:-3px;background:#ffd23f;color:#000;font-size:12px;padding:1px 6px;border-radius:4px 0 4px 0}
-.sbox i{position:absolute;top:0;bottom:0;border-left:2px solid #ffd23fcc}
-.brow{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}.brow strong{flex:1;min-width:70px}
-.brow .num{font-weight:800;font-size:18px;min-width:2.2em;text-align:center}
-.brow button{min-width:44px;padding:0 10px}
 .primary{background:var(--felt)!important;border-color:var(--felt)!important;color:#fff!important}
-.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
-.scell{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px;min-height:0;height:auto;border-radius:10px;border:2px solid var(--line);background:var(--card)}
-.scell img{width:100%;max-width:70px;aspect-ratio:3/4;object-fit:cover;border-radius:5px;background:#ddd}
-.scell .t{width:32px;box-shadow:0 2px 0 #cfc3a2}.scell .t b{font-size:15px}.scell .t i{font-size:7px}
-.scell .q{font-weight:800;font-size:20px;color:var(--acc);height:43px;display:grid;place-items:center}
-.scell small{font-size:11px;color:var(--mut)}
-.scell.low{border-color:var(--acc);background:light-dark(#fff1ee,#3a1d18)}
-.scell.fixed{border-color:var(--felt)}
-.scell.skip{opacity:.45}
-.chk{display:flex;gap:10px;align-items:center;margin:12px 0 4px;font-size:15px}.chk input{width:22px;height:22px}
-#pick{z-index:40}
-#pickgrid .prow{max-width:none}
-.sfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
-.sfoot button{font-size:13px;min-height:36px}
-</style>
-<div id="scan" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="stitle">
-  <div class="mbox">
-    <div class="shead"><h3 id="stitle">Read tiles from photo</h3><button id="sclose" aria-label="Close">✕</button></div>
-    <div id="sstep1">
-      <p class="hint">Drag a box around one row of tiles, edge to edge, top to bottom. Two rows on your rack? Draw a box for each row.</p>
-      <div class="sstage" id="sstage"><canvas id="scv"></canvas><div id="sboxes"></div></div>
-      <div id="sblist"></div>
-      <div class="cbar"><button id="sclear">Clear boxes</button><button id="sread" class="primary">Read tiles</button></div>
-    </div>
-    <div id="sstep2" hidden>
-      <p class="hint" id="sres"></p>
-      <div class="sgrid" id="sgrid"></div>
-      <label class="chk"><input type="checkbox" id="slearn" checked> Remember these tiles so it gets better next time</label>
-      <div class="cbar"><button id="sback">Back</button><button id="sadd">Add to rack</button><button id="sreplace" class="primary">Replace rack</button></div>
-    </div>
-    <div class="sfoot"><span class="meta" id="smsg"></span><button id="sforget">Forget learned tiles</button></div>
-  </div>
-</div>
-<div id="pick" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="ptitle">
-  <div class="mbox">
-    <div class="shead"><h3 id="ptitle">Which tile is this?</h3><button id="pclose" aria-label="Close">✕</button></div>
-    <div class="picker" id="pickgrid"></div>
-    <button id="pskip">Not a tile, skip it</button>
-  </div>
-</div>
-
-<style>
 #lock{z-index:45}
 #lock .mbox{max-width:460px}
 .lf{display:grid;gap:6px;margin:10px 0}.lf label{font-weight:700;font-size:14px}
@@ -460,7 +407,6 @@ $('rack').addEventListener('click',e=>act(e,remT));
 [['picker',addT],['rack',remT]].forEach(([id,fn])=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act(e,fn)}}));
 $('undo').onclick=()=>{if(history.length){hand=history.pop();renderRack()}};
 $('clear').onclick=()=>{if(hand.length){history.push(hand.slice());hand=[];renderRack()}};
-$('cam').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openScan(f)};
 
 
 /* ---------- full card viewer popup ---------- */
@@ -492,107 +438,6 @@ $('mclose').onclick=closeView;
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeView()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden)closeView()});
 
-/* ---------- photo scan: box the rack rows, split into tiles, match against tiles you've taught it ---------- */
-const S={cv:null,ctx:null,boxes:[],cells:[],drag:null,cur:-1};
-const TKEY='mj.templates';let TPL={};try{TPL=JSON.parse(localStorage.getItem(TKEY)||'{}')}catch(e){TPL={}}
-let TPLF=null;
-const capOf=t=>t==='F'?12:6;
-const tplCount=()=>Object.values(TPL).reduce((a,v)=>a+v.length,0);
-function l2(f){let s=0;for(const v of f)s+=v*v;s=Math.sqrt(s)||1;for(let i=0;i<f.length;i++)f[i]/=s;return f}
-function enc(f){let s='';for(const v of f)s+=String.fromCharCode(Math.max(-127,Math.min(127,Math.round(v*500)))&255);return btoa(s)}
-function dec(s){const r=atob(s),f=new Float32Array(r.length);for(let i=0;i<r.length;i++)f[i]=((r.charCodeAt(i)<<24)>>24)/500;return l2(f)}
-function tplF(){if(!TPLF){TPLF={};for(const[k,v]of Object.entries(TPL))TPLF[k]=v.map(dec)}return TPLF}
-function saveTpl(){TPLF=null;try{localStorage.setItem(TKEY,JSON.stringify(TPL));return true}catch(e){return false}}
-const ft=document.createElement('canvas');ft.width=64;ft.height=88;const fctx=ft.getContext('2d',{willReadFrequently:true});
-function feat(x,y,w,h){
-  fctx.imageSmoothingEnabled=true;fctx.imageSmoothingQuality='high';fctx.drawImage(S.cv,x,y,w,h,0,0,64,88);
-  const d=fctx.getImageData(0,0,64,88).data,g=new Float32Array(352),c1=new Float32Array(88),c2=new Float32Array(88);
-  for(let yy=0;yy<88;yy++)for(let xx=0;xx<64;xx++){const i=(yy*64+xx)*4,r=d[i],gr=d[i+1],b=d[i+2];
-    g[(yy>>2)*16+(xx>>2)]+=r*.3+gr*.59+b*.11;const ci=(yy>>3)*8+(xx>>3);c1[ci]+=r-gr;c2[ci]+=(r+gr)/2-b}
-  let m=0;for(const v of g)m+=v;m/=g.length;let sd=0;for(const v of g)sd+=(v-m)**2;sd=Math.sqrt(sd/g.length)||1;
-  const out=new Float32Array(528);for(let i=0;i<352;i++)out[i]=(g[i]-m)/sd;
-  for(let i=0;i<88;i++){out[352+i]=c1[i]/64/18;out[440+i]=c2[i]/64/18}
-  return l2(out);
-}
-const inner=c=>[c.x+c.w*.08,c.y+c.h*.06,c.w*.84,c.h*.88];
-function classify(c){
-  const T=tplF(),[x,y,w,h]=inner(c),qs=[];
-  for(const dx of[-.05,0,.05])for(const dy of[-.04,0,.04])qs.push(feat(x+dx*w,y+dy*h,w,h));
-  const best={};
-  for(const[k,list]of Object.entries(T))for(const t of list)for(const q of qs){let s=0;for(let i=0;i<528;i++)s+=q[i]*t[i];if(!(s<=best[k]))best[k]=s}
-  const r=Object.entries(best).sort((a,b)=>b[1]-a[1]);
-  return{label:r[0]?.[0]||null,score:r[0]?.[1]||0,second:r[1]?.[1]||0,f:qs[4]};
-}
-function splitBox(b){
-  const n=b.n,tw=b.w/n,x0=Math.round(b.x),ww=Math.max(1,Math.round(b.w)),y0=Math.round(b.y+b.h*.2),hh=Math.max(1,Math.round(b.h*.6));
-  const d=S.ctx.getImageData(x0,y0,ww,hh).data,p=new Float32Array(ww);
-  for(let yy=0;yy<hh;yy+=2)for(let xx=0;xx<ww;xx++){const i=(yy*ww+xx)*4;p[xx]+=d[i]+d[i+1]+d[i+2]}
-  const k=Math.max(1,Math.round(tw*.06)),sm=new Float32Array(ww);
-  for(let i=0;i<ww;i++){let s=0,c=0;for(let j=i-k;j<=i+k;j++)if(j>=0&&j<ww){s+=p[j];c++}sm[i]=s/c}
-  const cuts=[0];
-  for(let i=1;i<n;i++){const e=i*tw;let bi=Math.round(e),bv=Infinity;for(let j=Math.max(cuts[i-1]+1,Math.round(e-tw*.22));j<=Math.min(ww-1,Math.round(e+tw*.22));j++)if(sm[j]<bv){bv=sm[j];bi=j}cuts.push(bi)}
-  cuts.push(ww);
-  return cuts.slice(0,-1).map((c,i)=>({x:x0+c,y:b.y,w:cuts[i+1]-c,h:b.h}));
-}
-function openScan(file){
-  const url=URL.createObjectURL(file),im=new Image();
-  im.onload=()=>{const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight));const cv=$('scv');cv.width=Math.round(im.naturalWidth*k);cv.height=Math.round(im.naturalHeight*k);
-    S.cv=cv;S.ctx=cv.getContext('2d',{willReadFrequently:true});S.ctx.drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(url);
-    S.boxes=[];S.cells=[];step(1);drawBoxes();$('scan').hidden=false;document.body.style.overflow='hidden';sMsg()};
-  im.onerror=()=>{URL.revokeObjectURL(url);alertMsg('Could not open that photo.')};
-  im.src=url;
-}
-function alertMsg(t){$('cardmsg').textContent=t}
-function sMsg(){const n=tplCount();$('smsg').textContent=n?`Knows ${Object.keys(TPL).length} tile types from ${n} examples.`:'Nothing learned yet. The first time, you\'ll tap each tile to teach it.';$('sforget').hidden=!n}
-function closeScan(){$('scan').hidden=true;$('pick').hidden=true;document.body.style.overflow=''}
-function step(n){$('sstep1').hidden=n!==1;$('sstep2').hidden=n!==2}
-function guessN(b){return Math.max(1,Math.min(14,Math.round(b.w/(b.h*.74))))}
-function drawBoxes(){
-  const W=S.cv.width,H=S.cv.height,pc=(v,t)=>v/t*100+'%';
-  $('sboxes').innerHTML=S.boxes.map((b,i)=>`<div class="sbox" style="left:${pc(b.x,W)};top:${pc(b.y,H)};width:${pc(b.w,W)};height:${pc(b.h,H)}"><b>${i+1}</b>${Array.from({length:b.n-1},(_,j)=>`<i style="left:${(j+1)/b.n*100}%"></i>`).join('')}</div>`).join('')+(S.drag&&S.drag.r?`<div class="sbox tmp" style="left:${pc(S.drag.r.x,W)};top:${pc(S.drag.r.y,H)};width:${pc(S.drag.r.w,W)};height:${pc(S.drag.r.h,H)}"></div>`:'');
-  $('sblist').innerHTML=S.boxes.map((b,i)=>`<div class="brow"><strong>Row ${i+1}</strong><button data-a="-" data-i="${i}" aria-label="Fewer tiles">−</button><span class="num">${b.n}</span><button data-a="+" data-i="${i}" aria-label="More tiles">+</button><span>tiles</span><button data-a="x" data-i="${i}">Remove</button></div>`).join('')||'';
-  $('sread').disabled=!S.boxes.length;
-}
-{const st=$('sstage');
- const pt=e=>{const r=st.getBoundingClientRect();return[Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*S.cv.width,Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))*S.cv.height]};
- st.onpointerdown=e=>{e.preventDefault();st.setPointerCapture(e.pointerId);S.drag={a:pt(e),r:null}};
- st.onpointermove=e=>{if(!S.drag)return;const a=S.drag.a,b=pt(e);S.drag.r={x:Math.min(a[0],b[0]),y:Math.min(a[1],b[1]),w:Math.abs(a[0]-b[0]),h:Math.abs(a[1]-b[1])};drawBoxes()};
- st.onpointerup=()=>{const r=S.drag&&S.drag.r;S.drag=null;if(r&&r.w>S.cv.width*.04&&r.h>S.cv.height*.02){r.n=guessN(r);S.boxes.push(r)}drawBoxes()};
- st.onpointercancel=()=>{S.drag=null;drawBoxes()};}
-$('sblist').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,bx=S.boxes[i];
-  if(b.dataset.a==='+')bx.n=Math.min(14,bx.n+1);else if(b.dataset.a==='-')bx.n=Math.max(1,bx.n-1);else S.boxes.splice(i,1);drawBoxes()};
-$('sclear').onclick=()=>{S.boxes=[];drawBoxes()};
-$('sread').onclick=()=>{
-  S.cells=S.boxes.flatMap(splitBox).map(c=>{const r=classify(c);const sure=r.label&&r.score>=.62&&r.score-r.second>=.015;
-    const tc=document.createElement('canvas');tc.width=72;tc.height=96;tc.getContext('2d').drawImage(S.cv,c.x,c.y,c.w,c.h,0,0,72,96);
-    return{...c,img:tc.toDataURL('image/jpeg',.8),f:r.f,label:sure?r.label:(r.label&&r.score>=.5?r.label:null),score:r.score,low:!sure,fixed:false,skip:false}});
-  renderCells();step(2);
-};
-function renderCells(){
-  const n=tplCount(),unsure=S.cells.filter(c=>c.low&&!c.fixed&&!c.skip).length;
-  $('sres').textContent=!n?'First time: tap each tile and pick what it is. The app will remember your tiles for next time.':unsure?`Check the tiles. ${unsure} outlined in red ${unsure>1?'are':'is'} a guess or unknown: tap to fix.`:'Looks good. Tap any tile to fix it.';
-  $('sgrid').innerHTML=S.cells.map((c,i)=>`<button class="scell ${c.skip?'skip':c.fixed?'fixed':c.low?'low':''}" data-i="${i}" aria-label="Tile ${i+1}"><img alt="" src="${c.img}">${c.skip?'<span class="q">–</span>':c.label?tile(c.label):'<span class="q">?</span>'}<small>${c.skip?'skipped':c.fixed?'set':c.label&&!c.low?Math.round(c.score*100)+'%':c.label?'guess':'unknown'}</small></button>`).join('');
-}
-$('sgrid').onclick=e=>{const b=e.target.closest('.scell');if(!b)return;S.cur=+b.dataset.i;
-  $('pickgrid').innerHTML=ROWS.map(([lab,ts])=>`<div class="prow"><span class="lab">${lab}</span>${ts.map(t=>tile(t,'',`role="button" tabindex="0" data-t="${t}" aria-label="${t}"`)).join('')}</div>`).join('');
-  $('pick').hidden=false};
-$('pickgrid').onclick=e=>{const t=e.target.closest('.t');if(!t)return;const c=S.cells[S.cur];c.label=t.dataset.t;c.fixed=true;c.skip=false;$('pick').hidden=true;renderCells()};
-$('pickgrid').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('pickgrid').onclick(e)}};
-$('pskip').onclick=()=>{const c=S.cells[S.cur];c.skip=true;c.fixed=false;$('pick').hidden=true;renderCells()};
-$('pclose').onclick=()=>{$('pick').hidden=true};
-$('sback').onclick=()=>step(1);
-$('sclose').onclick=closeScan;
-$('sforget').onclick=()=>{if($('sforget').dataset.c){TPL={};saveTpl();delete $('sforget').dataset.c;$('sforget').textContent='Forget learned tiles';sMsg()}else{$('sforget').dataset.c=1;$('sforget').textContent='Tap again to forget all'}};
-function finishScan(replace){
-  const got=S.cells.filter(c=>c.label&&!c.skip);
-  if($('slearn').checked){for(const c of got){if(!c.fixed&&c.score>.93)continue;const l=TPL[c.label]||(TPL[c.label]=[]);l.push(enc(c.f));while(l.length>capOf(c.label))l.shift()}
-    if(!saveTpl())alertMsg('Phone storage is full, so these tiles were not remembered.')}
-  history.push(hand.slice());const base=replace?[]:hand.slice();const cnt=counts(base);
-  for(const c of got){if(base.length>=14)break;if((cnt[c.label]||0)>=maxOf(c.label))continue;cnt[c.label]=(cnt[c.label]||0)+1;base.push(c.label)}
-  hand=base;closeScan();renderRack();
-}
-$('sadd').onclick=()=>finishScan(false);$('sreplace').onclick=()=>finishScan(true);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('pick').hidden)$('pick').hidden=true;else if(!$('scan').hidden)closeScan()}});
 
 /* ---------- password-locked JSON (AES-GCM, key from PBKDF2-SHA256) ---------- */
 const sess={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}};
@@ -631,7 +476,7 @@ $('ldl').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createO
 $('lockbtn').onclick=()=>lockDlg('lock');
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('lock').hidden)closeLock(null)});
 
-try{localStorage.removeItem('mj.cardimg');localStorage.removeItem('mj.imgfile')}catch(e){}
+try{localStorage.removeItem('mj.templates');localStorage.removeItem('mj.cardimg');localStorage.removeItem('mj.imgfile')}catch(e){}
 {const lk=store.get('mj.locked'),saved=store.get('mj.card');cardTitle=store.get('mj.title')||cardTitle;
  if(lk){lockedMode=true;const t=sess.get('mj.card');
    if(t){$('cardtxt').value=t;$('cardsrc').textContent=`${cardTitle} · unlocked for this session`;loadCard(t)}
