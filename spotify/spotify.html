@@ -108,6 +108,7 @@
           <select id="deviceSel" class="grow"></select>
           <button class="small" id="refreshDevices" title="Refresh devices">↻</button>
         </div>
+        <div class="row" style="margin-top:8px"><a class="btn" href="spotify:" style="text-decoration:none;font-size:14px">Open Spotify app</a></div>
         <p class="muted" id="deviceHint" style="margin:8px 0 0"></p>
       </div>
       <div class="card">
@@ -522,7 +523,7 @@ setInterval(() => { // smooth progress between polls
   if (!seeking) { $('seek').value = Math.round(pos / np.dur * 1000); $('npPos').textContent = fmt(pos); }
 }, 250);
 setInterval(pollState, 3000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) pollState(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && store.get('sp_tok')) { pollState(); refreshDevices(); } });
 const currentPos = () => np.playing ? Math.min(np.dur, np.pos + (Date.now() - np.at)) : np.pos;
 
 // ---------- Clips (timestamps) ----------
