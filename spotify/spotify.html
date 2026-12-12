@@ -151,7 +151,7 @@
           <input type="file" id="importClips" accept=".json,application/json" class="hidden">
         </div>
       </div>
-      <p class="muted">Clips are saved on this device. Use Export and Import to copy them between your phone and computer.</p>
+      <p class="muted">Clips are saved in this browser. For a permanent backup on every device, tap Export and upload <b>song-clips.json</b> to GitHub next to this page; it loads automatically.</p>
       <div id="clipList"></div>
     </div>
   </section>
@@ -526,6 +526,30 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) poll
 const currentPos = () => np.playing ? Math.min(np.dur, np.pos + (Date.now() - np.at)) : np.pos;
 
 // ---------- Clips (timestamps) ----------
+function storageWorks() {
+  try { localStorage.setItem('_sc_test', '1'); const ok = localStorage.getItem('_sc_test') === '1'; localStorage.removeItem('_sc_test'); return ok; }
+  catch { return false; }
+}
+function mergeClips(incoming) {
+  const have = new Set(clips.map(c => c.uri + '|' + c.start + '|' + c.end));
+  let added = 0;
+  for (const c of incoming || []) {
+    if (c && c.uri && Number.isFinite(c.start) && Number.isFinite(c.end) && !have.has(c.uri + '|' + c.start + '|' + c.end)) {
+      clips.push(c); have.add(c.uri + '|' + c.start + '|' + c.end); added++;
+    }
+  }
+  if (added) { saveClips(); renderClips(); }
+  return added;
+}
+// Backup copy: an exported song-clips.json uploaded next to this page is merged in every time the page opens.
+async function loadSiteClips() {
+  try {
+    const r = await fetch('song-clips.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return;
+    const j = await r.json();
+    mergeClips(Array.isArray(j) ? j : j.clips);
+  } catch {}
+}
 let clips = store.get('sp_clips', []);
 const saveClips = () => store.set('sp_clips', clips);
 
@@ -630,10 +654,7 @@ $('importClips').onchange = async e => {
   try {
     const j = JSON.parse(await f.text()); const incoming = Array.isArray(j) ? j : j.clips;
     if (!Array.isArray(incoming)) throw new Error('not a clips file');
-    const have = new Set(clips.map(c => c.uri + '|' + c.start + '|' + c.end));
-    let added = 0;
-    for (const c of incoming) if (c && c.uri && Number.isFinite(c.start) && Number.isFinite(c.end) && !have.has(c.uri + '|' + c.start + '|' + c.end)) { clips.push(c); added++; }
-    saveClips(); renderClips(); showMsg(`Imported ${added} new clip${added === 1 ? '' : 's'}.`);
+    const added = mergeClips(incoming); showMsg(`Imported ${added} new clip${added === 1 ? '' : 's'}.`);
   } catch (err) { showMsg('Could not read that file: ' + err.message, 'err'); }
   e.target.value = '';
 };
@@ -768,6 +789,10 @@ $('mExport').onclick = async () => {
 (async () => {
   try { await handleRedirect(); } catch (e) { showMsg('Login failed: ' + e.message, 'err', 10000); }
   if (!clientId()) $('loginHint').textContent = 'First, add your Spotify Client ID in Settings (⚙︎).';
+  if (!storageWorks()) showMsg("This browser isn't saving anything for this page (Private Browsing, or Safari is blocking website data). Clips and your login will be lost when you close it. Use a normal window, or keep your clips in song-clips.json on GitHub.", 'err', 0);
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch {}
+  renderClips();
+  loadSiteClips();
   if (!store.get('sp_tok')) return;
   $('loginCard').classList.add('hidden'); $('appArea').classList.remove('hidden'); $('bar').classList.remove('hidden');
   initSdk();
