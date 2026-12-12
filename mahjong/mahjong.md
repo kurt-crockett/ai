@@ -94,3 +94,25 @@ Each section has a `"page"` (which panel of the card it is on) and a `"sectionor
 ### Locking with a password
 
 **Lock with password** makes a scrambled copy of your hands that can only be read with the password. Save it as `mahjong_hands.json` and share it. Whoever opens it is asked for the password once per browser session. Edits made while a locked card is open last only for that session.
+
+# American Mahjong Tile Set
+
+A standard American mahjong set has **152 tiles**.
+
+| Category | Tiles | Copies of each | Total |
+|---|---|---|---|
+| **Bams** (bamboo) | 1–9 | 4 | 36 |
+| **Craks** (characters) | 1–9 | 4 | 36 |
+| **Dots** (circles) | 1–9 | 4 | 36 |
+| **Winds** | North, East, West, South | 4 | 16 |
+| **Dragons** | Red, Green, White (Soap) | 4 | 12 |
+| **Flowers** | 8 different designs, all count as "Flower" | — | 8 |
+| **Jokers** | Joker | 8 | 8 |
+| **Total** | | | **152** |
+
+## Notes
+
+- **Suits:** 108 tiles — 27 different suit tiles with 4 of each.
+- **Dragons:** each dragon goes with a suit — Red with Craks, Green with Bams, White (Soap) with Dots. Soap also counts as **0** in year hands like 2026.
+- **Flowers:** the designs differ, but any flower can be used as any other.
+- **Jokers:** unique to American mahjong. Some sets also include blank tiles or spares, which aren't used in play.
