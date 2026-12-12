@@ -1,118 +1,12 @@
 {
-  "card": "Practice hands (made up, not the NMJL card)",
-  "year": 2026,
-  "sections": [
-    {
-      "name": "Year",
-      "totalrows": 1,
-      "page": 1,
-      "sectionorder": 1,
-      "hands": [
-        {
-          "row": 1,
-          "name": "Year mix",
-          "description": "Any 3 suits, flowers and a 2026 in one suit",
-          "pattern": "FF 2026/1 2222/2 6666/3",
-          "concealed": false,
-          "points": 25
-        }
-      ]
-    },
-    {
-      "name": "Consecutive run",
-      "totalrows": 2,
-      "page": 2,
-      "sectionorder": 2,
-      "hands": [
-        {
-          "row": 1,
-          "name": "Run of three",
-          "description": "Any 1 suit, any 3 consecutive numbers",
-          "pattern": "aaa/1 bbbb/1 cccc/1 FFF",
-          "concealed": false,
-          "points": 25
-        },
-        {
-          "row": 2,
-          "name": "Dragons and a run",
-          "description": "Two suits with matching dragons, run in the third suit",
-          "pattern": "DDDD/1 DDD/2 aaaa/3 bbb/3",
-          "concealed": false,
-          "points": 25
-        }
-      ]
-    },
-    {
-      "name": "Like numbers",
-      "totalrows": 1,
-      "page": 1,
-      "sectionorder": 3,
-      "hands": [
-        {
-          "row": 1,
-          "name": "Same number, three suits",
-          "description": "Any like number in all 3 suits",
-          "pattern": "FF aaaa/1 aaaa/2 aaaa/3",
-          "concealed": false,
-          "points": 25
-        }
-      ]
-    },
-    {
-      "name": "Odds and evens",
-      "totalrows": 2,
-      "page": 2,
-      "sectionorder": 4,
-      "hands": [
-        {
-          "row": 1,
-          "name": "Odd climb",
-          "description": "Odd numbers, any 2 suits",
-          "pattern": "11/1 333/1 5555/1 777/2 99/2",
-          "concealed": true,
-          "points": 30
-        },
-        {
-          "row": 2,
-          "name": "Even kongs",
-          "description": "Any 1 suit, start on 2, 4 or 6",
-          "pattern": "n=2,4,6 FF aaaa/1 cccc/1 eeee/1",
-          "concealed": false,
-          "points": 25
-        }
-      ]
-    },
-    {
-      "name": "Winds",
-      "totalrows": 1,
-      "page": 3,
-      "sectionorder": 5,
-      "hands": [
-        {
-          "row": 1,
-          "name": "All the winds",
-          "description": "Winds only",
-          "pattern": "NNNN EEE WWW SSSS",
-          "concealed": false,
-          "points": 25
-        }
-      ]
-    },
-    {
-      "name": "Singles and pairs",
-      "totalrows": 1,
-      "page": 3,
-      "sectionorder": 6,
-      "hands": [
-        {
-          "row": 1,
-          "name": "Low pairs",
-          "description": "Pairs 1 to 6, any 2 suits",
-          "pattern": "FF 11/1 22/1 33/1 44/2 55/2 66/2",
-          "concealed": true,
-          "points": 50
-        }
-      ]
-    }
-  ]
+  "locked": true,
+  "encrypted": {
+    "v": 1,
+    "alg": "AES-GCM",
+    "kdf": "PBKDF2-SHA256",
+    "iter": 250000,
+    "salt": "MvHq9X7FLsTkTB+0WHKGzw==",
+    "iv": "qtrXHlBzXWbz6xnA",
+    "data": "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"
+  }
 }
