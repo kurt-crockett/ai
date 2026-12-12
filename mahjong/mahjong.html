@@ -168,8 +168,9 @@ details code{background:var(--bg);padding:1px 5px;border-radius:4px}
 .sim h2{margin:0 0 10px;text-align:center;font-weight:800;font-size:clamp(20px,6vw,30px);letter-spacing:.08em;color:#c8261a}
 .pages{display:grid;grid-auto-flow:column;grid-auto-columns:100%;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
 .pages::-webkit-scrollbar{display:none}
-.pg{scroll-snap-align:start;max-height:62dvh;overflow-y:auto;background:#fff;border:1px solid #e6e0d0;border-radius:8px;padding:10px 10px 14px}
-.pgno{text-align:right;font-size:12px;font-weight:700;color:#8a8370;margin-bottom:2px}
+.pgc{scroll-snap-align:start;min-width:0;display:flex;flex-direction:column}.pgc .pg{flex:1 1 auto}
+.pg{max-height:62dvh;overflow-y:auto;background:#fff;border:1px solid #e6e0d0;border-radius:8px;padding:10px 10px 14px}
+.pgno{text-align:center;font-size:13px;font-weight:700;color:#8a8370;margin:0 0 6px;letter-spacing:.04em}
 .pg h3{margin:12px 0 6px;text-align:center;font-weight:800;font-size:clamp(16px,4.4vw,20px);letter-spacing:.06em;text-transform:uppercase;color:#16213f}
 .pg h3:first-of-type{margin-top:0}
 .cnote{margin:0 0 10px;text-align:center;font-weight:700;font-size:14px;line-height:1.3;letter-spacing:.01em;white-space:nowrap;overflow:hidden}.cnote .nb{color:var(--cb)}.cnote .nr{color:var(--cr)}
@@ -179,6 +180,10 @@ details code{background:var(--bg);padding:1px 5px;border-radius:4px}
 .sim .cl .ds{position:absolute;left:6px;top:calc(100% - 2px);z-index:6;max-width:calc(100% - 12px);background:#16213f;color:#fff;font-size:13px;font-weight:600;line-height:1.3;padding:5px 9px;border-radius:7px;box-shadow:0 4px 12px #0004;opacity:0;visibility:hidden;transition:opacity .15s;pointer-events:none}
 .sim .srow:hover .ds,.sim .srow.tip .ds{opacity:1;visibility:visible}
 .sim .srow:hover,.sim .srow.tip{z-index:5}
+.pg{scrollbar-width:thin;scrollbar-color:#c9bd9c transparent}
+.pg::-webkit-scrollbar{width:6px}.pg::-webkit-scrollbar-track{background:transparent}.pg::-webkit-scrollbar-thumb{background:#c9bd9c;border-radius:6px}
+.pg .fade{position:sticky;bottom:-14px;height:34px;margin:-34px -10px -14px;background:linear-gradient(#fff0,#fff 85%);pointer-events:none;opacity:0;transition:opacity .2s}
+.pg.more .fade{opacity:1}
 .cl .br{display:none}.sim .cl .br{display:block;flex-basis:100%;height:0}
 .sim .cl .end{flex:1 1 auto;gap:3px}.sim .cl .dots{flex:1 1 6px;min-width:6px}
 .sim .srow.on{padding-right:58px}
@@ -452,16 +457,16 @@ function openView(r){
   const h=r.h,rk=new Map();lastRanked.slice(0,3).forEach((x,i)=>rk.set(x.h,{n:i+1,miss:x.s.miss}));
   if(!rk.has(h)){const i=lastRanked.indexOf(r);rk.set(h,{n:i+1,miss:r.s.miss})}
   const badge=x=>{const b=rk.get(x);return b?`<span class="rk r${Math.min(b.n,4)}"><b>${b.n}</b><small>${b.miss===0?'Mahjong!':b.miss+' away'}</small></span>`:''};const pages=[...new Set(card.secs.map(x=>x.page))].sort((a,b)=>a-b);
-  $('mpages').innerHTML=pages.map(pn=>{let firstDone=false;return `<section class="pg" data-p="${pn}"><div class="pgno">Page ${pn}</div>${
+  $('mpages').innerHTML=pages.map(pn=>{let firstDone=false;return `<div class="pgc"><div class="pgno">Page ${pn}</div><section class="pg" data-p="${pn}">${
     card.secs.map((sc,si)=>[sc,si]).filter(([sc])=>sc.page===pn).map(([sc,si])=>{
       const rows=card.hands.filter(x=>x.si===si).sort((a,b)=>a.row-b.row);if(!rows.length)return'';
       const first=!firstDone;firstDone=true;
-      return (first?`<h3 class="hv"><span></span><span>${esc(sc.name)}</span><span class="vl">VALUES</span></h3>`:`<h3>${esc(sc.name)}</h3>`)+rows.map(x=>`<div class="srow ${rk.has(x)?'on':'off'} ${x===h?'cur':''}">${badge(x)}${cardLine(x)}</div>`).join('')}).join('')}</section>`}).join('');
+      return (first?`<h3 class="hv"><span></span><span>${esc(sc.name)}</span><span class="vl">VALUES</span></h3>`:`<h3>${esc(sc.name)}</h3>`)+rows.map(x=>`<div class="srow ${rk.has(x)?'on':'off'} ${x===h?'cur':''}">${badge(x)}${cardLine(x)}</div>`).join('')}).join('')}<div class="fade"></div></section></div>`}).join('');
   setBlur(true);
   $('modal').hidden=false;document.body.style.overflow='hidden';
   const on=$('mpages').querySelector('.srow.cur'),pg=on&&on.closest('.pg'),box=$('mpages');
-  if(pg){box.scrollLeft=pg.offsetLeft-box.offsetLeft;pg.scrollTop=on.offsetTop-pg.offsetTop-pg.clientHeight/2+on.offsetHeight/2}
-  fitNote();pageNum();$('mclose').focus();
+  if(pg){box.scrollLeft=pg.parentElement.offsetLeft-box.offsetLeft;pg.scrollTop=on.offsetTop-pg.offsetTop-pg.clientHeight/2+on.offsetHeight/2}
+  fitNote();pageNum();moreState();$('mclose').focus();
 }
 function fitNote(){const n=document.querySelector('.cnote');let f=14;n.style.fontSize=f+'px';while(n.scrollWidth>n.clientWidth&&f>7){f-=.5;n.style.fontSize=f+'px'}}
 addEventListener('resize',()=>{if(!$('modal').hidden)fitNote()});
@@ -470,6 +475,9 @@ function pageNum(){const b=$('mpages'),n=b.children.length,i=Math.round(b.scroll
 function goPage(d){const b=$('mpages');const i=Math.round(b.scrollLeft/(b.clientWidth+14))+d;const t=b.children[i];if(t)b.scrollTo({left:t.offsetLeft-b.offsetLeft,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 $('mpages').addEventListener('scroll',()=>requestAnimationFrame(pageNum));
 $('pprev').onclick=()=>goPage(-1);$('pnext').onclick=()=>goPage(1);
+function moreState(){$('mpages').querySelectorAll('.pg').forEach(p=>p.classList.toggle('more',p.scrollTop+p.clientHeight<p.scrollHeight-6))}
+$('mpages').addEventListener('scroll',()=>requestAnimationFrame(moreState),true);
+addEventListener('resize',()=>{if(!$('modal').hidden)moreState()});
 $('mblur').onclick=()=>setBlur(!blurOn);
 $('mpages').addEventListener('click',e=>{const r=e.target.closest('.srow');const was=r&&r.classList.contains('tip');$('mpages').querySelectorAll('.srow.tip').forEach(x=>x.classList.remove('tip'));if(r&&!was)r.classList.add('tip')});
 document.addEventListener('keydown',e=>{if($('modal').hidden)return;if(e.key==='ArrowLeft')goPage(-1);if(e.key==='ArrowRight')goPage(1)});
