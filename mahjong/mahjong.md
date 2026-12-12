@@ -10,6 +10,9 @@
 - https://kurt-crockett.github.io/ai/mahjong/howtouseapp.html
 - https://tinyurl.com/2t4rfkxm
 
+### TinyURL (FREE)
+- https://tinyurl.com
+
 # Mahjong Hand Finder – Pattern Format
 
 The pattern format can now handle every rule I listed. I tested each one with made-up hands: the patterns read correctly, the scoring added up, and they displayed correctly on the card view. A test pattern with the wrong number of tiles got a clear error.
