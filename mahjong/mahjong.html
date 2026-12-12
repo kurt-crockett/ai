@@ -110,6 +110,7 @@ header p{margin:6px 0 0;color:#bfe0cc;max-width:60ch;font-size:clamp(15px,4vw,17
 </section>
 
 <style>
+body:not(.admin) .card{padding-block:0 24px}
 .card{padding-block:6px 40px}
 textarea{width:100%;min-height:min(50vh,320px);font:16px/1.5 ui-monospace,Menlo,monospace;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0}
@@ -124,13 +125,14 @@ body:not(.admin) .admin-only{display:none!important}
 .cbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.cbar>*{flex:1 1 140px}
 #cardmsg{margin:8px 0 0;min-height:1.5em}
 .errs{color:var(--acc);font-size:14px;margin:8px 0 0;padding-left:18px}
-.ok{color:var(--felt);font-weight:600;font-size:14px}
+.ok{color:var(--okc);font-weight:600;font-size:14px}
+:root{--okc:light-dark(#1f8a57,#6ee0a6)}
 .sample{font-size:13px;color:var(--mut);margin:0 0 8px}
 </style>
 <section class="wrap card">
-  <h2>Your card</h2>
-  <p class="sample" id="cardsrc">Loading hands from mahjong_hands.json…</p>
-    <p id="cardmsg"></p>
+  <h2 class="admin-only">Your card</h2>
+  <p class="sample admin-only" id="cardsrc">Loading hands from mahjong_hands.json…</p>
+    <p id="cardmsg" class="admin-only"></p>
   <div class="admin-only abar"><strong>Admin mode</strong><button id="adminpw">Change admin password</button><button id="adminout">Sign out</button></div>
   <details class="admin-only">
     <summary>How to write a hand</summary>
@@ -230,7 +232,7 @@ body:not(.admin) .admin-only{display:none!important}
 #lock .mbox{max-width:460px}
 .lf{display:grid;gap:6px;margin:10px 0}.lf label{font-weight:700;font-size:14px}
 .lf input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-#lmatch{min-height:1.4em;margin:2px 0 0;font-size:14px;font-weight:600;color:var(--mut)}#lmatch.ok{color:var(--felt)}
+#lmatch{min-height:1.4em;margin:2px 0 0;font-size:14px;font-weight:600;color:var(--mut)}#lmatch.ok{color:var(--okc)}
 #lerr{color:var(--acc);font-weight:600;min-height:1.4em;margin:4px 0}
 #lout{width:100%;min-height:90px;font:12px/1.4 ui-monospace,Menlo,monospace}
 </style>
