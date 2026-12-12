@@ -130,12 +130,11 @@ body:not(.admin) .admin-only{display:none!important}
 <section class="wrap card">
   <h2>Your card</h2>
   <p class="sample" id="cardsrc">Loading hands from mahjong_hands.json…</p>
-  <div class="cbar pbar"><label class="btn"><input id="jsonfile" type="file" accept=".json,application/json" hidden>Load card file</label></div>
-  <p id="cardmsg"></p>
+    <p id="cardmsg"></p>
   <div class="admin-only abar"><strong>Admin mode</strong><button id="adminpw">Change admin password</button><button id="adminout">Sign out</button></div>
   <details class="admin-only">
     <summary>How to write a hand</summary>
-    <p>The card loads from <code>mahjong_hands.json</code>. Each hand there looks like <code>{"name": "Year mix", "pattern": "FF 2026/1 2222/2 6666/3", "concealed": false, "points": 25}</code>, grouped into sections. Use "Load card file" to load your own file from your phone, or edit the text below.</p><p>In the text box: one hand per line, <code>Name | pattern | X or C | points</code>. A line starting with <code>#</code> starts a new section (like a card heading).</p>
+    <p>The card loads from <code>mahjong_hands.json</code>. Each hand there looks like <code>{"name": "Year mix", "pattern": "FF 2026/1 2222/2 6666/3", "concealed": false, "points": 25}</code>, grouped into sections. Use "Open JSON file" to load your own file from your phone, or edit the text below.</p><p>In the text box: one hand per line, <code>Name | pattern | X or C | points</code>. A line starting with <code>#</code> starts a new section (like a card heading).</p>
     <p>The pattern is groups separated by spaces, 14 tiles in all. A suit tag after a slash says which suit a group uses: groups tagged <code>/1</code> share one suit, and <code>/1</code>, <code>/2</code>, <code>/3</code> are always different suits. The app tries every suit.</p>
     <ul>
       <li><code>1</code>–<code>9</code> fixed numbers, e.g. <code>222/1</code></li>
@@ -147,7 +146,7 @@ body:not(.admin) .admin-only{display:none!important}
       <li><code>N E W S</code> winds, <code>F</code> flower. Quints like <code>11111/1</code> work; the fifth tile has to be a joker.</li>
       <li><code>-or-</code> between two patterns makes one hand with two ways to make it, e.g. <code>222/1 444/1 6666/1 8888/1 -or- 222/1 444/1 6666/2 8888/2</code>. Use this for "Any 1 or 2 Suits".</li>
     </ul>
-    <p><strong>Admin mode:</strong> tap the app title 5 times to sign in. Only signed-in admins see this help, Edit hands and the lock tools; players just see "Load card file". The admin password is saved into the card file when you use Copy as JSON or Lock with password.</p>
+    <p><strong>Admin mode:</strong> tap the app title 5 times to sign in. Only signed-in admins see this help, Edit hands and the lock tools; players just see the card name. The admin password is saved into the card file when you use Copy as JSON or Lock with password.</p>
     <p><strong>Locking with a password:</strong> "Lock with password" makes a scrambled copy of your hands that can only be read with the password. Save it as <code>mahjong_hands.json</code> and share it. Whoever opens it is asked for the password once per browser session. Edits made while a locked card is open last only for that session.</p>
     <p><strong>Page and section order:</strong> each section has a <code>"page"</code> (which panel of the card it is on) and a <code>"sectionorder"</code> (its place in the list of sections, 1 = first). In the text box the page goes on the heading line, like <code># 2026 | page 1</code>, and the section order is the order of the headings.</p>
     <p><strong>Total rows:</strong> each section has a <code>"totalrows"</code>, the number of hands under that heading. Copy as JSON fills it in for you.</p>
@@ -158,7 +157,7 @@ body:not(.admin) .admin-only{display:none!important}
   <details id="edit" class="admin-only">
   <summary>Edit hands <span id="hcount" class="meta"></span></summary>
   <textarea id="cardtxt" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
-  <div class="cbar"><button id="save">Save card</button><button id="copyjson">Copy as JSON</button><button id="lockbtn">Lock with password</button><button id="reset">Reload mahjong_hands.json</button></div>
+  <div class="cbar"><button id="save">Save card</button><label class="btn"><input id="jsonfile" type="file" accept=".json,application/json" hidden>Open JSON file</label><button id="copyjson">Copy as JSON</button><button id="lockbtn">Lock with password</button><button id="reset">Reload mahjong_hands.json</button></div>
   <ul class="errs" id="errs"></ul>
   </details>
 </section>
@@ -432,7 +431,7 @@ function textToJson(txt){
 let cardTitle='My card';
 async function useJson(j,src){
   if(j&&typeof j.admin==='string'){adminHash=j.admin;store.set('mj.adminhash',adminHash)}
-  if(j&&j.encrypted){const plain=await askUnlock(j,src);if(!plain){$('cardsrc').textContent=`${src} is locked. Tap "Load card file" to enter the password.`;return}
+  if(j&&j.encrypted){const plain=await askUnlock(j,src);if(!plain){$('cardsrc').textContent=`${src} is locked. Reload the page to enter the password.`;return}
     lockedMode=true;store.set('mj.locked',JSON.stringify(j));try{localStorage.removeItem('mj.card')}catch(e){}applyPlain(plain,src+' (locked)');return}
   lockedMode=false;try{localStorage.removeItem('mj.locked')}catch(e){}applyPlain(j,src);
 }
@@ -444,7 +443,7 @@ function applyPlain(j,src){
 }
 async function loadDefault(){
   try{const r=await fetch('mahjong_hands.json',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);await useJson(await r.json(),'mahjong_hands.json')}
-  catch(e){$('cardsrc').textContent=`Couldn't read mahjong_hands.json (${e.message}). Tap "Load card file" to open your card.`}
+  catch(e){$('cardsrc').textContent=`Couldn't read mahjong_hands.json (${e.message}). Check your connection and reload the page.`}
 }
 $('save').onclick=()=>{saveText($('cardtxt').value);$('cardsrc').textContent=lockedMode?`${cardTitle} · edited for this session only (locked card)`:`${cardTitle} · edited on this phone`;loadCard($('cardtxt').value)};
 $('reset').onclick=loadDefault;
@@ -566,7 +565,7 @@ try{localStorage.removeItem('mj.templates');localStorage.removeItem('mj.cardimg'
 {const lk=store.get('mj.locked'),saved=store.get('mj.card');cardTitle=store.get('mj.title')||cardTitle;
  if(lk){lockedMode=true;const t=sess.get('mj.card');
    if(t){$('cardtxt').value=t;$('cardsrc').textContent=`${cardTitle} · unlocked for this session`;loadCard(t)}
-   else{let j=null;try{j=JSON.parse(lk)}catch(e){}if(j)askUnlock(j,'your locked card').then(p=>{if(p)applyPlain(p,'your locked card');else $('cardsrc').textContent='Your card is locked. Tap "Load card file" to enter the password.'})}}
+   else{let j=null;try{j=JSON.parse(lk)}catch(e){}if(j)askUnlock(j,'your locked card').then(p=>{if(p)applyPlain(p,'your locked card');else $('cardsrc').textContent='Your card is locked. Reload the page to enter the password.'})}}
  else if(saved){$('cardtxt').value=saved;$('cardsrc').textContent=`${cardTitle} · saved on this phone. Tap "Reload mahjong_hands.json" for the file version.`;loadCard(saved)}else loadDefault()}
 renderRack();
 }
