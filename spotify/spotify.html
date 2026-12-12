@@ -521,17 +521,62 @@ const currentPos = () => np.playing ? Math.min(np.dur, np.pos + (Date.now() - np
 let clips = store.get('sp_clips', []);
 const saveClips = () => store.set('sp_clips', clips);
 
-function cancelClip() { clearTimeout(clipTimer); clipTimer = null; activeClip = null; $('npClip').textContent = ''; }
+function cancelClip() { clearInterval(clipTimer); clipTimer = null; activeClip = null; $('npClip').textContent = ''; }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// Read the real playback position (browser player is exact; otherwise ask Spotify).
+async function livePosition(uri) {
+  if (selectedDevice === 'browser' && sdkPlayer) {
+    const s = await sdkPlayer.getCurrentState().catch(() => null);
+    if (s && s.track_window && s.track_window.current_track) {
+      applySdkState(s);
+      return s.track_window.current_track.uri === uri || s.track_window.current_track.linked_from_uri === uri ? s.position : null;
+    }
+  }
+  const s = await api('/me/player').catch(() => null);
+  if (!s || !s.item) return null;
+  setNowPlaying(s.item, s.progress_ms, s.is_playing);
+  return s.item.uri === uri ? s.progress_ms : null;
+}
+
 async function playClip(c) {
   cancelClip();
   const ok = await play({ uris: [c.uri], position_ms: c.start });
   if (!ok) return;
   activeClip = c; $('npClip').textContent = '✂ ' + fmt(c.start) + '–' + fmt(c.end);
-  clipTimer = setTimeout(async () => {
-    if (activeClip !== c) return;
-    try { await api('/me/player/pause?device_id=' + encodeURIComponent(deviceId() || ''), { method: 'PUT' }); } catch {}
-    cancelClip(); setTimeout(pollState, 400);
-  }, c.end - c.start + 400); // small allowance for the play request to start
+  const dev = encodeURIComponent(deviceId() || '');
+
+  // Spotify sometimes ignores position_ms and starts at 0:00, so wait for the song to start, then seek.
+  for (let i = 0; i < 12 && activeClip === c; i++) {
+    await sleep(400);
+    const pos = await livePosition(c.uri);
+    if (pos === null) continue;                       // new song hasn't started yet
+    if (Math.abs(pos - c.start) > 1500) {
+      try { await api(`/me/player/seek?position_ms=${c.start}&device_id=${dev}`, { method: 'PUT' }); } catch {}
+      np.pos = c.start; np.at = Date.now();
+    }
+    break;
+  }
+  if (activeClip !== c) return;
+
+  // Stop at the end point, using the real position rather than a fixed timer.
+  let lastCheck = 0, busy = false;
+  clipTimer = setInterval(async () => {
+    if (activeClip !== c || busy) return;
+    let pos = currentPos();
+    if (np.uri !== c.uri && Date.now() - lastCheck < 1000) return;
+    if (pos >= c.end - 1500 || Date.now() - lastCheck > 2000) {   // near the end or every 2 s: check for real
+      busy = true; lastCheck = Date.now();
+      const live = await livePosition(c.uri); busy = false;
+      if (live === null) { cancelClip(); return; }      // user moved on to another song
+      pos = live;
+    }
+    if (activeClip === c && pos >= c.end) {
+      cancelClip();
+      try { await api('/me/player/pause?device_id=' + dev, { method: 'PUT' }); } catch {}
+      setTimeout(pollState, 400);
+    }
+  }, 200);
 }
 
 $('markStart').onclick = () => { if (!np.uri) return showMsg('Play a song first.', 'err'); $('clipStart').value = fmt(currentPos()); };
