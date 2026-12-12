@@ -264,10 +264,14 @@ document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
 });
 
 // ---------- Auth (PKCE, no server) ----------
+// Paste your Spotify Client ID between the quotes so you never have to type it in.
+// This is safe to publish: a Client ID is public. (Never put a Client SECRET here.)
+const DEFAULT_CLIENT_ID = 'b16360cd7ca541a998f2311a869f1c57';
+const clientId = () => store.get('sp_client_id', '') || DEFAULT_CLIENT_ID;
 const REDIRECT = location.origin + location.pathname;
 const SCOPES = 'streaming user-read-email user-read-private playlist-read-private playlist-read-collaborative user-read-playback-state user-modify-playback-state';
 $('redirectShow').textContent = REDIRECT;
-$('clientId').value = store.get('sp_client_id', '');
+$('clientId').value = clientId();
 $('useSdk').checked = store.get('sp_use_sdk', !isIOS);
 $('useSdk').onchange = () => { store.set('sp_use_sdk', $('useSdk').checked); location.reload(); };
 
@@ -275,7 +279,7 @@ const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(
 function randStr(n = 64) { const a = new Uint8Array(n); crypto.getRandomValues(a); return b64url(a).slice(0, n); }
 
 async function login() {
-  const cid = store.get('sp_client_id', '');
+  const cid = clientId();
   if (!cid) { showMsg('Add your Spotify Client ID in Settings (⚙︎) first.', 'err'); document.querySelector('[data-view=settings]').click(); return; }
   const verifier = randStr(64);
   const challenge = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
@@ -302,7 +306,7 @@ async function handleRedirect() {
   if (q.get('error')) { showMsg('Spotify login was cancelled: ' + q.get('error'), 'err'); return; }
   if (q.get('state') !== sessionStorage.getItem('sp_state')) { showMsg('Login check failed. Please try again.', 'err'); return; }
   await tokenRequest({ grant_type: 'authorization_code', code: q.get('code'), redirect_uri: REDIRECT,
-    client_id: store.get('sp_client_id', ''), code_verifier: sessionStorage.getItem('sp_verifier') });
+    client_id: clientId(), code_verifier: sessionStorage.getItem('sp_verifier') });
 }
 
 let refreshing = null;
@@ -310,7 +314,7 @@ async function getToken() {
   const tok = store.get('sp_tok');
   if (!tok) throw new Error('not logged in');
   if (Date.now() < tok.exp) return tok.access;
-  if (!refreshing) refreshing = tokenRequest({ grant_type: 'refresh_token', refresh_token: tok.refresh, client_id: store.get('sp_client_id', '') })
+  if (!refreshing) refreshing = tokenRequest({ grant_type: 'refresh_token', refresh_token: tok.refresh, client_id: clientId() })
     .finally(() => refreshing = null);
   return (await refreshing).access;
 }
@@ -762,7 +766,7 @@ $('mExport').onclick = async () => {
 // ---------- Start ----------
 (async () => {
   try { await handleRedirect(); } catch (e) { showMsg('Login failed: ' + e.message, 'err', 10000); }
-  if (!store.get('sp_client_id')) $('loginHint').textContent = 'First, add your Spotify Client ID in Settings (⚙︎).';
+  if (!clientId()) $('loginHint').textContent = 'First, add your Spotify Client ID in Settings (⚙︎).';
   if (!store.get('sp_tok')) return;
   $('loginCard').classList.add('hidden'); $('appArea').classList.remove('hidden'); $('bar').classList.remove('hidden');
   initSdk();
