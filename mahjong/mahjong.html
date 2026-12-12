@@ -233,6 +233,7 @@ body:not(.admin) .admin-only{display:none!important}
 .lf{display:grid;gap:6px;margin:10px 0}.lf label{font-weight:700;font-size:14px}
 .lf input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 #lmatch{min-height:1.4em;margin:2px 0 0;font-size:14px;font-weight:600;color:var(--mut)}#lmatch.ok{color:var(--okc)}
+.lguru{text-align:center;margin:2px 0 10px}.lguru img{display:block;margin:0 auto 8px;width:120px;height:120px;border-radius:27px;box-shadow:0 6px 16px -6px #0006}.lguru p{margin:0;font-weight:700;font-size:16px;color:var(--ink)}
 .lhelp{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);display:grid;gap:8px}.lhelp strong{font-size:15px}
 .lhelp a{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none}
 .lhelp a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -244,6 +245,7 @@ body:not(.admin) .admin-only{display:none!important}
 <div id="lock" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="ltitle">
   <div class="mbox">
     <div class="shead"><h3 id="ltitle"></h3><button id="lclose" aria-label="Close">✕</button></div>
+    <div id="lguru" class="lguru" hidden><img src="mahjong_guru_128.png" alt="The Mahjong Guru" width="120" height="120"><p>See the Mahjong Guru for password.</p></div>
     <p class="hint" id="lhint"></p>
     <form id="lform" autocomplete="off">
       <div class="lf"><label for="lpw">Password</label><input id="lpw" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
@@ -527,12 +529,12 @@ async function unlockJson(j,pw){const e=j.encrypted;const pt=await crypto.subtle
 let lockResolve=null,lockMode='';
 function lockDlg(mode,src){
   lockMode=mode;$('lerr').textContent='';$('lpw').value='';$('lpw2').value='';$('lform').hidden=false;$('ldone').hidden=true;
-  const M={unlock:['This card is locked',`Enter the password for ${src}. You won't be asked again until you close this browser.`,'Unlock'],
+  const M={unlock:['This card is locked',`You won't be asked again until you close this browser.`,'Unlock'],
     lock:['Lock with a password','This makes a locked copy of your hands. Nobody can read it, even in a text editor, without the password. There is no way to recover a forgotten password.','Lock'],
     admin:['Administrator','Enter the admin password to show the card editor.','Sign in'],
     adminset:['Set admin password',adminHash?'Choose a new admin password.':'No admin password is set yet. Choose one. It is saved into your card file when you use Copy as JSON or Lock, so it works everywhere you share that file.','Save password']}[mode];
   $('ltitle').textContent=M[0];$('lhint').textContent=M[1];$('lgo').textContent=M[2];
-  $('lpw2row').hidden=!(mode==='lock'||mode==='adminset');$('lhelp').hidden=mode!=='unlock';
+  $('lpw2row').hidden=!(mode==='lock'||mode==='adminset');$('lhelp').hidden=mode!=='unlock';$('lguru').hidden=mode!=='unlock';
   $('lock').hidden=false;document.body.style.overflow='hidden';lcheck();setTimeout(()=>$('lpw').focus(),50);
 }
 function closeLock(v){$('lock').hidden=true;document.body.style.overflow='';if(lockResolve){const r=lockResolve;lockResolve=null;r(v)}}
