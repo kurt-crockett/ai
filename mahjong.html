@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MJ Finder">
-<title>Mah Jongg Hand Finder</title>
+<title>Mahjong Hand Finder</title>
 <meta name="claude:search" content="A phone-friendly helper for American mahjong. Tap in your tiles, and it ranks the hands from your own card by how many tiles you are away, with jokers counted only where allowed. Green felt table look with ivory tiles; a hand editor holds your card's patterns.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Noto+Serif+SC:wght@700&display=swap" rel="stylesheet">
@@ -47,7 +47,7 @@ header p{margin:6px 0 0;color:#bfe0cc;max-width:60ch;font-size:clamp(15px,4vw,17
 @media(max-height:560px){.dock{position:static}}
 </style>
 <header><div class="wrap">
-  <h1>Mah Jongg Hand Finder</h1>
+  <h1>Mahjong Hand Finder</h1>
   <p>Tap in your tiles and get the hands on your card ranked by how close you are.</p>
 </div></header>
 <div class="dock"><div class="wrap">
@@ -84,6 +84,7 @@ header p{margin:6px 0 0;color:#bfe0cc;max-width:60ch;font-size:clamp(15px,4vw,17
 .hand .away{margin-left:auto;font-weight:800;font-size:20px;color:#fff;background:#0f5a3c;padding:2px 12px;border-radius:999px;white-space:nowrap}
 .cl{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px;row-gap:2px;margin-top:6px;font-weight:800;font-size:clamp(15px,4.3vw,18px);line-height:1.25}
 .cl .pt{white-space:nowrap;letter-spacing:.01em}.cl .g{color:var(--cg)}.cl .r{color:var(--cr)}.cl .n{color:var(--cn)}
+.cl .or{color:var(--cn);font-weight:600;font-size:.75em;margin:0 -2px}
 .cl .ds{color:var(--cb);font-weight:600;font-size:.82em}
 .cl .end{flex:1 1 90px;display:flex;align-items:baseline;gap:4px}.cl .dots{flex:1 1 20px;align-self:flex-end;height:.9em;background:radial-gradient(circle,var(--cn) 1.2px,transparent 1.6px) 0 100%/7px 6px repeat-x;margin-bottom:.2em}
 .cl .vx{white-space:nowrap}.cl .xx{color:var(--cr)}.cl .cc{color:var(--cb)}.cl .pp{color:var(--cn)}
@@ -128,10 +129,13 @@ details code{background:var(--bg);padding:1px 5px;border-radius:4px}
     <p>The pattern is groups separated by spaces, 14 tiles in all. A suit tag after a slash says which suit a group uses: groups tagged <code>/1</code> share one suit, and <code>/1</code>, <code>/2</code>, <code>/3</code> are always different suits. The app tries every suit.</p>
     <ul>
       <li><code>1</code>–<code>9</code> fixed numbers, e.g. <code>222/1</code></li>
-      <li><code>a b c d e</code> consecutive numbers: if <code>a</code> is 4, <code>b</code> is 5… e.g. <code>aaa/1 bbbb/1</code>. Limit the start with <code>n=1,3,5</code></li>
-      <li><code>D</code> the dragon that matches the group's suit (Crak→Red, Bam→Green, Dot→Soap), e.g. <code>DDDD/2</code></li>
+      <li><code>a b c d e f g h i</code> consecutive numbers: if <code>a</code> is 4, <code>b</code> is 5… e.g. <code>aaa/1 bbbb/1</code>. Limit the start with <code>n=1,3,5</code>. Shown on the card as 1 2 3…</li>
+      <li><code>p</code> and <code>q</code> "any number", the same everywhere it appears, e.g. kongs that match a pair: <code>FF 369p/1 pppp/2 pppp/3 p=3,6,9</code>. <code>p</code> and <code>q</code> are always different numbers: <code>ppppp/1 qqqqq/1 DDDD/2</code></li>
+      <li><code>D</code> the dragon that matches the group's suit (Crak→Red, Bam→Green, Dot→Soap). For an opposite dragon, give it a different suit tag than the numbers: <code>99/1 DDDD/2</code></li>
+      <li><code>y</code> any one dragon, <code>w</code> any one wind, e.g. <code>FFF wwww FFF yyyy</code></li>
       <li><code>R</code> red, <code>G</code> green, <code>0</code> soap (also the zero in a year, e.g. <code>2026/1</code>)</li>
-      <li><code>N E W S</code> winds, <code>F</code> flower</li>
+      <li><code>N E W S</code> winds, <code>F</code> flower. Quints like <code>11111/1</code> work; the fifth tile has to be a joker.</li>
+      <li><code>-or-</code> between two patterns makes one hand with two ways to make it, e.g. <code>222/1 444/1 6666/1 8888/1 -or- 222/1 444/1 6666/2 8888/2</code>. Use this for "Any 1 or 2 Suits".</li>
     </ul>
     <p><strong>Locking with a password:</strong> "Lock with password" makes a scrambled copy of your hands that can only be read with the password. Save it as <code>mahjong_hands.json</code> and share it. Whoever opens it is asked for the password once per browser session. Edits made while a locked card is open last only for that session.</p>
     <p><strong>Page and section order:</strong> each section has a <code>"page"</code> (which panel of the card it is on) and a <code>"sectionorder"</code> (its place in the list of sections, 1 = first). In the text box the page goes on the heading line, like <code># 2026 | page 1</code>, and the section order is the order of the headings.</p>
@@ -184,7 +188,7 @@ details code{background:var(--bg);padding:1px 5px;border-radius:4px}
   <div class="mbox">
     <div class="mhead"><button id="mblur" aria-pressed="false">Show all rows</button><button id="mclose" aria-label="Close">✕</button></div>
     <div class="sim" id="mcard">
-      <h2 id="mtitle">AMERICAN MAH JONGG</h2>
+      <h2 id="mtitle">AMERICAN MAHJONG</h2>
       <p class="cnote"><span class="nb">NOTE:</span> <span class="nr">WHITE DRAGON IS USED AS ZERO "0". IT MAY BE USED WITH ANY SUIT.</span></p>
       <div class="pages" id="mpages"></div>
       <div class="pnav"><button id="pprev" aria-label="Previous page">‹ Prev</button><span id="pnum"></span><button id="pnext" aria-label="Next page">Next ›</button></div>
@@ -255,33 +259,50 @@ function renderRack(){
 
 /* ---------- card parsing ---------- */
 function parseHand(s){
-  const groups=[];let nset=null;
-  for(const tok of s.split(/\s+/)){
-    if(!tok)continue;
-    if(/^n=/i.test(tok)){nset=tok.slice(2).split(',').map(Number).filter(Boolean);continue}
-    const [body,sv]=tok.split('/');
-    if(!/^[1-9a-e0DRGNEWSF]+$/.test(body))throw Error(`can't read "${tok}"`);
-    if(/[1-9a-eD]/.test(body)&&!sv)throw Error(`"${tok}" needs a suit tag like /1`);
-    groups.push({body,sv:sv||null,jok:body.length>=3&&new Set(body).size===1});
+  const opts={},alts=[];
+  for(const part of s.split(/\s*-or-\s*/i)){
+    const groups=[];
+    for(const tok of part.split(/\s+/)){
+      if(!tok)continue;
+      const om=/^([npq])=(.+)$/i.exec(tok);
+      if(om){opts[om[1].toLowerCase()]=om[2].split(',').map(Number).filter(v=>v>=1&&v<=9);continue}
+      const [body,sv]=tok.split('/');
+      if(!/^[0-9a-iDRGNEWSFpqwy]+$/.test(body))throw Error(`can't read "${tok}"`);
+      if(/[1-9a-ipqD]/.test(body)&&!sv)throw Error(`"${tok}" needs a suit tag like /1`);
+      groups.push({body,sv:sv||null,jok:body.length>=3&&new Set(body).size===1});
+    }
+    if(!groups.length)throw Error('empty pattern'+(alts.length?' after -or-':''));
+    const total=groups.reduce((a,g)=>a+g.body.length,0);
+    if(total!==14)throw Error(`${alts.length?'the pattern after -or- ':''}has ${total} tiles, needs 14`);
+    const svs=[...new Set(groups.map(g=>g.sv).filter(Boolean))];
+    if(svs.length>3)throw Error('more than 3 suit tags');
+    alts.push({groups,svs});
   }
-  const total=groups.reduce((a,g)=>a+g.body.length,0);
-  if(total!==14)throw Error(`has ${total} tiles, needs 14`);
-  const svs=[...new Set(groups.map(g=>g.sv).filter(Boolean))];
-  if(svs.length>3)throw Error('more than 3 suit tags');
-  return{groups,nset,svs};
+  return{alts,nset:opts.n||null,pset:opts.p||null,qset:opts.q||null};
 }
 function perms(k){const out=[];const rec=a=>{if(a.length===k){out.push(a);return}for(const s of SUITS)if(!a.includes(s))rec([...a,s])};rec([]);return out}
+const WINDS=['N','E','W','S'],DRAGONS=['R','G','0'],NUMS=[1,2,3,4,5,6,7,8,9];
 function variants(h){
-  let maxOff=-1;h.groups.forEach(g=>[...g.body].forEach(c=>{if(/[a-e]/.test(c))maxOff=Math.max(maxOff,c.charCodeAt(0)-97)}));
-  const ns=maxOff<0?[0]:Array.from({length:9-maxOff},(_,i)=>i+1).filter(n=>!h.nset||h.nset.includes(n));
   const out=[],seen=new Set();
-  for(const p of perms(h.svs.length))for(const n of ns){
-    const m={};h.svs.forEach((v,i)=>m[v]=p[i]);
-    const groups=h.groups.map(g=>{const s=m[g.sv];return{jok:g.jok,tiles:[...g.body].map(c=>/[1-9]/.test(c)?c+s:/[a-e]/.test(c)?(n+c.charCodeAt(0)-97)+s:c==='D'?DRAG[s]:c)}});
-    const flat=groups.flatMap(g=>g.tiles.map(t=>t+(g.jok?'*':'')));
-    const key=flat.slice().sort().join();if(seen.has(key))continue;seen.add(key);
-    const c=counts(groups.flatMap(g=>g.tiles));if(Object.entries(c).some(([t,k])=>k>maxOf(t)))continue;
-    out.push(groups);
+  for(const alt of h.alts){
+    const body=alt.groups.map(g=>g.body).join('');
+    let maxOff=-1;for(const c of body)if(/[a-i]/.test(c))maxOff=Math.max(maxOff,c.charCodeAt(0)-97);
+    const ns=maxOff<0?[0]:NUMS.slice(0,9-maxOff).filter(n=>!h.nset||h.nset.includes(n));
+    const ps=body.includes('p')?NUMS.filter(v=>!h.pset||h.pset.includes(v)):[0];
+    const qs=body.includes('q')?NUMS.filter(v=>!h.qset||h.qset.includes(v)):[0];
+    const ws=body.includes('w')?WINDS:['-'],ys=body.includes('y')?DRAGONS:['-'];
+    for(const pm of perms(alt.svs.length))for(const n of ns)for(const pv of ps)for(const qv of qs){
+      if(pv&&qv&&pv===qv)continue;
+      for(const wv of ws)for(const yv of ys){
+        const m={};alt.svs.forEach((v,i)=>m[v]=pm[i]);
+        const groups=alt.groups.map(g=>{const s=m[g.sv];return{jok:g.jok,tiles:[...g.body].map(c=>
+          /[1-9]/.test(c)?c+s:/[a-i]/.test(c)?(n+c.charCodeAt(0)-97)+s:c==='p'?pv+s:c==='q'?qv+s:c==='D'?DRAG[s]:c==='w'?wv:c==='y'?yv:c)}});
+        const key=groups.flatMap(g=>g.tiles.map(t=>t+(g.jok?'*':''))).sort().join();if(seen.has(key))continue;seen.add(key);
+        const nat={},all={};groups.forEach(g=>g.tiles.forEach(t=>{all[t]=(all[t]||0)+1;if(!g.jok)nat[t]=(nat[t]||0)+1}));
+        if(Object.entries(nat).some(([t,k])=>k>maxOf(t))||Object.entries(all).some(([t,k])=>k>maxOf(t)+8))continue;
+        out.push(groups);
+      }
+    }
   }
   return out;
 }
@@ -304,8 +325,11 @@ function parseCard(txt){
 /* ---------- card-style line: pattern, (description), dots, X/C points ---------- */
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function cardLine(h){
-  const base=h.nset&&h.nset.length?h.nset[0]:1,col={'1':'g','2':'r','3':'n'};
-  const pat=h.groups.map(g=>`<span class="pt ${col[g.sv]||'n'}">${[...g.body].map(c=>/[a-e]/.test(c)?base+c.charCodeAt(0)-97:c.toUpperCase()).join('')}</span>`).join('');
+  const col={'1':'g','2':'r','3':'n'},base=h.nset&&h.nset.length?h.nset[0]:1;
+  const pd=h.pset&&h.pset.length?h.pset[0]:1,qd=(h.qset&&h.qset.length?h.qset:NUMS).find(v=>v!==pd)||2;
+  const show=g=>{const vars=/[pq]/.test(g.body);let t=[...g.body].map(c=>/[a-i]/.test(c)?String(base+c.charCodeAt(0)-97):c==='p'?String(pd):c==='q'?String(qd):c==='w'?'N':c==='y'?'D':c.toUpperCase());
+    if(vars&&t.every(x=>/\d/.test(x)))t.sort((a,b)=>a-b);return t.join('')};
+  const pat=h.alts.map(a=>a.groups.map(g=>`<span class="pt ${col[g.sv]||'n'}">${show(g)}</span>`).join('')).join('<span class="or">-or-</span>');
   return `<div class="cl">${pat}${h.desc?`<span class="ds">(${esc(h.desc)})</span>`:''}<span class="end"><span class="dots"></span><span class="vx">${h.conc?'<span class="cc">C</span>':'<span class="xx">X</span>'} <span class="pp">${h.pts}</span></span></span></div>`;
 }
 
