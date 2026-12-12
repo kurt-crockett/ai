@@ -178,7 +178,12 @@ details code{background:var(--bg);padding:1px 5px;border-radius:4px}
 .srow{padding:4px 2px;transition:filter .2s,opacity .2s}
 .srow .cl{margin:0}
 .blur .srow.off{filter:blur(2.4px);opacity:.6;user-select:none}
-.srow.on{background:#fff3c4;border-radius:8px;padding:6px 8px;margin:2px -6px;box-shadow:0 0 0 2px #e9c650}
+.srow.on{position:relative;background:#fff6d6;border-radius:8px;padding:6px 64px 6px 8px;margin:4px -6px;box-shadow:0 0 0 2px #ecd27a;min-height:50px}
+.srow.cur{background:#fff0b3;box-shadow:0 0 0 3px #d9a400}
+.rk{position:absolute;top:5px;right:6px;display:flex;flex-direction:column;align-items:center;gap:1px;width:52px}
+.rk b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;color:#fff;font-size:15px;font-weight:800;background:#0f5a3c}
+.rk.r1 b{background:#c8961a}.rk.r2 b{background:#8a94a3}.rk.r3 b{background:#a8683a}
+.rk small{font-size:10.5px;font-weight:700;color:#16213f;white-space:nowrap;line-height:1.1}
 .pnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
 .pnav span{font-weight:700;font-size:14px;color:#5b5544}
 .pnav button{background:#fff;color:#16213f;border-color:#e0d9c6}
@@ -353,6 +358,7 @@ function renderResults(){
   const have=counts(hand);
   const ranked=card.hands.map(h=>{let best=null,bg=null;for(const g of h.vars){const s=score(g,have);if(!best||s.miss<best.miss||(s.miss===best.miss&&s.ju<best.ju)){best=s;bg=g}}return{h,s:best,g:bg}})
     .sort((a,b)=>a.s.miss-b.s.miss||b.h.pts-a.h.pts);
+  lastRanked=ranked;
   const top=ranked.slice(0,3);
   const keep=new Set(hand);const passT=hand.filter(t=>t!=='J'&&top.every(r=>r.s.unused.includes(t)));
   const passUnique=[];const pc=counts(passT);const tc=top.map(r=>counts(r.s.unused));
@@ -435,16 +441,19 @@ $('clear').onclick=()=>{if(hand.length){history.push(hand.slice());hand=[];rende
 
 /* ---------- full card viewer popup ---------- */
 let blurOn=true;
+let lastRanked=[];
 function openView(r){
-  const h=r.h;const pages=[...new Set(card.secs.map(x=>x.page))].sort((a,b)=>a-b);
+  const h=r.h,rk=new Map();lastRanked.slice(0,3).forEach((x,i)=>rk.set(x.h,{n:i+1,miss:x.s.miss}));
+  if(!rk.has(h)){const i=lastRanked.indexOf(r);rk.set(h,{n:i+1,miss:r.s.miss})}
+  const badge=x=>{const b=rk.get(x);return b?`<span class="rk r${Math.min(b.n,4)}"><b>${b.n}</b><small>${b.miss===0?'Mahjong!':b.miss+' away'}</small></span>`:''};const pages=[...new Set(card.secs.map(x=>x.page))].sort((a,b)=>a-b);
   $('mpages').innerHTML=pages.map(pn=>{let firstDone=false;return `<section class="pg" data-p="${pn}"><div class="pgno">Page ${pn}</div>${
     card.secs.map((sc,si)=>[sc,si]).filter(([sc])=>sc.page===pn).map(([sc,si])=>{
       const rows=card.hands.filter(x=>x.si===si).sort((a,b)=>a.row-b.row);if(!rows.length)return'';
       const first=!firstDone;firstDone=true;
-      return (first?`<h3 class="hv"><span></span><span>${esc(sc.name)}</span><span class="vl">VALUES</span></h3>`:`<h3>${esc(sc.name)}</h3>`)+rows.map(x=>`<div class="srow ${x===h?'on':'off'}">${cardLine(x)}</div>`).join('')}).join('')}</section>`}).join('');
+      return (first?`<h3 class="hv"><span></span><span>${esc(sc.name)}</span><span class="vl">VALUES</span></h3>`:`<h3>${esc(sc.name)}</h3>`)+rows.map(x=>`<div class="srow ${rk.has(x)?'on':'off'} ${x===h?'cur':''}">${badge(x)}${cardLine(x)}</div>`).join('')}).join('')}</section>`}).join('');
   setBlur(true);
   $('modal').hidden=false;document.body.style.overflow='hidden';
-  const on=$('mpages').querySelector('.srow.on'),pg=on&&on.closest('.pg'),box=$('mpages');
+  const on=$('mpages').querySelector('.srow.cur'),pg=on&&on.closest('.pg'),box=$('mpages');
   if(pg){box.scrollLeft=pg.offsetLeft-box.offsetLeft;pg.scrollTop=on.offsetTop-pg.offsetTop-pg.clientHeight/2+on.offsetHeight/2}
   fitNote();pageNum();$('mclose').focus();
 }
