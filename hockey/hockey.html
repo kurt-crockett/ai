@@ -258,6 +258,7 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
    <span class="hint" style="margin-right:auto">Snapshot of this drill</span>
    <button class="ab" data-act="img" title="Download PNG">⬇︎ PNG</button>
    <button class="ab" data-act="pdf" title="Download PDF">⬇︎ PDF</button>
+   <button class="ab" data-act="video" title="Download a video of the animation">🎬 Video</button>
    <button class="ab edit-only" id="btnErase" data-act="eraseLines" title="Erase everything on this drill">⌫ Erase drawing</button>
   </div>
   <footer id="animBar">
@@ -1186,6 +1187,40 @@ async function savePDF(){
     shareOrDownload(new Blob(parts,{type:'application/pdf'}),snapName('pdf'),'application/pdf');
   }catch(e){ toast('Could not make the PDF'); }
 }
+/* ---- video of the animation (MP4 where the browser can record it, otherwise WebM) ---- */
+let recCancel=false;
+function videoMime(){ if(!window.MediaRecorder||!MediaRecorder.isTypeSupported) return null; return ['video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(m=>{ try{ return MediaRecorder.isTypeSupported(m); }catch(e){ return false; } })||null; }
+async function recordVideo(){
+  const mime=videoMime(), probe=document.createElement('canvas');
+  if(!mime||!probe.captureStream){ toast('This browser can’t record video. Try Safari or Chrome.'); return; }
+  if(!drill.lines.length){ toast('Draw some lines first'); return; }
+  animReset(); const d=drill, b=getView(d.view), W=1280, RH=Math.round(W*b.h/b.w/2)*2, TOP=84, H=TOP+RH, FONTV='-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif';
+  const steps=buildTimeline(), n=steps.length, show=settings.showSteps&&n>1, HOLD0=1, GAP=.4, HOLD1=1.6, speed=speedMul||1;
+  const bounds=[]; let T=HOLD0; steps.forEach((st,i)=>{ bounds.push({i,start:T,end:T+st.dur}); T+=st.dur+(i<n-1?GAP:0); }); const total=T+HOLD1;
+  const at=t=>{ if(t<HOLD0) return {si:0,t:0}; for(const x of bounds){ if(t<x.start) return {si:x.i,t:0}; if(t<=x.end) return {si:x.i,t:t-x.start}; } return {si:n-1,t:steps[n-1].dur}; };
+  const svgWrap=(inner,sfx)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${b.x} ${b.y} ${b.w} ${b.h}" width="${W}" height="${RH}"><defs><clipPath id="vc${sfx}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}"/></clipPath></defs><g clip-path="url(#vc${sfx})">${inner}</g></svg>`;
+  const bgs=[]; for(let i=0;i<n;i++) bgs.push(await svgImg(svgWrap(`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="${TH().dark||TH().arena?TH().bg:'#fff'}"/>`+rinkMarkup('vb'+i,d.nets!==false)+d.lines.map(l=>lineMarkup(l,{showSteps:show,op:n>1&&l.step!==i+1?.22:1})).join(''),'b'+i)));
+  const objs=[...d.objects].sort((a,c)=>ORDER[a.type]-ORDER[c.type]);
+  const frameAt=(si,t)=>{ const sA=A, sF=frame; A={steps,si,t}; computeFrame(); const f=frame; A=sA; frame=sF; return f; };
+  const overlay=f=>svgWrap(f.trails.map(a=>`<path d="M${a.map(q=>R1(q.x)+' '+R1(q.y)).join('L')}" fill="none" stroke="#bae6fd" stroke-opacity=".6" stroke-width="7.8" stroke-linejoin="round"/>`).join('')+objs.map(o=>{ const q=f.pos[o.id]||o; return objMarkup(o,q.x,q.y,{noId:1,heading:q.rot,anim:1}); }).join('')+f.ghosts.map(ghostMarkup).join(''),'o');
+  const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d');
+  const header=si=>{ g.fillStyle='#0b1f3a'; g.fillRect(0,0,W,TOP); g.fillStyle='#fff'; g.font=`700 38px ${FONTV}`; g.textBaseline='middle';
+    const nm=(d.name||'Drill'); g.fillText(nm.length>48?nm.slice(0,47)+'…':nm,28,TOP/2); if(n>1){ const st=`Step ${si+1} of ${n}`; g.font=`600 30px ${FONTV}`; g.fillStyle='#bcd0ea'; g.fillText(st,W-28-g.measureText(st).width,TOP/2); } };
+  const draw=async t=>{ const p=at(t), img=await svgImg(overlay(frameAt(p.si,p.t))); g.fillStyle='#fff'; g.fillRect(0,0,W,H); header(p.si); g.drawImage(bgs[p.si],0,TOP,W,RH); g.drawImage(img,0,TOP,W,RH); };
+  await draw(0);
+  recCancel=false;
+  openModal(`<h3>🎬 Making a video</h3><p>Recording “${esc(d.name)}” at ${speed}× speed. Keep this screen open.</p><div style="height:10px;background:#e2e8f0;border-radius:6px;overflow:hidden"><div id="recBar" style="height:100%;width:0;background:#16a34a"></div></div><div class="row"><button class="btn" data-act="recCancel">Cancel</button></div>`);
+  const stream=cv.captureStream(30), rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6e6}), chunks=[];
+  rec.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
+  const stopped=new Promise(r=>rec.onstop=r);
+  rec.start(250); const t0=performance.now();
+  await new Promise(res=>{ const loop=async()=>{ if(recCancel) return res(); const t=(performance.now()-t0)/1000*speed; await draw(Math.min(t,total)); const bar=$('#recBar'); if(bar) bar.style.width=Math.min(100,t/total*100).toFixed(1)+'%'; if(t>=total) return res(); requestAnimationFrame(loop); }; loop(); });
+  rec.stop(); await stopped; stream.getTracks().forEach(t=>t.stop());
+  if(recCancel){ toast('Video cancelled'); return; }
+  closeModal(); const ext=mime.startsWith('video/mp4')?'mp4':'webm';
+  await shareOrDownload(new Blob(chunks,{type:mime.split(';')[0]}),`${slug(plan.name)}-${slug(d.name)}.${ext}`,mime.split(';')[0]);
+  if(ext!=='mp4') toast('Saved as WebM: this browser can’t record MP4');
+}
 function legendH(){ return LINE_KINDS.map(k=>`<span><svg viewBox="0 0 24 10" width="54" height="22">${lineMarkup({kind:k,color:'#111',points:ICONPTS},{w:.9})}</svg>${KIND[k].label}</span>`).join('')+`<span><svg viewBox="0 0 24 10" width="54" height="22">${lineMarkup({kind:'skate',color:'#111',points:ICONPTS,stop:true},{w:.9})}</svg>Stop</span>`; }
 function doPrint(){
   let h=`<h1>${esc(plan.name)}</h1><div class="meta">${esc(fmtDate(plan.date))}${plan.startTime?` · ${clockAt(plan.startTime,0)}–${clockAt(plan.startTime,sumMin(plan))}`:''} · ${plan.drills.length} drills · ${sumMin(plan)} min</div><div class="legend">${legendH()}</div>`;
@@ -1366,7 +1401,7 @@ async function backupNow(){ const ok=await exportPlans(db.plans,`hockey-plans-al
 /* ================= menu, modals, lock ================= */
 function openMenu(){
   const it=(a,l)=>`<button role="menuitem" data-act="${a}">${l}</button>`;
-  let h=it('runStart','▶︎&nbsp; Run practice')+(editMode?it('library','📚&nbsp; Drill library'):'')+'<hr>'+it('img','🖼&nbsp; Download drill as PNG')+it('pdf','📄&nbsp; Download drill as PDF')+it('print','🖨&nbsp; Print / save PDF (whole plan)')+'<hr>'+it('shareDrill','🔗&nbsp; Share drill link')+it('openLink','🔗&nbsp; Open a drill link…')+'<hr>'+it('exportPlan','⬆︎&nbsp; Export this plan')+(editMode?it('exportAll','⬆︎&nbsp; Export all plans'):'')+it('importPlans','⬇︎&nbsp; Import plans')+'<hr>';
+  let h=it('runStart','▶︎&nbsp; Run practice')+(editMode?it('library','📚&nbsp; Drill library'):'')+'<hr>'+it('img','🖼&nbsp; Download drill as PNG')+it('pdf','📄&nbsp; Download drill as PDF')+it('video','🎬&nbsp; Download animation video')+it('print','🖨&nbsp; Print / save PDF (whole plan)')+'<hr>'+it('shareDrill','🔗&nbsp; Share drill link')+it('openLink','🔗&nbsp; Open a drill link…')+'<hr>'+it('exportPlan','⬆︎&nbsp; Export this plan')+(editMode?it('exportAll','⬆︎&nbsp; Export all plans'):'')+it('importPlans','⬇︎&nbsp; Import plans')+'<hr>';
   if(editMode) h+=it('clearDrill','🧹&nbsp; Clear this drill')+it('settings','⚙︎&nbsp; Settings');
   if(settings.pwHash) h+=editMode?it('lock','🔒&nbsp; Lock editing'):it('unlock','🔓&nbsp; Unlock editing');
   h+=it('help','❓&nbsp; How to use');
@@ -1552,6 +1587,7 @@ const ACT={
   sharedAdd:()=>sharedInto('cur'), sharedPlan:()=>sharedInto('plan'), sharedLib:()=>sharedInto('lib'),
   assignRoster,
   zoomReset:()=>{ zoom=null; applyView(); },
+  video:recordVideo, recCancel:()=>{ recCancel=true; closeModal(); },
   backupLater:()=>{ db.snooze=Date.now()+3*864e5; saveNow(); renderNotice(); },
   reloadApp:()=>{ saveNow().then(()=>location.reload()); },
   importPlans:()=>$('#fileIn').click(),
