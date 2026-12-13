@@ -127,6 +127,17 @@ body:not(.admin) .admin-only{display:none!important}
 .bf input,.bf select{font:inherit;font-weight:400;font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .brow2{display:flex;gap:10px;flex-wrap:wrap}.brow2>.bf{flex:1 1 160px}.brow2>.bsm{flex:0 1 110px}
 .bhint{margin:-4px 0 0;font-size:13px;color:var(--mut)}
+.dd{position:relative}
+.ddbtn{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto 18px;align-items:center;gap:10px;font:inherit;font-size:16px;font-weight:400;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:left}
+.ddbtn #ddname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ddpg{color:var(--mut);font-size:14px}.ddarr{font-size:13px;color:var(--mut)}
+.ddlist{margin-top:6px;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 10px 24px -10px #0005;overflow:hidden;max-height:60vh;overflow-y:auto}
+.ddhead,.ddrow{display:grid;grid-template-columns:minmax(0,1fr) 64px;align-items:center;padding:0 14px}
+.ddhead{font-size:12px;font-weight:800;color:var(--mut);padding-top:8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.ddrow{width:100%;min-height:46px;font:inherit;font-size:16px;font-weight:400;color:var(--ink);background:var(--card);border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left;cursor:pointer}
+.ddrow:last-child{border-bottom:0}.ddrow span:last-child,.ddhead span:last-child{text-align:center}
+.ddrow.on{background:light-dark(#fff3d6,#3a2f14);font-weight:700}.ddrow.new{color:var(--okc);font-weight:700}
+.ddrow:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.bpghint{align-self:end;margin:0 0 10px;flex:1 1 180px}
 .bchips{display:flex;flex-wrap:wrap;gap:8px;min-height:44px}
 .chip{min-height:44px;padding:0 14px;font-size:20px;font-weight:800;letter-spacing:.04em;border-radius:10px;border:2px solid var(--line);background:#fbfaf5}
 .chip.g{color:#178a3a}.chip.r{color:#c8261a}.chip.b{color:#1d4fb8}.chip.n{color:#16213f}
@@ -180,10 +191,12 @@ body:not(.admin) .admin-only{display:none!important}
   <details id="builder" class="admin-only" open>
     <summary>Hand builder</summary>
     <div class="bgrid">
-      <div class="brow2">
-        <label class="bf">Section<select id="bsec"></select></label>
-        <label class="bf bsm">Page<input id="bsecpage" type="number" min="1" max="9" value="1" inputmode="numeric"></label>
+      <div class="bf"><span id="bseclbl">Section</span>
+        <select id="bsec" hidden></select>
+        <div class="dd"><button type="button" id="ddbtn" class="ddbtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="bseclbl ddbtn"><span id="ddname"></span><span id="ddpage" class="ddpg"></span><span class="ddarr" aria-hidden="true">▾</span></button>
+          <div id="ddlist" class="ddlist" role="listbox" aria-labelledby="bseclbl" hidden></div></div>
       </div>
+      <div class="brow2"><label class="bf bsm">Page<input id="bsecpage" type="number" min="1" max="9" value="1" inputmode="numeric"></label><p class="bhint bpghint">Change the number to move the whole section to another page.</p></div>
       <label class="bf" id="bnewsec" hidden>New section name<input id="bsecname" placeholder="e.g. 2468"></label>
       <label class="bf">Hand in this section<select id="bedit"></select></label>
       <label class="bf">Hand name<input id="bname" placeholder="e.g. Evens two suits"></label>
@@ -710,7 +723,16 @@ function bRender(){
   return{pat,h};
 }
 function secPage(name){const s=card.secs.find(x=>x.name===name);return s?s.page:1}
-function bShowPage(){const v=$('bsec').value;$('bnewsec').hidden=v!=='__new';if(v!=='__new')$('bsecpage').value=secPage(v)}
+function bShowPage(){const v=$('bsec').value;$('bnewsec').hidden=v!=='__new';if(v!=='__new')$('bsecpage').value=secPage(v);ddRender()}
+function ddRender(){const v=$('bsec').value,seen=new Set(),secs=card.secs.filter(s=>!seen.has(s.name)&&seen.add(s.name));
+  $('ddname').textContent=v==='__new'?'＋ New section…':v;$('ddpage').textContent=v==='__new'||!v?'':'Page '+secPage(v);
+  $('ddlist').innerHTML='<div class="ddhead" aria-hidden="true"><span>Section</span><span>Page</span></div>'+secs.map(s=>`<button type="button" role="option" aria-selected="${s.name===v}" class="ddrow ${s.name===v?'on':''}" data-v="${esc(s.name)}"><span>${esc(s.name)}</span><span>${s.page}</span></button>`).join('')+`<button type="button" role="option" aria-selected="${v==='__new'}" class="ddrow new ${v==='__new'?'on':''}" data-v="__new"><span>＋ New section…</span><span></span></button>`}
+function ddOpen(on){$('ddlist').hidden=!on;$('ddbtn').setAttribute('aria-expanded',String(on));if(on){const c=$('ddlist').querySelector('.on')||$('ddlist').querySelector('.ddrow');if(c)c.focus()}}
+$('ddbtn').onclick=()=>ddOpen($('ddlist').hidden);
+$('ddlist').onclick=e=>{const r=e.target.closest('.ddrow');if(!r)return;$('bsec').value=r.dataset.v;ddOpen(false);$('ddbtn').focus();$('bsec').onchange()};
+$('ddlist').addEventListener('keydown',e=>{const rows=[...$('ddlist').querySelectorAll('.ddrow')],i=rows.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'){e.preventDefault();(rows[i+1]||rows[0]).focus()}else if(e.key==='ArrowUp'){e.preventDefault();(rows[i-1]||rows[rows.length-1]).focus()}else if(e.key==='Escape'){ddOpen(false);$('ddbtn').focus()}});
+document.addEventListener('click',e=>{if(!$('ddlist').hidden&&!e.target.closest('.dd'))ddOpen(false)});
 function bFillSelects(){
   const secs=[...new Set(card.secs.map(s=>s.name))],cur=$('bsec').value;
   $('bsec').innerHTML=secs.map(s=>`<option>${esc(s)}</option>`).join('')+'<option value="__new">New section…</option>';
