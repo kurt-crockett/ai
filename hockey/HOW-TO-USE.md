@@ -105,7 +105,7 @@ Half and Zone show the **right-hand end**, so build half-ice and zone drills in 
 The rink is drawn to official NHL measurements: blue lines, center red line, goal lines, five faceoff circles with hash marks, faceoff dots, goal creases, the goalie trapezoids, and the referee crease.
 
 ### Rink styles
-Choose the look in **⋯ → Settings → Rink style** by tapping a picture. The rink changes right away.
+Choose the look in **⋯ → Settings → 🏒 Rink** tab by tapping a picture. The rink changes right away.
 
 | Style | Looks like |
 |---|---|
@@ -117,7 +117,7 @@ Choose the look in **⋯ → Settings → Rink style** by tapping a picture. The
 **Print style** (a dropdown under the pictures) picks the style used for **Print / save PDF**. Leave it on **Same as rink style**, or plan in one style and print in another, such as Light gray to save ink.
 
 ### Center ice
-Put a team mark in the center faceoff circle with **⋯ → Settings → Center ice**:
+Put a team mark in the center faceoff circle with **⋯ → Settings → ⭐ Center ice** tab. Shortcut: with **Select** chosen, **double-tap (or double-click) center ice** on the rink to open it straight away.
 
 | Choice | What shows |
 |---|---|
@@ -303,7 +303,16 @@ To get a PDF instead of paper:
 
 ## 12. Settings
 
-**⋯ → Settings**
+**⋯ → Settings** has four tabs. It reopens on the last tab you used.
+
+| Tab | What's in it |
+|---|---|
+| **👥 Teams** | Team A and Team B names and colors |
+| **🏒 Rink** | Rink style pictures, item size, print style, rink direction, step numbers |
+| **⭐ Center ice** | Center ice logo, team name or initials, main and accent colors, your own image |
+| **🔒 Lock** | Password lock |
+
+Details:
 
 | Setting | What it does |
 |---|---|
@@ -324,7 +333,7 @@ Settings, including rink style and an uploaded center ice logo, are saved on eac
 
 Use this when you hand your iPad to an assistant or a player and don't want plans changed.
 
-- **Set it:** **⋯ → Settings → Password lock**, then enter the password twice and tap **Set password**.
+- **Set it:** **⋯ → Settings → 🔒 Lock** tab, then enter the password twice and tap **Set password**.
 - When a password is set, the app **opens view-only**. You can browse plans, play animations, print, export, and import, but the editing tools are hidden.
 - **Unlock editing:** tap the **title** (🏒 at the top, or in the Plans panel) **5 times quickly**, then enter the password. You can also use **⋯ → Unlock editing**.
 - **Lock again:** **⋯ → Lock editing**, or tap the title 5 times while unlocked.

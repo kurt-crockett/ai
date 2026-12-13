@@ -107,6 +107,14 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
 #modal.show{display:flex}
 .mcard{background:#fff;border-radius:14px;max-width:470px;width:100%;max-height:90vh;overflow:auto;padding:16px 18px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
 .mcard h3{margin:0 0 10px}
+.mcard.settings{height:min(680px,90vh);display:flex;flex-direction:column;padding-bottom:12px}
+.stabs{display:flex;gap:4px;background:#f1f5f9;border-radius:10px;padding:3px;margin:0 0 10px;flex:0 0 auto}
+.stabs button{flex:1;border:0;background:none;padding:7px 2px;border-radius:8px;font-weight:700;font-size:12.5px;color:#475569;display:flex;flex-direction:column;align-items:center;gap:2px;white-space:nowrap}
+.stabs button span{font-size:17px}
+.stabs button.on{background:#fff;color:#1e3a8a;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.sbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0;padding:2px 2px 6px}
+.pane{display:none}.pane.on{display:block}
+.sfoot{flex:0 0 auto;margin-top:8px;border-top:1px solid var(--line);padding-top:10px}
 .mcard h4{margin:16px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:#475569}
 .mcard .row{justify-content:flex-end}
 .mcard ul{padding-left:18px;margin:6px 0}
@@ -283,7 +291,7 @@ let plan=db.plans.find(p=>p.id===db.cur)||db.plans[0];
 let drill=plan.drills.find(d=>d.id===db.curDrill)||plan.drills[0];
 let editMode=!settings.pwHash;
 let tool='select', playerRole='F', team='A', lineColor='#111827', curStep=1, stopEnd=false;
-let selection=null, drawing=null, drag=null;
+let selection=null, drawing=null, drag=null, lastCenterTap=null;
 let undoStack=[], redoStack=[];
 let rot=0;
 let A=null, frame=null, raf=0, lastTs=0, speedMul=1, loop=false;
@@ -617,6 +625,11 @@ board.addEventListener('pointerdown',e=>{
     selection=tool==='select'?{kind:'obj',id:o.id}:null;
     drag={type:'obj',id:o.id,start:p,orig:{x:o.x,y:o.y},attached:attachedPts(o),snap:snap(),moved:false};
     renderLines(); renderObjects(); renderUI(); renderTools(); renderCtx(); return; } }
+  if(tool==='select'&&!(tgt&&tgt.dataset.lid)){
+    const now=Date.now(), onCenter=Math.hypot(p.x-100,p.y-42.5)<=15;
+    if(onCenter&&lastCenterTap&&now-lastCenterTap.t<400&&dist(p,lastCenterTap)<4){ lastCenterTap=null; selection=null; refresh(); openSettings('center'); return; }
+    lastCenterTap=onCenter?{t:now,x:p.x,y:p.y}:null;
+  }
   if(tool==='select'){
     if(tgt&&tgt.dataset.lid){ const l=lineById(tgt.dataset.lid); selection={kind:'line',id:l.id}; drag={type:'line',id:l.id,start:p,orig:l.points.map(q=>({...q})),snap:snap(),moved:false}; }
     else selection=null;
@@ -798,23 +811,29 @@ let taps=0, tapT=0;
 function titleTap(){ const now=Date.now(); if(now-tapT>1500) taps=0; tapT=now; if(++taps<5) return; taps=0;
   if(!editMode) askPassword(); else if(settings.pwHash) lockNow(); else toast('Set a password in Settings to lock editing'); }
 $('#title').addEventListener('click',titleTap); $('#title2').addEventListener('click',titleTap);
-function openSettings(){
+let lastTab='teams';
+try{ lastTab=localStorage.getItem('hockeyPlanner.tab')||'teams'; }catch(e){}
+const STABS=[['teams','👥','Teams'],['rink','🏒','Rink'],['center','⭐','Center ice'],['lock','🔒','Lock']];
+function setTab(id){ lastTab=id; try{ localStorage.setItem('hockeyPlanner.tab',id); }catch(e){}
+  document.querySelectorAll('.stabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===id)); document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.dataset.tab===id)); const b=$('.sbody'); if(b) b.scrollTop=0; }
+function openSettings(tab){
+  if(typeof tab==='string') lastTab=tab; if(!STABS.some(x=>x[0]===lastTab)) lastTab='teams';
   const t=settings.teams;
-  openModal(`<h3>Settings</h3>
-  <h4>Teams</h4><div class="mgrid">
+  openModal(`<h3>Settings</h3><div class="stabs">${STABS.map(([id,ic,l])=>`<button data-act="stab" data-v="${id}"><span>${ic}</span>${l}</button>`).join('')}</div><div class="sbody">
+  <div class="pane" data-tab="teams"><p class="note" style="margin-top:0">Team colors are used for players. Team A's color is also the default center ice color.</p><div class="mgrid">
    <span>Team A</span><input type="text" id="sAn" value="${esc(t.A.name)}" maxlength="20"><input type="color" id="sAc" value="${t.A.color}">
    <span>Team B</span><input type="text" id="sBn" value="${esc(t.B.name)}" maxlength="20"><input type="color" id="sBc" value="${t.B.color}">
-  </div>
-  <h4>Display</h4><div class="mlab">Rink style</div><div class="rgrid" id="rinkTiles">${rinkTilesH()}</div><div class="mgrid" style="grid-template-columns:auto 1fr">
+  </div></div>
+  <div class="pane" data-tab="rink"><div class="mlab">Rink style</div><div class="rgrid" id="rinkTiles">${rinkTilesH()}</div><div class="mgrid" style="grid-template-columns:auto 1fr">
    <span>Item size</span><select id="sSize"><option value="0.8">Small</option><option value="1">Medium</option><option value="1.3">Large</option></select>
    <span>Print style</span><select id="sPStyle"><option value="same">Same as rink style</option>${Object.entries(RINK_STYLES).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('')}</select>
    <span>Rink direction</span><select id="sOr"><option value="auto">Auto (fit the screen)</option><option value="h">Always sideways</option><option value="v">Always up and down</option></select>
   </div>
-  <label class="chk"><input type="checkbox" id="sSteps"${settings.showSteps?' checked':''}> Show step numbers on lines</label>
-  <h4>Center ice</h4><div class="rgrid cgrid" id="centerTiles">${centerTilesH()}</div><div id="centerBox"></div>
-  <h4>Password lock</h4>
-  <div id="pwBox"></div>
-  <div class="row"><button class="btn pri" data-act="closeModal">Done</button></div>`);
+  <label class="chk"><input type="checkbox" id="sSteps"${settings.showSteps?' checked':''}> Show step numbers on lines</label></div>
+  <div class="pane" data-tab="center"><p class="note" style="margin-top:0">Tip: double-tap center ice on the rink to jump here.</p><div class="rgrid cgrid" id="centerTiles">${centerTilesH()}</div><div id="centerBox"></div></div>
+  <div class="pane" data-tab="lock"><div id="pwBox"></div></div>
+  </div><div class="row sfoot"><button class="btn pri" data-act="closeModal">Done</button></div>`);
+  modal.querySelector('.mcard').classList.add('settings'); setTab(lastTab);
   $('#sSize').value=String(settings.size); $('#sOr').value=settings.orient; $('#sPStyle').value=settings.printStyle||'same';
   const upd=()=>{ t.A.name=$('#sAn').value||'Team A'; t.A.color=$('#sAc').value; t.B.name=$('#sBn').value||'Team B'; t.B.color=$('#sBc').value;
     settings.size=parseFloat($('#sSize').value)||1; settings.orient=$('#sOr').value; settings.showSteps=$('#sSteps').checked; settings.printStyle=$('#sPStyle').value; saveSettings(); applyView(); renderRink(); refresh(); };
@@ -906,6 +925,7 @@ const ACT={
   exportAll:()=>exportPlans(db.plans,'hockey-plans-all.json'),
   importPlans:()=>$('#fileIn').click(),
   clearDrill:()=>{ if(!drill.objects.length&&!drill.lines.length) return; if(!confirm('Remove everything from this drill? (You can undo.)')) return; pushUndo(); drill.objects=[]; drill.lines=[]; selection=null; animReset(true); commit(); },
+  stab:b=>setTab(b.dataset.v),
   rinkStyle:b=>{ settings.rinkStyle=b.dataset.v; saveSettings(); renderRink(); refresh(); const t=$('#rinkTiles'); if(t) t.innerHTML=rinkTilesH(); },
   centerType:b=>{ settings.center.type=b.dataset.v; saveSettings(); renderRink(); $('#centerTiles').innerHTML=centerTilesH(); renderCenterBox(); if(b.dataset.v==='image'&&!settings.center.image) $('#logoIn').click(); },
   pickLogo:()=>$('#logoIn').click(),
