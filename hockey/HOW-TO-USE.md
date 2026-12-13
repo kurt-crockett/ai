@@ -152,7 +152,7 @@ Put a team mark in the center faceoff circle with **⋯ → Settings → ⭐ Cen
 | **Puck → Single puck** | Small black dot | A pass or shot moves the puck when animated. |
 | **Puck → Pucks** | Cluster of pucks | A puck pile for drill setup. It doesn't move. |
 | **Cone** | Orange cone | |
-| **Net** | Goal net | Placed facing center ice. Rotate it in 45° steps. |
+| **Net** | Goal net | Choose which way the opening faces: **Auto** (toward center ice), **↑ Up**, **← Left**, **→ Right**, or **↓ Down**. Turn on **Mini net** for a small net. Change both later by selecting the net. |
 | **Text** | Words on the rink | Tap the rink, then type. Change the words, **Size − / +**, and color in the options bar. |
 | **Resurfacer** | Ice resurfacer seen from above | Three looks: **Classic**, **Team stripe** (uses Team A and Team B colors), or **Wet-ice trail** (with a flooded strip behind it). Pick the look in the options bar before placing, or select it later to change it. Rotate it in 45° steps. It can drive during animation (see [Animation](#9-animation)). |
 
@@ -164,7 +164,7 @@ To move anything, drag it. This works with Select or any object tool. Lines that
 
 When the **Player** tool is chosen, the options bar shows:
 
-- **Role:** **F** (forward), **W** (winger), **C** (center), **D** (defense), **G** (goalie)
+- **Role:** **F** (forward), **C** (center), **LW** (left wing), **RW** (right wing), **W** (wing), **D** (defense), **LD** (left defense), **RD** (right defense), **G** (goalie)
 - **Team:** **Team A** or **Team B**, each with its own color
 
 Players are **numbered automatically** by team and role. The first forward on Team A is **F1**, the next is **F2**, and so on. Team B has its own numbering.
@@ -220,6 +220,13 @@ Choose **Select** in the toolbar, then tap an item. It gets a dashed orange outl
 - Player: role, team, number
 - Net: **⟲ / ⟳ Rotate** (45° steps)
 - All objects: **Duplicate**, **Delete**
+
+### Copy and paste
+1. With **Select**, tap a player, object, or line, then tap **Copy** (in the toolbar or the options bar).
+2. Tap **Paste** in the toolbar, then tap the rink where you want the copy. Keep tapping to paste more copies. Tap **Select** when done.
+- Copied players get the next number (LW1 → LW2 → LW3).
+- The copy stays ready, so you can paste into another drill too.
+- On a Mac: **⌘C** copies the selected item and **⌘V** pastes it just beside the original.
 
 ### Color tool (🎨 Color)
 Recolor lines quickly:
@@ -374,6 +381,7 @@ The password is stored only on that device. It keeps out casual edits but is not
 | Keys | Action |
 |---|---|
 | **⌘Z** | Undo |
+| **⌘C / ⌘V** | Copy / paste the selected item |
 | **⇧⌘Z** or **⌘Y** | Redo |
 | **Delete / Backspace** | Delete selected item |
 | **Return** | Finish the line you're drawing |

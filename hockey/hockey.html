@@ -228,12 +228,14 @@ const LINE_KINDS=Object.keys(KIND);
 const isLineTool=t=>LINE_KINDS.includes(t);
 const isSkate=k=>k==='skate'||k==='back'||k==='carry';
 const COLORS=['#111827','#dc2626','#2563eb','#16a34a','#ea580c','#9333ea'];
-const ROLES=['F','W','C','D','G'];
+const ROLES=['F','C','LW','RW','W','D','LD','RD','G'];
 const VIEWS={full:{x:-2.5,y:-2.5,w:205,h:90},half:{x:97,y:-2.5,w:105.5,h:90},zone:{x:121.5,y:-2.5,w:81,h:90}};
 const RED='#c8102e', BLUE='#0033a0';
 const FONT='font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="700" text-anchor="middle" dy=".36em"';
 const OBJ_NAMES={player:'Player',coach:'Coach',puck:'Puck',pucks:'Pucks',cone:'Cone',net:'Net',resurfacer:'Resurfacer',text:'Text'};
 const ORDER={text:5,net:0,resurfacer:1,cone:1,pucks:2,player:3,coach:3,puck:4};
+const NET_DIRS=[['up','↑ Up',270],['left','← Left',180],['right','→ Right',0],['down','↓ Down',90]];
+const netDirOf=o=>{ const r=((o.rot||0)%360+360)%360; const d=NET_DIRS.find(x=>x[2]===r); return d?d[0]:''; };
 const RES_STYLES=[['classic','Classic'],['stripe','Team stripe'],['trail','Wet-ice trail']];
 const isMover=o=>o.type==='player'||o.type==='coach'||o.type==='resurfacer';
 const DEF_SETTINGS={teams:{A:{name:'Team A',color:'#1d4ed8'},B:{name:'Team B',color:'#dc2626'}},size:1,orient:'auto',showSteps:true,pwHash:null,rinkStyle:'classic',printStyle:'same',center:{type:'none',text:'',initials:'',image:null}};
@@ -294,7 +296,7 @@ let db=loadDB();
 let plan=db.plans.find(p=>p.id===db.cur)||db.plans[0];
 let drill=plan.drills.find(d=>d.id===db.curDrill)||plan.drills[0];
 let editMode=!settings.pwHash;
-let puckKind='puck', paintColor='#dc2626', xMode='rotate', resStyle='classic', tool='select', playerRole='F', team='A', lineColor='#111827', curStep=1, stopEnd=false;
+let netDir='auto', netMini=false, clip=null, puckKind='puck', paintColor='#dc2626', xMode='rotate', resStyle='classic', tool='select', playerRole='F', team='A', lineColor='#111827', curStep=1, stopEnd=false;
 let selection=null, drawing=null, drag=null, lastCenterTap=null;
 let undoStack=[], redoStack=[];
 let rot=0, cam='flat';
@@ -475,7 +477,7 @@ function objMarkup(o,x,y,opt={}){
   }
   let s='', rr=3*k;
   if(o.type==='player'){ const c=teamColor(o.team), lab=playerLabel(o);
-    s=`<circle r="${R1(rr)}" fill="${c}" stroke="#fff" stroke-width="${R1(.45*k)}"/><circle r="${R1(rr+.3*k)}" fill="none" stroke="#0f172a" stroke-opacity=".5" stroke-width="${R1(.2*k)}"/><text${cr} ${FONT} font-size="${R1((lab.length>2?2.05:2.6)*k)}" fill="${textOn(c)}">${esc(lab)}</text>`+ring(rr+1.2*k); }
+    s=`<circle r="${R1(rr)}" fill="${c}" stroke="#fff" stroke-width="${R1(.45*k)}"/><circle r="${R1(rr+.3*k)}" fill="none" stroke="#0f172a" stroke-opacity=".5" stroke-width="${R1(.2*k)}"/><text${cr} ${FONT} font-size="${R1((lab.length>3?1.65:lab.length>2?2.05:2.6)*k)}" fill="${textOn(c)}">${esc(lab)}</text>`+ring(rr+1.2*k); }
   else if(o.type==='coach'){ const lab=playerLabel(o);
     s=`<rect x="${R1(-rr)}" y="${R1(-rr)}" width="${R1(2*rr)}" height="${R1(2*rr)}" rx="${R1(.9*k)}" fill="#334155" stroke="#fff" stroke-width="${R1(.45*k)}"/><text${cr} ${FONT} font-size="${R1((lab.length>2?1.8:2.1)*k)}" fill="#fff">${esc(lab)}</text>`+ring(rr*1.42+.8*k); }
   else if(o.type==='puck'){ rr=1.1*k; s=`<circle r="${R1(rr)}" fill="${opt.noTheme?'#111':inkFix('#111')}" stroke="#64748b" stroke-width="${R1(.2*k)}"/>`+ring(rr+1.1*k); }
@@ -497,6 +499,8 @@ function drillSVG(d,sfx,px,styleKey){
 const ICONPTS=[{x:1.5,y:5},{x:22,y:5}];
 const lineIcon=(kind,color)=>`<svg viewBox="0 0 24 10">${lineMarkup({kind,color,points:ICONPTS,stop:false},{w:.9})}</svg>`;
 const SVGI={
+  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/></svg>',
+  paste:'<svg viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round"><rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1" fill="#fff"/><path d="M9 12h6M9 16h4"/></svg>',
   text:'<svg viewBox="0 0 24 24"><path d="M5 5h14v3M12 5v14M9 19h6" fill="none" stroke="#334155" stroke-width="2.2" stroke-linecap="round"/></svg>',
   paint:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18c1.4 0 2-1 2-2 0-1.4-1.3-1.6-1.3-2.8 0-1 .8-1.7 1.8-1.7H17a4 4 0 004-4C21 6.5 17 3 12 3z" fill="#fde68a" stroke="#334155" stroke-width="1.4"/><circle cx="7.5" cy="11" r="1.6" fill="#dc2626"/><circle cx="10" cy="7" r="1.6" fill="#2563eb"/><circle cx="15" cy="7.5" r="1.6" fill="#16a34a"/></svg>',
   xform:'<svg viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 11-2.3-5.7"/><path d="M20 4v5h-5"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>',
@@ -574,7 +578,7 @@ function renderTools(){
   for(const t of TOOLS){ if(t.sep){ h+='<span class="sep"></span>'; continue; }
     const ic=SVGI[t.id]&&t.id!=='undo'&&t.id!=='redo'&&t.id!=='trash'?SVGI[t.id]:t.id==='select'?SVGI.select:isLineTool(t.id)?lineIcon(t.id,'#334155'):objIcon(t.id);
     h+=`<button class="tool ${tool===t.id?'on':''}" data-act="tool" data-v="${t.id}">${ic}<span>${t.label}</span></button>`; }
-  h+=`<span class="sep"></span><button class="tool" data-act="del" ${getSel()?'':'disabled'}>${SVGI.trash}<span>Delete</span></button>`;
+  h+=`<span class="sep"></span><button class="tool" data-act="copy" ${getSel()?'':'disabled'}>${SVGI.copy}<span>Copy</span></button><button class="tool ${tool==='paste'?'on':''}" data-act="paste" ${clip?'':'disabled'}>${SVGI.paste}<span>Paste</span></button><button class="tool" data-act="del" ${getSel()?'':'disabled'}>${SVGI.trash}<span>Delete</span></button>`;
   toolsEl.innerHTML=h;
 }
 const segH=(items,cur,act)=>`<div class="cseg">${items.map(([v,lab,title])=>`<button class="${v===cur?'on':''}" data-act="${act}" data-v="${v}"${title?` title="${esc(title)}"`:''}>${lab}</button>`).join('')}</div>`;
@@ -603,14 +607,17 @@ function renderCtx(){
     if(o.type==='player') h+=segH(ROLES.map(r=>[r,r]),o.role,'role')+teamH(o.team)+`<div class="stepper"><button data-act="numDec">−</button><span>#${o.num||'–'}</span><button data-act="numInc">+</button></div>`;
     if(o.type==='resurfacer') h+=segH(RES_STYLES,o.style||'classic','resStyle');
     if(o.type==='text') h+=`<input class="csel" id="ctxText" style="max-width:220px;font-size:16px" maxlength="60" value="${esc(o.text||'')}" placeholder="Type text"><div class="stepper"><button data-act="tSize" data-v="-0.5">−</button><span>Size</span><button data-act="tSize" data-v="0.5">+</button></div><div class="swatches">${PAINT.map(c=>`<button class="sw ${c===(o.color||'#111827')?'on':''}" data-act="tColor" data-v="${c}" style="background:${c}"></button>`).join('')}</div>`;
-    if(o.type==='net'||o.type==='resurfacer') h+=`<button class="btn" data-act="rotL">⟲ Rotate</button><button class="btn" data-act="rotR">⟳ Rotate</button>`;
-    h+=`<button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del">Delete</button>`; }
+    if(o.type==='net') h+=segH(NET_DIRS.map(d=>[d[0],d[1],'Net opening faces '+d[0]]),netDirOf(o),'netDir')+`<button class="chip ${o.scale&&o.scale<.8?'on':''}" data-act="netMini">Mini net</button>`;
+    if(o.type==='resurfacer') h+=`<button class="btn" data-act="rotL">⟲ Rotate</button><button class="btn" data-act="rotR">⟳ Rotate</button>`;
+    h+=`<button class="btn" data-act="copy">Copy</button><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del">Delete</button>`; }
   else if(sel&&sel.kind==='line'){ const l=sel.l;
-    h=`<span class="clab">Line</span>`+segH(LINE_KINDS.map(k=>[k,lineIcon(k,k===l.kind?'#fff':'#334155'),KIND[k].label]),l.kind,'kind')+colorsH(l.color)+stepH(l.step)+stopH(l.stop)+actorH(l)+`<button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del">Delete</button>`; }
+    h=`<span class="clab">Line</span>`+segH(LINE_KINDS.map(k=>[k,lineIcon(k,k===l.kind?'#fff':'#334155'),KIND[k].label]),l.kind,'kind')+colorsH(l.color)+stepH(l.step)+stopH(l.stop)+actorH(l)+`<button class="btn" data-act="copy">Copy</button><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del">Delete</button>`; }
   else if(tool==='resurfacer') h=`<span class="clab">Resurfacer</span>`+segH(RES_STYLES,resStyle,'resStyle')+`<span class="hint">Tap to place · draw a Skate line from it to drive it</span>`;
   else if(tool==='player') h=`<span class="clab">New player</span>`+segH(ROLES.map(r=>[r,r]),playerRole,'role')+teamH(team)+`<span class="hint">Tap the rink to place</span>`;
   else if(isLineTool(tool)) h=`<span class="clab">${KIND[tool].label}</span>`+colorsH(lineColor)+stepH(curStep)+stopH(stopEnd)+`<span class="hint">Drag to draw, or tap points then Finish</span>`;
   else if(sel===null&&tool==='puck') h=`<span class="clab">Puck</span>`+segH([['puck','● Single puck'],['pucks','⁘ Pucks']],puckKind,'puckKind')+`<span class="hint">Tap the rink to place</span>`;
+  else if(tool==='net') h=`<span class="clab">Net</span>`+segH([['auto','Auto','Faces center ice'],...NET_DIRS.map(d=>[d[0],d[1],'Opening faces '+d[0]])],netDir,'netDir')+`<button class="chip ${netMini?'on':''}" data-act="netMini">Mini net</button><span class="hint">Arrow = way the opening faces</span>`;
+  else if(tool==='paste') h=`<span class="clab">Paste</span><span class="hint">Tap the rink to paste ${clip?esc(clip.label):''} · tap again for more · Select when done</span>`;
   else if(tool==='text') h=`<span class="clab">Text</span><span class="hint">Tap the rink to add text</span>`;
   else if(tool==='select') h=`<span class="hint">Tap an item to edit it · drag to move it · drag a line's dots to reshape it</span>`;
   else h=`<span class="clab">${OBJ_NAMES[tool]}</span><span class="hint">Tap the rink to place · drag to move</span>`;
@@ -660,7 +667,7 @@ function makeObj(type,p){ if(type==='puck') type=puckKind; const o={id:uid(),typ
   if(type==='text'){ o.text='Text'; o.size=3; o.color='#111827'; }
   if(type==='player'){ o.role=playerRole; o.team=team; o.num=nextNum(team,playerRole); }
   if(type==='coach') o.num=nextNum(null,'CO');
-  if(type==='net') o.rot=p.x>100?180:0;
+  if(type==='net'){ o.rot=netDir==='auto'?(p.x>100?180:0):NET_DIRS.find(d=>d[0]===netDir)[2]; if(netMini) o.scale=.55; }
   if(type==='resurfacer'){ o.style=resStyle; o.rot=0; }
   return o; }
 function snapPt(p,excludeLine){
@@ -685,6 +692,17 @@ function delSel(){ const s=getSel(); if(!s) return; pushUndo();
   if(s.kind==='obj'){ drill.objects=drill.objects.filter(o=>o!==s.o); drill.lines.forEach(l=>{ if(l.actor===s.o.id) l.actor=null; }); }
   else drill.lines=drill.lines.filter(l=>l!==s.l);
   selection=null; commit(); }
+function copySel(){ const s=getSel(); if(!s){ toast('Select something to copy'); return; }
+  clip=s.kind==='obj'?{kind:'obj',data:clone(s.o),label:objName(s.o).split(' · ')[0]}:{kind:'line',data:clone(s.l),label:KIND[s.l.kind].label+' line'};
+  renderTools(); renderCtx(); toast(`Copied ${clip.label} — tap Paste, then tap the rink`); }
+function pasteAt(p){ if(!clip) return; pushUndo();
+  if(clip.kind==='obj'){ const o={...clone(clip.data),id:uid()};
+    if(p){ o.x=R1(p.x); o.y=R1(p.y); } else { o.x=R1(o.x+5); o.y=R1(o.y+5); }
+    if(o.type==='player') o.num=nextNum(o.team,o.role); if(o.type==='coach') o.num=nextNum(null,'CO');
+    drill.objects.push(o); if(!p) selection={kind:'obj',id:o.id}; }
+  else { const l={...clone(clip.data),id:uid(),actor:null}; let cx=0,cy=0; l.points.forEach(q=>{cx+=q.x;cy+=q.y;}); cx/=l.points.length; cy/=l.points.length;
+    const dx=p?p.x-cx:5, dy=p?p.y-cy:5; l.points=l.points.map(q=>({x:R1(q.x+dx),y:R1(q.y+dy)})); drill.lines.push(l); if(!p) selection={kind:'line',id:l.id}; }
+  commit(); }
 function dupSel(){ const s=getSel(); if(!s) return; pushUndo();
   if(s.kind==='obj'){ const o={...clone(s.o),id:uid(),x:s.o.x+5,y:s.o.y+5}; if(o.type==='player') o.num=nextNum(o.team,o.role); if(o.type==='coach') o.num=nextNum(null,'CO'); drill.objects.push(o); selection={kind:'obj',id:o.id}; }
   else { const l={...clone(s.l),id:uid(),actor:null}; l.points=l.points.map(q=>({x:q.x+5,y:q.y+5})); drill.lines.push(l); selection={kind:'line',id:l.id}; }
@@ -708,6 +726,7 @@ board.addEventListener('pointerdown',e=>{
     if(tgt&&tgt.dataset.lid){ const l=lineById(tgt.dataset.lid); if(l){ pushUndo(); l.color=paintColor; lineColor=paintColor; commit(); } }
     else if(tgt&&tgt.dataset.oid){ const o=objById(tgt.dataset.oid); if(o&&o.type==='text'){ pushUndo(); o.color=paintColor; commit(); } else toast('Color works on lines and text'); }
     return; }
+  if(tool==='paste'){ if(clip) pasteAt(p); return; }
   if(tool==='xform'){
     let it=null; if(tgt&&tgt.dataset.oid){ it=objById(tgt.dataset.oid); selection=it?{kind:'obj',id:it.id}:null; } else if(tgt&&(tgt.dataset.lid||tgt.dataset.handle)){ const lid=tgt.dataset.lid||tgt.dataset.handle.split(':')[0]; it=lineById(lid); selection=it?{kind:'line',id:it.id}:null; } else selection=null;
     if(it){ const isL=!!it.points; const c=isL?(()=>{ let x=0,y=0; it.points.forEach(q=>{x+=q.x;y+=q.y;}); return {x:x/it.points.length,y:y/it.points.length}; })():{x:it.x,y:it.y};
@@ -1011,6 +1030,10 @@ const ACT={
   xReset:()=>{ const sel=getSel(); if(!sel) return; pushUndo(); if(xMode==='rotate'&&sel.o) sel.o.rot=0; if(xMode==='scale'&&sel.o) sel.o.scale=1; if(xMode==='width'&&sel.l) sel.l.width=1; commit(); },
   tSize:b=>{ const sel=getSel(); if(sel&&sel.o&&sel.o.type==='text'){ pushUndo(); sel.o.size=Math.min(20,Math.max(1,(sel.o.size||3)+(+b.dataset.v))); commit(); } },
   tColor:b=>{ const sel=getSel(); if(sel&&sel.o&&sel.o.type==='text'){ pushUndo(); sel.o.color=b.dataset.v; commit(); } },
+  copy:copySel,
+  paste:()=>{ if(!clip) return; tool='paste'; selection=null; drawing=null; refresh(); },
+  netDir:b=>{ const s=getSel(); if(s&&s.o&&s.o.type==='net'){ pushUndo(); s.o.rot=NET_DIRS.find(d=>d[0]===b.dataset.v)[2]; commit(); } else { netDir=b.dataset.v; renderCtx(); } },
+  netMini:()=>{ const s=getSel(); if(s&&s.o&&s.o.type==='net'){ pushUndo(); s.o.scale=(s.o.scale&&s.o.scale<.8)?1:.55; commit(); } else { netMini=!netMini; renderCtx(); renderTools(); } },
   resStyle:b=>{ const s=getSel(); if(s&&s.o&&s.o.type==='resurfacer'){ pushUndo(); s.o.style=b.dataset.v; commit(); } else { resStyle=b.dataset.v; renderTools(); renderCtx(); } },
   rotL:()=>{ const s=getSel(); if(s&&s.o&&(s.o.type==='net'||s.o.type==='resurfacer')){ pushUndo(); s.o.rot=((s.o.rot||0)-45+360)%360; commit(); } },
   rotR:()=>{ const s=getSel(); if(s&&s.o&&(s.o.type==='net'||s.o.type==='resurfacer')){ pushUndo(); s.o.rot=((s.o.rot||0)+45)%360; commit(); } },
@@ -1069,6 +1092,8 @@ document.addEventListener('keydown',e=>{
   const mod=e.metaKey||e.ctrlKey;
   if(mod&&e.key.toLowerCase()==='z'){ e.preventDefault(); e.shiftKey?redo():undo(); return; }
   if(mod&&e.key.toLowerCase()==='y'){ e.preventDefault(); redo(); return; }
+  if(mod&&e.key.toLowerCase()==='c'&&getSel()){ e.preventDefault(); copySel(); return; }
+  if(mod&&e.key.toLowerCase()==='v'&&clip){ e.preventDefault(); pasteAt(null); return; }
   if(e.key==='Escape'){ if(drawing) drawing=null; else selection=null; refresh(); return; }
   if(e.key==='Enter'&&drawing&&drawing.points.length>=2){ e.preventDefault(); finishDrawing(false); return; }
   if((e.key==='Delete'||e.key==='Backspace')&&getSel()){ e.preventDefault(); delSel(); }
