@@ -214,7 +214,8 @@ const OBJ_NAMES={player:'Player',coach:'Coach',puck:'Ball',pucks:'Balls',cone:'C
 const GOAL={net:{h:6.97,d:3.8},minigoal:{h:3,d:2.2}};
 const isGoal=t=>t==='net'||t==='minigoal';
 const ORDER={net:0,minigoal:0,disc:1,cone:1,pole:1,pucks:2,player:3,coach:3,puck:4};
-const DEF_SETTINGS={teams:{A:{name:'Team A',color:'#1d4ed8'},B:{name:'Team B',color:'#dc2626'}},size:1,orient:'auto',showSteps:true,pwHash:null};
+const DEF_SETTINGS={teams:{A:{name:'Team A',color:'#1d4ed8'},B:{name:'Team B',color:'#dc2626'}},size:1,orient:'auto',showSteps:true,field:'stripes',printWhite:false,pwHash:null};
+const FIELDS={stripes:{label:'Striped grass',bg:'#5aa85a',st:{c:'#64b464',dir:'v',n:14},ln:'#fff'},checker:{label:'Stadium checkerboard',bg:'#3f9a46',st:{c:'#48a650',dir:'chk',n:12},ln:'#fff'},bands:{label:'Horizontal stripes',bg:'#4f9d55',st:{c:'#5aab60',dir:'h',n:8},ln:'#fff'},flat:{label:'Classic coaching board',bg:'#2f8f46',st:null,ln:'#fff'},white:{label:'Whiteboard (white with green lines)',bg:'#ffffff',st:null,ln:'#16a34a'},night:{label:'Night tactics board',bg:'#1e293b',st:{c:'#243247',dir:'v',n:14},ln:'#cbd5e1'}};
 
 /* ================= helpers ================= */
 const $=s=>document.querySelector(s);
@@ -337,15 +338,19 @@ function goalInner(t){ const g=GOAL[t]||GOAL.net, h=g.h, d=g.d; let m='';
   for(let y=-h+2;y<h;y+=2) m+=`M0 ${R1(y)}H${-d}`;
   return `<path d="M0 ${-h}H${-d}V${h}H0" fill="#fff" fill-opacity=".45" stroke="#64748b" stroke-width=".3"/><path d="${m}" stroke="#94a3b8" stroke-width=".1"/><line x1="0" y1="${-h}" x2="0" y2="${h}" stroke="#334155" stroke-width="1.05"/><line x1="0" y1="${-h}" x2="0" y2="${h}" stroke="#fff" stroke-width=".65"/><circle cy="${-h}" r=".55" fill="#fff" stroke="#334155" stroke-width=".18"/><circle cy="${h}" r=".55" fill="#fff" stroke="#334155" stroke-width=".18"/>`; }
 function netInner(){ return goalInner('net'); }
-function rinkMarkup(sfx,nets){
-  const m=v=>R1(v*MU), w=.3, ln=`fill="none" stroke="#fff" stroke-width="${w}"`;
-  let s=`<rect x="-10" y="-10" width="${FL+20}" height="${R1(FW+20)}" fill="#5aa85a"/>`;
-  const n=14; for(let i=0;i<n;i+=2) s+=`<rect x="${R1(i*FL/n)}" y="-10" width="${R1(FL/n)}" height="${R1(FW+20)}" fill="#64b464"/>`;
-  s+=`<rect x="0" y="0" width="${FL}" height="${R1(FW)}" ${ln}/><line x1="100" y1="0" x2="100" y2="${R1(FW)}" stroke="#fff" stroke-width="${w}"/>`;
-  s+=`<circle cx="100" cy="${R1(CY)}" r="${m(9.15)}" ${ln}/><circle cx="100" cy="${R1(CY)}" r=".6" fill="#fff"/>`;
+function rinkMarkup(sfx,nets,fs){
+  const F=FIELDS[fs||settings.field]||FIELDS.stripes, LC=F.ln;
+  const m=v=>R1(v*MU), w=.3, ln=`fill="none" stroke="${LC}" stroke-width="${w}"`;
+  let s=`<rect x="-10" y="-10" width="${FL+20}" height="${R1(FW+20)}" fill="${F.bg}"/>`;
+  if(F.st){ const n=F.st.n, c=F.st.c;
+    if(F.st.dir==='v') for(let i=0;i<n;i+=2) s+=`<rect x="${R1(i*FL/n)}" y="-10" width="${R1(FL/n)}" height="${R1(FW+20)}" fill="${c}"/>`;
+    else if(F.st.dir==='h') for(let i=0;i<n;i+=2) s+=`<rect x="-10" y="${R1(i*FW/n)}" width="${FL+20}" height="${R1(FW/n)}" fill="${c}"/>`;
+    else { const r=8; for(let i=0;i<n;i++) for(let j=0;j<r;j++) if((i+j)%2) s+=`<rect x="${R1(i*FL/n)}" y="${R1(j*FW/r)}" width="${R1(FL/n)}" height="${R1(FW/r)}" fill="${c}"/>`; } }
+  s+=`<rect x="0" y="0" width="${FL}" height="${R1(FW)}" ${ln}/><line x1="100" y1="0" x2="100" y2="${R1(FW)}" stroke="${LC}" stroke-width="${w}"/>`;
+  s+=`<circle cx="100" cy="${R1(CY)}" r="${m(9.15)}" ${ln}/><circle cx="100" cy="${R1(CY)}" r=".6" fill="${LC}"/>`;
   const pd=m(16.5), ph=m(20.16), gd=m(5.5), gh=m(9.16), sp=m(11), ar=m(9.15), ay=R1(Math.sqrt(ar*ar-(pd-sp)*(pd-sp))), c=m(1);
   let half=`<rect x="0" y="${R1(CY-ph)}" width="${pd}" height="${R1(2*ph)}" ${ln}/><rect x="0" y="${R1(CY-gh)}" width="${gd}" height="${R1(2*gh)}" ${ln}/>`;
-  half+=`<circle cx="${sp}" cy="${R1(CY)}" r=".6" fill="#fff"/><path d="M${pd} ${R1(CY-ay)}A${ar} ${ar} 0 0 1 ${pd} ${R1(CY+ay)}" ${ln}/>`;
+  half+=`<circle cx="${sp}" cy="${R1(CY)}" r=".6" fill="${LC}"/><path d="M${pd} ${R1(CY-ay)}A${ar} ${ar} 0 0 1 ${pd} ${R1(CY+ay)}" ${ln}/>`;
   half+=`<path d="M${c} 0A${c} ${c} 0 0 1 0 ${c}M0 ${R1(FW-c)}A${c} ${c} 0 0 1 ${c} ${R1(FW)}" ${ln}/>`;
   s+=half+`<g transform="translate(${FL} 0) scale(-1 1)">${half}</g>`;
   if(nets) s+=`<g transform="translate(0 ${R1(CY)})">${goalInner('net')}</g><g transform="translate(${FL} ${R1(CY)}) rotate(180)">${goalInner('net')}</g>`;
@@ -405,7 +410,7 @@ function drillSVG(d,sfx,px){
   const b=VIEWS[d.view]||VIEWS.full, saveD=drill; drill=d;
   const show=settings.showSteps&&maxStep()>1;
   const objs=[...d.objects].sort((a,c)=>ORDER[a.type]-ORDER[c.type]);
-  const s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${b.x} ${b.y} ${b.w} ${b.h}"${px?` width="${Math.round(b.w*px)}" height="${Math.round(b.h*px)}"`:''}><defs><clipPath id="vc${sfx}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}"/></clipPath></defs><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="#fff"/><g clip-path="url(#vc${sfx})">${rinkMarkup(sfx,d.nets!==false)}${d.lines.map(l=>lineMarkup(l,{showSteps:show})).join('')}${objs.map(o=>objMarkup(o,o.x,o.y,{noId:1})).join('')}</g></svg>`;
+  const s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${b.x} ${b.y} ${b.w} ${b.h}"${px?` width="${Math.round(b.w*px)}" height="${Math.round(b.h*px)}"`:''}><defs><clipPath id="vc${sfx}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}"/></clipPath></defs><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="#fff"/><g clip-path="url(#vc${sfx})">${rinkMarkup(sfx,d.nets!==false,settings.printWhite&&/^p\d/.test(sfx)?'white':null)}${d.lines.map(l=>lineMarkup(l,{showSteps:show})).join('')}${objs.map(o=>objMarkup(o,o.x,o.y,{noId:1})).join('')}</g></svg>`;
   drill=saveD; return s;
 }
 const ICONPTS=[{x:1.5,y:5},{x:22,y:5}];
@@ -752,16 +757,18 @@ function openSettings(){
   </div>
   <h4>Display</h4><div class="mgrid" style="grid-template-columns:auto 1fr">
    <span>Item size</span><select id="sSize"><option value="0.8">Small</option><option value="1">Medium</option><option value="1.3">Large</option></select>
+   <span>Field style</span><select id="sField">${Object.entries(FIELDS).map(([k,f])=>`<option value="${k}">${f.label}</option>`).join('')}</select>
    <span>Field direction</span><select id="sOr"><option value="auto">Auto (fit the screen)</option><option value="h">Always sideways</option><option value="v">Always up and down</option></select>
   </div>
+  <label class="chk"><input type="checkbox" id="sPW"${settings.printWhite?' checked':''}> Print on a white field (saves ink)</label>
   <label class="chk"><input type="checkbox" id="sSteps"${settings.showSteps?' checked':''}> Show step numbers on lines</label>
   <h4>Password lock</h4>
   <div id="pwBox"></div>
   <div class="row"><button class="btn pri" data-act="closeModal">Done</button></div>`);
-  $('#sSize').value=String(settings.size); $('#sOr').value=settings.orient;
+  $('#sSize').value=String(settings.size); $('#sOr').value=settings.orient; $('#sField').value=FIELDS[settings.field]?settings.field:'stripes';
   const upd=()=>{ t.A.name=$('#sAn').value||'Team A'; t.A.color=$('#sAc').value; t.B.name=$('#sBn').value||'Team B'; t.B.color=$('#sBc').value;
-    settings.size=parseFloat($('#sSize').value)||1; settings.orient=$('#sOr').value; settings.showSteps=$('#sSteps').checked; saveSettings(); applyView(); refresh(); };
-  ['#sAn','#sAc','#sBn','#sBc','#sSize','#sOr','#sSteps'].forEach(id=>{ $(id).addEventListener('input',upd); $(id).addEventListener('change',upd); });
+    settings.size=parseFloat($('#sSize').value)||1; settings.orient=$('#sOr').value; settings.showSteps=$('#sSteps').checked; settings.field=$('#sField').value; settings.printWhite=$('#sPW').checked; saveSettings(); applyView(); renderRink(); refresh(); };
+  ['#sAn','#sAc','#sBn','#sBc','#sSize','#sOr','#sSteps','#sField','#sPW'].forEach(id=>{ $(id).addEventListener('input',upd); $(id).addEventListener('change',upd); });
   renderPwBox();
 }
 function renderPwBox(){

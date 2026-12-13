@@ -279,6 +279,8 @@ To get a PDF instead of paper:
 |---|---|
 | **Team A / Team B** | Team names and colors |
 | **Item size** | Small / Medium / Large players, balls, cones, and lines. Large is easier to read on an iPhone. |
+| **Field style** | Six looks for the field: **Striped grass** (default), **Stadium checkerboard**, **Horizontal stripes**, **Classic coaching board** (flat green), **Whiteboard** (white with green lines), and **Night tactics board** (dark with chalk lines). Pick a line color that shows up well on your style. |
+| **Print on a white field** | Prints and PDFs use the Whiteboard style to save ink, whatever style you use on screen. |
 | **Field direction** | **Auto** (turn to fit the screen), **Always sideways**, or **Always up and down** |
 | **Show step numbers on lines** | Turns the circled step numbers on or off |
 | **Password lock** | See below |
