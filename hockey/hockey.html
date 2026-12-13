@@ -46,6 +46,7 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
 .cseg button:last-child{border-right:0}
 .cseg button.on{background:var(--accent);color:#fff}
 .cseg svg{width:34px;height:14px}
+.cseg button{min-height:32px}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.25)}
 .swatches{display:flex;gap:5px;flex:0 0 auto}
 .sw{width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #cbd5e1;padding:0}
@@ -232,8 +233,9 @@ const ROLES=['F','C','LW','RW','W','D','LD','RD','G'];
 const VIEWS={full:{x:-2.5,y:-2.5,w:205,h:90},half:{x:97,y:-2.5,w:105.5,h:90},zone:{x:121.5,y:-2.5,w:81,h:90}};
 const RED='#c8102e', BLUE='#0033a0';
 const FONT='font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="700" text-anchor="middle" dy=".36em"';
-const OBJ_NAMES={player:'Player',coach:'Coach',puck:'Puck',pucks:'Pucks',cone:'Cone',net:'Net',resurfacer:'Resurfacer',text:'Text'};
-const ORDER={text:5,net:0,resurfacer:1,cone:1,pucks:2,player:3,coach:3,puck:4};
+const OBJ_NAMES={player:'Player',coach:'Coach',puck:'Puck',pucks:'Pucks',cone:'Cone',net:'Net',resurfacer:'Resurfacer',text:'Text',number:'Number'};
+const ORDER={number:4.5,text:5,net:0,resurfacer:1,cone:1,pucks:2,player:3,coach:3,puck:4};
+function netIcon(rotDeg,mini){ const k=mini?.6:1; return `<svg viewBox="-4.2 -4.2 8.4 8.4" style="width:26px;height:26px"><g transform="rotate(${rotDeg}) translate(1.7 0) scale(${k})">${netInner()}</g></svg>`; }
 const NET_DIRS=[['up','↑ Up',270],['left','← Left',180],['right','→ Right',0],['down','↓ Down',90]];
 const netDirOf=o=>{ const r=((o.rot||0)%360+360)%360; const d=NET_DIRS.find(x=>x[2]===r); return d?d[0]:''; };
 const RES_STYLES=[['classic','Classic'],['stripe','Team stripe'],['trail','Wet-ice trail']];
@@ -296,7 +298,7 @@ let db=loadDB();
 let plan=db.plans.find(p=>p.id===db.cur)||db.plans[0];
 let drill=plan.drills.find(d=>d.id===db.curDrill)||plan.drills[0];
 let editMode=!settings.pwHash;
-let netDir='auto', netMini=false, clip=null, puckKind='puck', paintColor='#dc2626', xMode='rotate', resStyle='classic', tool='select', playerRole='F', team='A', lineColor='#111827', curStep=1, stopEnd=false;
+let numDigit=1, netDir='auto', netMini=false, clip=null, puckKind='puck', paintColor='#dc2626', xMode='rotate', resStyle='classic', tool='select', playerRole='F', team='A', lineColor='#111827', curStep=1, stopEnd=false;
 let selection=null, drawing=null, drag=null, lastCenterTap=null;
 let undoStack=[], redoStack=[];
 let rot=0, cam='flat';
@@ -311,7 +313,7 @@ const teamColor=t=>(settings.teams[t]||settings.teams.A).color;
 const playerLabel=o=>o.type==='coach'?('CO'+((o.num||1)>1?o.num:'')):(o.role||'F')+(o.num?o.num:'');
 const maxStep=()=>Math.max(1,...drill.lines.map(l=>l.step||1));
 function getSel(){ if(!selection) return null; if(selection.kind==='obj'){ const o=objById(selection.id); return o?{kind:'obj',o}:null; } const l=lineById(selection.id); return l?{kind:'line',l}:null; }
-function objName(o){ if(o.type==='player') return playerLabel(o)+' · '+(settings.teams[o.team]||settings.teams.A).name; if(o.type==='coach') return 'Coach '+playerLabel(o); if(o.type==='puck'){ const i=drill.objects.filter(x=>x.type==='puck').indexOf(o); return 'Puck '+(i+1); } if(o.type==='resurfacer') return 'Resurfacer'; if(o.type==='text') return 'Text: '+(o.text||''); return OBJ_NAMES[o.type]; }
+function objName(o){ if(o.type==='player') return playerLabel(o)+' · '+(settings.teams[o.team]||settings.teams.A).name; if(o.type==='coach') return 'Coach '+playerLabel(o); if(o.type==='puck'){ const i=drill.objects.filter(x=>x.type==='puck').indexOf(o); return 'Puck '+(i+1); } if(o.type==='resurfacer') return 'Resurfacer'; if(o.type==='text') return 'Text: '+(o.text||''); if(o.type==='number') return 'Number '+(o.n??''); return OBJ_NAMES[o.type]; }
 
 /* ================= geometry ================= */
 function densePts(pts){
@@ -355,7 +357,7 @@ function rdp(pts,eps){ if(pts.length<3) return pts; let dm=0, idx=0; const a=pts
   return [a,b]; }
 
 /* ================= drawing markup ================= */
-function netInner(){ return `<path d="M0 -3H-2.4Q-3.4 -3 -3.4 -2V2Q-3.4 3 -2.4 3H0" fill="#e2e8f0" stroke="${RED}" stroke-width=".35"/><path d="M-.85 -2.9V2.9M-1.7 -2.9V2.9M-2.55 -2.9V2.9M-.1 -1.5H-3.3M-.1 0H-3.3M-.1 1.5H-3.3" stroke="#94a3b8" stroke-width=".08"/><circle cy="-3" r=".3" fill="${RED}"/><circle cy="3" r=".3" fill="${RED}"/>`; }
+function netInner(col){ const C=col||RED; return `<path d="M0 -3H-2.4Q-3.4 -3 -3.4 -2V2Q-3.4 3 -2.4 3H0" fill="#e2e8f0" stroke="${C}" stroke-width=".35"/><path d="M-.85 -2.9V2.9M-1.7 -2.9V2.9M-2.55 -2.9V2.9M-.1 -1.5H-3.3M-.1 0H-3.3M-.1 1.5H-3.3" stroke="#94a3b8" stroke-width=".08"/><circle cy="-3" r=".3" fill="${C}"/><circle cy="3" r=".3" fill="${C}"/>`; }
 const RINK_STYLES={
  classic:{name:'Classic',bg:'#dfe6ee',ice:'#fbfdff',board:'#334155',bw:.7,red:'#c8102e',blue:'#0033a0',th:.17,crease:'#a9d8f5'},
  arena:{name:'Arena ice',bg:'#ffffff',ice:'grad',board:'#cbd5e1',bw:1.6,kick:'#f2c94c',red:'#d1112b',blue:'#0a3fb0',th:.22,crease:'#8fcdf3',arena:true},
@@ -466,23 +468,24 @@ function objMarkup(o,x,y,opt={}){
   const ring=r=>opt.sel?`<circle r="${R1(r)}" fill="none" stroke="#f59e0b" stroke-width="${R1(.5*k)}" stroke-dasharray="${R1(1.2*k)} ${R1(.7*k)}"/>`:'';
   const id=opt.noId?'':` data-oid="${o.id}"`;
   if(o.type==='resurfacer'){
-    let s=resInner(o.style||'classic',!opt.anim)+`<rect x="-7.8" y="-4.3" width="15" height="8.6" fill="#000" fill-opacity="0"/>`;
+    let s=resInner(o.style||'classic',!opt.anim,o.color)+`<rect x="-7.8" y="-4.3" width="15" height="8.6" fill="#000" fill-opacity="0"/>`;
     if(opt.sel) s+=`<rect x="-8.4" y="-4.9" width="16.2" height="9.8" rx="1.4" fill="none" stroke="#f59e0b" stroke-width=".45" stroke-dasharray="1.2 .7"/>`;
     return `<g${id} transform="translate(${R1(x)} ${R1(y)}) rotate(${R1(opt.heading??o.rot??0)})${o.scale&&o.scale!==1?` scale(${R1(o.scale)})`:''}">${s}</g>`;
   }
   if(o.type==='net'){
-    let s=netInner()+`<rect x="-3.9" y="-3.7" width="4.8" height="7.4" fill="#000" fill-opacity="0"/>`;
+    let s=netInner(o.color)+`<rect x="-3.9" y="-3.7" width="4.8" height="7.4" fill="#000" fill-opacity="0"/>`;
     if(opt.sel) s+=`<rect x="-4.4" y="-4.2" width="5.8" height="8.4" rx="1" fill="none" stroke="#f59e0b" stroke-width=".45" stroke-dasharray="1.2 .7"/>`;
     return `<g${id} transform="translate(${R1(x)} ${R1(y)}) rotate(${o.rot||0})${o.scale&&o.scale!==1?` scale(${R1(o.scale)})`:''}">${s}</g>`;
   }
   let s='', rr=3*k;
-  if(o.type==='player'){ const c=teamColor(o.team), lab=playerLabel(o);
+  if(o.type==='player'){ const c=o.color||teamColor(o.team), lab=playerLabel(o);
     s=`<circle r="${R1(rr)}" fill="${c}" stroke="#fff" stroke-width="${R1(.45*k)}"/><circle r="${R1(rr+.3*k)}" fill="none" stroke="#0f172a" stroke-opacity=".5" stroke-width="${R1(.2*k)}"/><text${cr} ${FONT} font-size="${R1((lab.length>3?1.65:lab.length>2?2.05:2.6)*k)}" fill="${textOn(c)}">${esc(lab)}</text>`+ring(rr+1.2*k); }
   else if(o.type==='coach'){ const lab=playerLabel(o);
-    s=`<rect x="${R1(-rr)}" y="${R1(-rr)}" width="${R1(2*rr)}" height="${R1(2*rr)}" rx="${R1(.9*k)}" fill="#334155" stroke="#fff" stroke-width="${R1(.45*k)}"/><text${cr} ${FONT} font-size="${R1((lab.length>2?1.8:2.1)*k)}" fill="#fff">${esc(lab)}</text>`+ring(rr*1.42+.8*k); }
-  else if(o.type==='puck'){ rr=1.1*k; s=`<circle r="${R1(rr)}" fill="${opt.noTheme?'#111':inkFix('#111')}" stroke="#64748b" stroke-width="${R1(.2*k)}"/>`+ring(rr+1.1*k); }
-  else if(o.type==='pucks'){ rr=2.7*k; s=`<circle r="${R1(rr)}" fill="#000" fill-opacity="0"/>`; for(const [a,b] of [[0,0],[1.6,.4],[-1.5,.6],[.5,1.7],[-.6,-1.6],[1.2,-1.3],[-1.6,-.9]]) s+=`<circle cx="${R1(a*k)}" cy="${R1(b*k)}" r="${R1(.75*k)}" fill="${opt.noTheme?'#111':inkFix('#111')}" stroke="#64748b" stroke-width="${R1(.15*k)}"/>`; s+=ring(rr+1*k); }
-  else if(o.type==='cone'){ rr=2*k; s=`<g${cr}><path d="M0 ${R1(-2*k)}L${R1(1.7*k)} ${R1(1.6*k)}L${R1(-1.7*k)} ${R1(1.6*k)}Z" fill="#f97316" stroke="#9a3412" stroke-width="${R1(.22*k)}" stroke-linejoin="round"/><path d="M${R1(-.85*k)} ${R1(-.1*k)}H${R1(.85*k)}" stroke="#fff" stroke-width="${R1(.45*k)}"/></g>`+ring(rr+1*k); }
+    s=`<rect x="${R1(-rr)}" y="${R1(-rr)}" width="${R1(2*rr)}" height="${R1(2*rr)}" rx="${R1(.9*k)}" fill="${o.color||'#334155'}" stroke="#fff" stroke-width="${R1(.45*k)}"/><text${cr} ${FONT} font-size="${R1((lab.length>2?1.8:2.1)*k)}" fill="${textOn(o.color||'#334155')}">${esc(lab)}</text>`+ring(rr*1.42+.8*k); }
+  else if(o.type==='puck'){ rr=1.1*k; s=`<circle r="${R1(rr)}" fill="${o.color||(opt.noTheme?'#111':inkFix('#111'))}" stroke="#64748b" stroke-width="${R1(.2*k)}"/>`+ring(rr+1.1*k); }
+  else if(o.type==='pucks'){ rr=2.7*k; s=`<circle r="${R1(rr)}" fill="#000" fill-opacity="0"/>`; for(const [a,b] of [[0,0],[1.6,.4],[-1.5,.6],[.5,1.7],[-.6,-1.6],[1.2,-1.3],[-1.6,-.9]]) s+=`<circle cx="${R1(a*k)}" cy="${R1(b*k)}" r="${R1(.75*k)}" fill="${o.color||(opt.noTheme?'#111':inkFix('#111'))}" stroke="#64748b" stroke-width="${R1(.15*k)}"/>`; s+=ring(rr+1*k); }
+  else if(o.type==='cone'){ rr=2*k; s=`<g${cr}><path d="M0 ${R1(-2*k)}L${R1(1.7*k)} ${R1(1.6*k)}L${R1(-1.7*k)} ${R1(1.6*k)}Z" fill="${o.color||'#f97316'}" stroke="#0f172a" stroke-opacity=".45" stroke-width="${R1(.22*k)}" stroke-linejoin="round"/><path d="M${R1(-.85*k)} ${R1(-.1*k)}H${R1(.85*k)}" stroke="#fff" stroke-width="${R1(.45*k)}"/></g>`+ring(rr+1*k); }
+  else if(o.type==='number'){ rr=2.3*k; const c=o.color||'#0f172a'; s=`<circle r="${R1(rr)}" fill="${c}" stroke="#fff" stroke-width="${R1(.4*k)}"/><text${cr} ${FONT} font-size="${R1(2.9*k)}" fill="${textOn(c)}">${o.n??1}</text>`+ring(rr+1*k); }
   else if(o.type==='text'){ const fs=o.size||3, t=o.text||'Text', tw=Math.max(2,t.length*fs*.56);
     s=`<rect x="${R1(-tw/2-.7)}" y="${R1(-fs*.75)}" width="${R1(tw+1.4)}" height="${R1(fs*1.5)}" fill="#000" fill-opacity="0"/>`+(opt.sel?`<rect x="${R1(-tw/2-1)}" y="${R1(-fs*.85)}" width="${R1(tw+2)}" height="${R1(fs*1.7)}" rx=".6" fill="none" stroke="#f59e0b" stroke-width=".4" stroke-dasharray="1.2 .7"/>`:'')+`<text${cr} font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="700" text-anchor="middle" dy=".35em" font-size="${R1(fs)}" fill="${inkFix(o.color||'#111827')}">${esc(t)}</text>`; }
   const xf=(o.rot?` rotate(${R1(o.rot)})`:'')+(o.scale&&o.scale!==1?` scale(${R1(o.scale)})`:'');
@@ -509,14 +512,14 @@ const SVGI={
   redo:'<svg viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/></svg>',
   trash:'<svg viewBox="0 0 24 24" fill="none" stroke="#b91c1c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>'
 };
-function resInner(st,withTrail){
+function resInner(st,withTrail,col){
   const tyres='<g fill="#111"><rect x="3.8" y="-4.2" width="2.2" height=".7" rx=".3"/><rect x="3.8" y="3.5" width="2.2" height=".7" rx=".3"/><rect x="-4.8" y="-4.2" width="2.2" height=".7" rx=".3"/><rect x="-4.8" y="3.5" width="2.2" height=".7" rx=".3"/></g>';
   const blade='<rect x="-7.6" y="-3.9" width="1.6" height="7.8" rx=".5" fill="#475569"/>';
-  if(st==='stripe'){ const a=teamColor('A'), b=teamColor('B');
+  if(st==='stripe'){ const a=col||teamColor('A'), b=teamColor('B');
     return blade+`<rect x="-6.6" y="-3.6" width="13.6" height="7.2" rx="2.2" fill="#fff" stroke="#0f172a" stroke-width=".4"/><rect x="-6.6" y="-.8" width="13.6" height="1.6" fill="${a}"/><rect x="-6.6" y="-1.4" width="13.6" height=".45" fill="${b}"/><rect x="-6.6" y=".95" width="13.6" height=".45" fill="${b}"/><rect x="2.4" y="-2.6" width="3.8" height="5.2" rx="1" fill="#0f172a" opacity=".85"/><circle cx="5" r="1" fill="none" stroke="#fff" stroke-width=".35"/><path d="M4 0H6M5 -1V1" stroke="#fff" stroke-width=".2"/>`+tyres; }
   let s='';
   if(st==='trail'&&withTrail) s+='<rect x="-26" y="-3.9" width="18.4" height="7.8" fill="#bae6fd" opacity=".55"/><path d="M-26 -2.4H-8M-26 0H-8M-26 2.4H-8" stroke="#7dd3fc" stroke-width=".25"/>';
-  const cab=st==='trail'?'#16a34a':'#1d4ed8';
+  const cab=col||(st==='trail'?'#16a34a':'#1d4ed8');
   s+=blade+`<rect x="-6.6" y="-3.6" width="13.6" height="7.2" rx="1.6" fill="#f8fafc" stroke="#334155" stroke-width=".35"/><rect x="-5.6" y="-2.8" width="7.2" height="5.6" rx=".8" fill="#e0f2fe" stroke="#94a3b8" stroke-width=".25"/>`;
   if(st!=='trail') s+='<g fill="#fff" opacity=".9"><circle cx="-4" cy="-1.2" r=".7"/><circle cx="-2.4" cy=".6" r=".9"/><circle cx="-.4" cy="-1" r=".8"/><circle cx=".6" cy="1.3" r=".6"/><circle cx="-4.2" cy="1.5" r=".6"/></g>';
   s+=`<rect x="2.6" y="-2.2" width="3.4" height="4.4" rx=".7" fill="${cab}"/><circle cx="4.9" r=".9" fill="none" stroke="#fff" stroke-width=".3"/>`;
@@ -525,7 +528,8 @@ function resInner(st,withTrail){
 }
 function objIcon(type){
   const o={type,role:playerRole,team,num:0,rot:0};
-  const vb={player:'-3.6 -3.6 7.2 7.2',coach:'-3.6 -3.6 7.2 7.2',puck:'-2.4 -2.4 4.8 4.8',pucks:'-3 -3 6 6',cone:'-2.6 -2.6 5.2 5.2',net:'-4.6 -3.8 5.8 7.6',resurfacer:'-8.4 -5.5 16.6 11'}[type];
+  const vb={player:'-3.6 -3.6 7.2 7.2',coach:'-3.6 -3.6 7.2 7.2',puck:'-2.4 -2.4 4.8 4.8',pucks:'-3 -3 6 6',cone:'-2.6 -2.6 5.2 5.2',net:'-4.6 -3.8 5.8 7.6',resurfacer:'-8.4 -5.5 16.6 11',number:'-3.2 -3.2 6.4 6.4',text:'0 0 1 1'}[type];
+  if(type==='number') o.n=numDigit;
   if(type==='puck') return '<svg viewBox="-3.4 -3.4 6.8 6.8">'+objMarkup({type:'pucks'},0,0,{k:1,noId:1,noTheme:1})+'</svg>';
   if(type==='resurfacer') o.style=resStyle;
   return `<svg viewBox="${vb}">${objMarkup(o,0,0,{k:1,noId:1,noTheme:1})}</svg>`;
@@ -572,7 +576,7 @@ function renderUI(){
   if(sel&&sel.kind==='line'&&!A) sel.l.points.forEach((q,i)=>{ s+=`<circle data-handle="${sel.l.id}:${i}" cx="${R1(q.x)}" cy="${R1(q.y)}" r="${R1(1.5*k)}" fill="#fff" stroke="#f59e0b" stroke-width=".45"/>`; });
   uiLayer.innerHTML=s;
 }
-const TOOLS=[{id:'select',label:'Select'},{sep:1},{id:'player',label:'Player'},{id:'coach',label:'Coach'},{id:'puck',label:'Puck'},{id:'cone',label:'Cone'},{id:'net',label:'Net'},{id:'resurfacer',label:'Resurfacer'},{id:'text',label:'Text'},{sep:1},...LINE_KINDS.map(k=>({id:k,label:KIND[k].label})),{sep:1},{id:'paint',label:'Color'},{id:'xform',label:'Transform'}];
+const TOOLS=[{id:'select',label:'Select'},{sep:1},{id:'player',label:'Player'},{id:'coach',label:'Coach'},{id:'puck',label:'Puck'},{id:'cone',label:'Cone'},{id:'net',label:'Net'},{id:'resurfacer',label:'Resurfacer'},{id:'text',label:'Text'},{id:'number',label:'Number'},{sep:1},...LINE_KINDS.map(k=>({id:k,label:KIND[k].label})),{sep:1},{id:'paint',label:'Color'},{id:'xform',label:'Transform'}];
 function renderTools(){
   let h=`<button class="tool" data-act="undo" ${undoStack.length?'':'disabled'}>${SVGI.undo}<span>Undo</span></button><button class="tool" data-act="redo" ${redoStack.length?'':'disabled'}>${SVGI.redo}<span>Redo</span></button><span class="sep"></span>`;
   for(const t of TOOLS){ if(t.sep){ h+='<span class="sep"></span>'; continue; }
@@ -600,14 +604,16 @@ function xSlider(sel){
 }
 function renderCtx(){
   let h=''; const sel=getSel();
-  if(tool==='paint'&&!drawing){ ctxEl.innerHTML=`<span class="clab">Color</span><div class="swatches">${PAINT.map(c=>`<button class="sw ${c===paintColor?'on':''}" data-act="paintColor" data-v="${c}" style="background:${c}"></button>`).join('')}<label class="sw csw ${PAINT.includes(paintColor)?'':'on'}" style="width:28px;height:28px"><input type="color" id="paintPick" value="${paintColor}"></label></div><span class="hint">Tap any line or text to paint it</span>`; const pp=$('#paintPick'); pp.addEventListener('input',()=>{ paintColor=pp.value; }); pp.addEventListener('change',()=>renderCtx()); return; }
+  if(tool==='paint'&&!drawing){ ctxEl.innerHTML=`<span class="clab">Color</span><div class="swatches">${PAINT.map(c=>`<button class="sw ${c===paintColor?'on':''}" data-act="paintColor" data-v="${c}" style="background:${c}"></button>`).join('')}<label class="sw csw ${PAINT.includes(paintColor)||paintColor==='reset'?'':'on'}" style="width:28px;height:28px"><input type="color" id="paintPick" value="${paintColor==='reset'?'#dc2626':paintColor}"></label><button class="chip ${paintColor==='reset'?'on':''}" data-act="paintColor" data-v="reset" title="Back to the normal color">↺ Normal</button></div><span class="hint">Tap any line, player, or object to paint it</span>`; const pp=$('#paintPick'); pp.addEventListener('input',()=>{ paintColor=pp.value; }); pp.addEventListener('change',()=>renderCtx()); return; }
   if(tool==='xform'&&!drawing){ ctxEl.innerHTML=`<span class="clab">Transform</span>`+segH(XMODES,xMode,'xMode')+xSlider(sel); bindXSlider(); return; }
   if(drawing) h=`<span class="clab">${KIND[drawing.kind].label}</span><span class="hint">Tap to add points</span><button class="btn pri" data-act="finish" ${drawing.points.length<2?'disabled':''}>✓ Finish line</button><button class="btn" data-act="cancelDraw">✕ Cancel</button>`;
   else if(sel&&sel.kind==='obj'){ const o=sel.o; h=`<span class="clab">${OBJ_NAMES[o.type]}</span>`;
     if(o.type==='player') h+=segH(ROLES.map(r=>[r,r]),o.role,'role')+teamH(o.team)+`<div class="stepper"><button data-act="numDec">−</button><span>#${o.num||'–'}</span><button data-act="numInc">+</button></div>`;
     if(o.type==='resurfacer') h+=segH(RES_STYLES,o.style||'classic','resStyle');
+    if(o.type==='number') h+=segH([...Array(10)].map((_,i)=>[String(i),String(i)]),String(o.n??0),'numDigit');
+    if(o.type!=='text') h+=objColorsH(o);
     if(o.type==='text') h+=`<input class="csel" id="ctxText" style="max-width:220px;font-size:16px" maxlength="60" value="${esc(o.text||'')}" placeholder="Type text"><div class="stepper"><button data-act="tSize" data-v="-0.5">−</button><span>Size</span><button data-act="tSize" data-v="0.5">+</button></div><div class="swatches">${PAINT.map(c=>`<button class="sw ${c===(o.color||'#111827')?'on':''}" data-act="tColor" data-v="${c}" style="background:${c}"></button>`).join('')}</div>`;
-    if(o.type==='net') h+=segH(NET_DIRS.map(d=>[d[0],d[1],'Net opening faces '+d[0]]),netDirOf(o),'netDir')+`<button class="chip ${o.scale&&o.scale<.8?'on':''}" data-act="netMini">Mini net</button>`;
+    if(o.type==='net') h+=segH(NET_DIRS.map(d=>[d[0],netIcon(d[2]),'Opening faces '+d[0]]),netDirOf(o),'netDir')+`<button class="chip ${o.scale&&o.scale<.8?'on':''}" data-act="netMini" title="Mini net" style="display:flex;align-items:center;gap:4px">${netIcon(0,true)}Mini</button>`;
     if(o.type==='resurfacer') h+=`<button class="btn" data-act="rotL">⟲ Rotate</button><button class="btn" data-act="rotR">⟳ Rotate</button>`;
     h+=`<button class="btn" data-act="copy">Copy</button><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del">Delete</button>`; }
   else if(sel&&sel.kind==='line'){ const l=sel.l;
@@ -616,14 +622,17 @@ function renderCtx(){
   else if(tool==='player') h=`<span class="clab">New player</span>`+segH(ROLES.map(r=>[r,r]),playerRole,'role')+teamH(team)+`<span class="hint">Tap the rink to place</span>`;
   else if(isLineTool(tool)) h=`<span class="clab">${KIND[tool].label}</span>`+colorsH(lineColor)+stepH(curStep)+stopH(stopEnd)+`<span class="hint">Drag to draw, or tap points then Finish</span>`;
   else if(sel===null&&tool==='puck') h=`<span class="clab">Puck</span>`+segH([['puck','● Single puck'],['pucks','⁘ Pucks']],puckKind,'puckKind')+`<span class="hint">Tap the rink to place</span>`;
-  else if(tool==='net') h=`<span class="clab">Net</span>`+segH([['auto','Auto','Faces center ice'],...NET_DIRS.map(d=>[d[0],d[1],'Opening faces '+d[0]])],netDir,'netDir')+`<button class="chip ${netMini?'on':''}" data-act="netMini">Mini net</button><span class="hint">Arrow = way the opening faces</span>`;
+  else if(tool==='net') h=`<span class="clab">Net</span>`+segH([['auto','<svg viewBox="-6 -4.2 12 8.4" style="width:38px;height:26px"><g transform="translate(-1 0)">'+netInner()+'</g><g transform="translate(1 0) rotate(180)">'+netInner()+'</g></svg>','Auto: faces center ice'],...NET_DIRS.map(d=>[d[0],netIcon(d[2]),'Opening faces '+d[0]])],netDir,'netDir')+`<button class="chip ${netMini?'on':''}" data-act="netMini" title="Mini net" style="display:flex;align-items:center;gap:4px">${netIcon(0,true)}Mini</button>`;
+  else if(tool==='number') h=`<span class="clab">Number</span>`+segH([...Array(10)].map((_,i)=>[String(i),String(i)]),String(numDigit),'numDigit')+`<span class="hint">Tap the rink to place · goes up by 1 each time</span>`;
   else if(tool==='paste') h=`<span class="clab">Paste</span><span class="hint">Tap the rink to paste ${clip?esc(clip.label):''} · tap again for more · Select when done</span>`;
   else if(tool==='text') h=`<span class="clab">Text</span><span class="hint">Tap the rink to add text</span>`;
   else if(tool==='select') h=`<span class="hint">Tap an item to edit it · drag to move it · drag a line's dots to reshape it</span>`;
   else h=`<span class="clab">${OBJ_NAMES[tool]}</span><span class="hint">Tap the rink to place · drag to move</span>`;
   ctxEl.innerHTML=h;
+  const op=$('#oPick'); if(op){ let pushed=false; op.addEventListener('input',()=>{ const s2=getSel(); if(s2&&s2.o){ if(!pushed){ pushUndo(); pushed=true; } s2.o.color=op.value; touch(); save(); renderObjects(); } }); }
   const ti=$('#ctxText'); if(ti){ let pushed=false; ti.addEventListener('focus',()=>{ if(!pushed){ pushUndo(); pushed=true; } }); ti.addEventListener('input',()=>{ const s2=getSel(); if(s2&&s2.o){ s2.o.text=ti.value; touch(); save(); renderObjects(); } }); }
 }
+function objColorsH(o){ return `<div class="swatches">${PAINT.map(c=>`<button class="sw ${o.color===c?'on':''}" data-act="oColor" data-v="${c}" style="background:${c}"></button>`).join('')}<label class="sw csw" title="Any color" style="width:28px;height:28px"><input type="color" id="oPick" value="${o.color||'#1d4ed8'}"></label><button class="chip" data-act="oColor" data-v="" title="Back to the normal color">↺</button></div>`; }
 function bindXSlider(){ ctxEl.querySelectorAll('.xr').forEach(r=>{ let pushed=false;
   r.addEventListener('input',()=>{ const sel=getSel(); if(!sel) return; if(!pushed){ pushUndo(); pushed=true; } const v=+r.value;
     if(r.dataset.x==='rot'&&sel.o) sel.o.rot=v; if(r.dataset.x==='scale'&&sel.o) sel.o.scale=v/100; if(r.dataset.x==='width'&&sel.l) sel.l.width=v/100;
@@ -665,6 +674,7 @@ function commit(){ touch(); save(); refresh(); }
 function nextNum(tm,role,ex){ let m=0; for(const o of drill.objects){ if(o.id===ex) continue; if(role==='CO'){ if(o.type==='coach') m=Math.max(m,o.num||1); } else if(o.type==='player'&&o.team===tm&&o.role===role) m=Math.max(m,o.num||0); } return m+1; }
 function makeObj(type,p){ if(type==='puck') type=puckKind; const o={id:uid(),type,x:R1(p.x),y:R1(p.y)};
   if(type==='text'){ o.text='Text'; o.size=3; o.color='#111827'; }
+  if(type==='number'){ o.n=numDigit; numDigit=(numDigit+1)%10; }
   if(type==='player'){ o.role=playerRole; o.team=team; o.num=nextNum(team,playerRole); }
   if(type==='coach') o.num=nextNum(null,'CO');
   if(type==='net'){ o.rot=netDir==='auto'?(p.x>100?180:0):NET_DIRS.find(d=>d[0]===netDir)[2]; if(netMini) o.scale=.55; }
@@ -723,8 +733,8 @@ board.addEventListener('pointerdown',e=>{
     renderUI(); return;
   }
   if(tool==='paint'){
-    if(tgt&&tgt.dataset.lid){ const l=lineById(tgt.dataset.lid); if(l){ pushUndo(); l.color=paintColor; lineColor=paintColor; commit(); } }
-    else if(tgt&&tgt.dataset.oid){ const o=objById(tgt.dataset.oid); if(o&&o.type==='text'){ pushUndo(); o.color=paintColor; commit(); } else toast('Color works on lines and text'); }
+    if(tgt&&tgt.dataset.lid){ const l=lineById(tgt.dataset.lid); if(l){ pushUndo(); l.color=paintColor==='reset'?'#111827':paintColor; if(paintColor!=='reset') lineColor=paintColor; commit(); } }
+    else if(tgt&&tgt.dataset.oid){ const o=objById(tgt.dataset.oid); if(o){ pushUndo(); if(paintColor==='reset') delete o.color; else o.color=paintColor; commit(); } }
     return; }
   if(tool==='paste'){ if(clip) pasteAt(p); return; }
   if(tool==='xform'){
@@ -751,7 +761,7 @@ board.addEventListener('pointerdown',e=>{
   const o=makeObj(tool,p); pushUndo(); drill.objects.push(o);
   if(o.type==='text'){ tool='select'; selection={kind:'obj',id:o.id}; touch(); save(); refresh(); const ti=$('#ctxText'); if(ti){ ti.focus(); ti.select(); } return; }
   drag={type:'obj',id:o.id,start:p,orig:{x:o.x,y:o.y},attached:[],snap:null,moved:true};
-  touch(); save(); renderObjects(); renderTools();
+  touch(); save(); renderObjects(); renderTools(); if(o.type==='number') renderCtx();
 });
 board.addEventListener('pointermove',e=>{
   if(!e.isPrimary) return;
@@ -1031,6 +1041,8 @@ const ACT={
   tSize:b=>{ const sel=getSel(); if(sel&&sel.o&&sel.o.type==='text'){ pushUndo(); sel.o.size=Math.min(20,Math.max(1,(sel.o.size||3)+(+b.dataset.v))); commit(); } },
   tColor:b=>{ const sel=getSel(); if(sel&&sel.o&&sel.o.type==='text'){ pushUndo(); sel.o.color=b.dataset.v; commit(); } },
   copy:copySel,
+  numDigit:b=>{ const s=getSel(); if(s&&s.o&&s.o.type==='number'){ pushUndo(); s.o.n=+b.dataset.v; commit(); } else { numDigit=+b.dataset.v; renderCtx(); renderTools(); } },
+  oColor:b=>{ const s=getSel(); if(s&&s.o){ pushUndo(); if(b.dataset.v) s.o.color=b.dataset.v; else delete s.o.color; commit(); } },
   paste:()=>{ if(!clip) return; tool='paste'; selection=null; drawing=null; refresh(); },
   netDir:b=>{ const s=getSel(); if(s&&s.o&&s.o.type==='net'){ pushUndo(); s.o.rot=NET_DIRS.find(d=>d[0]===b.dataset.v)[2]; commit(); } else { netDir=b.dataset.v; renderCtx(); } },
   netMini:()=>{ const s=getSel(); if(s&&s.o&&s.o.type==='net'){ pushUndo(); s.o.scale=(s.o.scale&&s.o.scale<.8)?1:.55; commit(); } else { netMini=!netMini; renderCtx(); renderTools(); } },

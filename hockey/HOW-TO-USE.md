@@ -140,7 +140,7 @@ Put a team mark in the center faceoff circle with **⋯ → Settings → ⭐ Cen
 
 ## 5. Placing objects
 
-1. Tap an object in the toolbar: **Player, Coach, Puck, Cone, Net, Resurfacer,** or **Text**. For **Puck**, choose **Single puck** or **Pucks** (a pile) in the options bar.
+1. Tap an object in the toolbar: **Player, Coach, Puck, Cone, Net, Resurfacer, Text,** or **Number**. For **Puck**, choose **Single puck** or **Pucks** (a pile) in the options bar.
 2. Tap the rink to place it. Keep holding and drag to fine-tune where it lands.
 3. The tool stays selected, so you can keep tapping to place more (for example, a row of cones).
 4. Tap **Select** when you're done placing.
@@ -152,7 +152,8 @@ Put a team mark in the center faceoff circle with **⋯ → Settings → ⭐ Cen
 | **Puck → Single puck** | Small black dot | A pass or shot moves the puck when animated. |
 | **Puck → Pucks** | Cluster of pucks | A puck pile for drill setup. It doesn't move. |
 | **Cone** | Orange cone | |
-| **Net** | Goal net | Choose which way the opening faces: **Auto** (toward center ice), **↑ Up**, **← Left**, **→ Right**, or **↓ Down**. Turn on **Mini net** for a small net. Change both later by selecting the net. |
+| **Net** | Goal net | Tap a net picture to choose which way the opening faces: **Auto** (two nets: toward center ice), up, left, right, or down. Tap **Mini** for a small net. Change both later by selecting the net. |
+| **Number** | Circled number 0–9 | Pick a starting number, then tap the rink. Each tap places the next number (3, 4, 5…). Great for stations or order of play. Select a number to change it. |
 | **Text** | Words on the rink | Tap the rink, then type. Change the words, **Size − / +**, and color in the options bar. |
 | **Resurfacer** | Ice resurfacer seen from above | Three looks: **Classic**, **Team stripe** (uses Team A and Team B colors), or **Wet-ice trail** (with a flooded strip behind it). Pick the look in the options bar before placing, or select it later to change it. Rotate it in 45° steps. It can drive during animation (see [Animation](#9-animation)). |
 
@@ -229,10 +230,13 @@ Choose **Select** in the toolbar, then tap an item. It gets a dashed orange outl
 - On a Mac: **⌘C** copies the selected item and **⌘V** pastes it just beside the original.
 
 ### Color tool (🎨 Color)
-Recolor lines quickly:
+Recolor anything quickly: lines, players, coaches, pucks, cones, nets, resurfacers, numbers, and text.
 1. Tap **Color** in the toolbar.
 2. Pick a color, or tap the rainbow circle for any color.
-3. Tap any line (or text) on the rink to paint it. Keep tapping to paint more.
+3. Tap any line or object on the rink to paint it. Keep tapping to paint more.
+4. **↺ Normal** puts an item back to its usual color (team color for players, orange for cones, and so on).
+
+You can also select one item and pick its color in the options bar.
 
 ### Transform tool (⟳ Transform)
 Tap **Transform**, choose a mode in the options bar, then tap an item and drag on the rink:
