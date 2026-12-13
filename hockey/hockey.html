@@ -183,6 +183,8 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
 #runClock.over{color:#fff;background:#dc2626;animation:blink 1s steps(2) infinite}
 #runClock.paused{opacity:.6}
 @keyframes blink{50%{background:#7f1d1d}}
+#zoomBtn{position:absolute;top:8px;right:8px;z-index:4;border:1px solid #cbd5e1;background:rgba(255,255,255,.95);border-radius:18px;height:34px;padding:0 12px;font-weight:700;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+#zoomBtn[hidden]{display:none}
 #runNotes{position:absolute;left:8px;right:8px;bottom:8px;max-height:45%;overflow:auto;background:rgba(255,255,255,.96);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.25);padding:10px 14px;z-index:5;white-space:pre-wrap;font-size:16px}
 #runNotes[hidden]{display:none}
 @media (max-width:600px){#runClock{font-size:26px;min-width:92px}#runBar .rb{height:36px;padding:0 9px}}
@@ -238,7 +240,7 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
    <button class="hb" id="btnMenu" data-act="drawerOpen" aria-label="Plans">☰</button>
    <div id="title" class="brand">🏒 Hockey Plans</div>
    <select id="drillSel" aria-label="Drill"></select>
-   <div class="seg" id="viewSeg"><button data-act="view" data-v="full">Full</button><button data-act="view" data-v="half">Half</button><button data-act="view" data-v="zone">Zone</button></div>
+   <div class="seg" id="viewSeg"><button data-act="view" data-v="full">Full</button><button data-act="view" data-v="half">Half</button><button data-act="view" data-v="zone">Zone</button><button data-act="flipEnd" id="btnEnd" title="Switch to the other end" aria-label="Switch to the other end">⇄</button></div>
    <button class="hb" id="btnMore" data-act="menu" aria-label="More">⋯</button>
   </header>
   <div id="tools" class="bar edit-only"></div>
@@ -247,6 +249,7 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
   <div id="runBar" hidden></div>
   <div id="stage">
    <div id="runNotes" hidden></div>
+   <button id="zoomBtn" data-act="zoomReset" hidden></button>
    <svg id="board" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
     <defs><clipPath id="viewClip"><rect id="viewClipR"/></clipPath></defs><g id="world"><g clip-path="url(#viewClip)"><g id="rinkLayer"></g><g id="linesLayer"></g><g id="objLayer"></g><g id="uiLayer"></g></g></g>
    </svg>
@@ -290,7 +293,8 @@ const isLineTool=t=>LINE_KINDS.includes(t);
 const isSkate=k=>k==='skate'||k==='back'||k==='carry';
 const COLORS=['#111827','#dc2626','#2563eb','#16a34a','#ea580c','#9333ea'];
 const ROLES=['F','C','LW','RW','W','D','LD','RD','G'];
-const VIEWS={full:{x:-2.5,y:-2.5,w:205,h:90},half:{x:97,y:-2.5,w:105.5,h:90},zone:{x:121.5,y:-2.5,w:81,h:90}};
+const VIEWS={full:{x:-2.5,y:-2.5,w:205,h:90},half:{x:97,y:-2.5,w:105.5,h:90},zone:{x:121.5,y:-2.5,w:81,h:90},halfL:{x:-2.5,y:-2.5,w:105.5,h:90},zoneL:{x:-2.5,y:-2.5,w:81,h:90}};
+const isLeftView=v=>v==='halfL'||v==='zoneL';
 const RED='#c8102e', BLUE='#0033a0';
 const FONT='font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="700" text-anchor="middle" dy=".36em"';
 const OBJ_NAMES={player:'Player',coach:'Coach',puck:'Puck',pucks:'Pucks',cone:'Cone',net:'Net',resurfacer:'Resurfacer',text:'Text',number:'Number'};
@@ -439,7 +443,7 @@ const canEdit=()=>editMode&&!run;
 let numDigit=1, netDir='auto', netMini=false, clip=null, puckKind='puck', paintColor='#dc2626', xMode='rotate', resStyle='classic', tool='select', playerRole='F', team='A', lineColor='#111827', curStep=1, stopEnd=false;
 let selection=null, drawing=null, drag=null, lastCenterTap=null;
 let undoStack=[], redoStack=[];
-let rot=0, cam='flat';
+let rot=0, cam='flat', zoom=null;
 const CAM={long:40,short:50};
 function fitTilt(){
   stage.classList.toggle('tilted',cam!=='flat'); board.style.transformOrigin='50% 50%';
@@ -695,14 +699,17 @@ function objIcon(type){
 function computeRot(){
   const b=getView(drill.view);
   if(cam==='long') return 0; if(cam==='short') return 90;
-  if(settings.orient==='h') return 0; if(settings.orient==='v') return -90;
+  if(settings.orient==='h') return 0; if(settings.orient==='v') return isLeftView(drill.view)?90:-90;
   const r=stage.getBoundingClientRect(); if(!r.width||!r.height) return 0;
   const a=Math.min(r.width/b.w,r.height/b.h), v=Math.min(r.width/b.h,r.height/b.w);
-  return v>a*1.12?-90:0;
+  return v>a*1.12?(isLeftView(drill.view)?90:-90):0;
 }
+function baseVB(b){ return rot===-90?[b.y,-(b.x+b.w),b.h,b.w]:rot===90?[-(b.y+b.h),b.x,b.h,b.w]:[b.x,b.y,b.w,b.h]; }
 function applyView(){
-  rot=computeRot(); const b=getView(drill.view);
-  board.setAttribute('viewBox',rot===-90?`${b.y} ${-(b.x+b.w)} ${b.h} ${b.w}`:rot===90?`${-(b.y+b.h)} ${b.x} ${b.h} ${b.w}`:`${b.x} ${b.y} ${b.w} ${b.h}`);
+  rot=computeRot(); const b=getView(drill.view); let vb=baseVB(b);
+  if(zoom&&(zoom.rot!==rot||zoom.view!==drill.view||cam!=='flat')) zoom=null;
+  if(zoom){ const w=vb[2]/zoom.s, h=vb[3]/zoom.s; zoom.x=Math.min(vb[0]+vb[2]-w,Math.max(vb[0],zoom.x)); zoom.y=Math.min(vb[1]+vb[3]-h,Math.max(vb[1],zoom.y)); vb=[zoom.x,zoom.y,w,h]; }
+  board.setAttribute('viewBox',vb.map(R1).join(' ')); const zb=$('#zoomBtn'); if(zb){ zb.hidden=!zoom; if(zoom) zb.textContent=`⤢ Fit · ${zoom.s.toFixed(1)}×`; }
   if(rot) world.setAttribute('transform',`rotate(${rot})`); else world.removeAttribute('transform');
   fitTilt();
   document.querySelectorAll('#camSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===cam));
@@ -798,7 +805,8 @@ function bindXSlider(){ ctxEl.querySelectorAll('.xr').forEach(r=>{ let pushed=fa
 function renderHeader(){
   $('#drillSel').innerHTML=plan.drills.map((d,i)=>`<option value="${d.id}"${d===drill?' selected':''}>${i+1}. ${esc(d.name||'Drill')}</option>`).join('');
   $('#title').textContent='🏒 '+(plan.name||'Hockey Plans');
-  document.querySelectorAll('#viewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===drill.view));
+  const base=drill.view.replace(/L$/,''); document.querySelectorAll('#viewSeg button[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===base));
+  const be=$('#btnEnd'); be.hidden=base==='full'; be.textContent=isLeftView(drill.view)?'◀︎ L':'R ▶︎'; be.setAttribute('aria-label','Showing the '+(isLeftView(drill.view)?'left':'right')+' end. Switch ends.');
 }
 function renderPlanList(){
   $('#planList').innerHTML=[...db.plans].sort((a,b)=>(b.updated||0)-(a.updated||0)).map(p=>`<div class="pitem ${p===plan?'on':''}" data-act="openPlan" data-id="${p.id}"><b>${esc(p.name||'Untitled')}</b><small>${esc(fmtDate(p.date))} · ${p.drills.length} drill${p.drills.length===1?'':'s'} · ${sumMin(p)} min</small></div>`).join('');
@@ -880,6 +888,34 @@ function dupSel(){ const s=getSel(); if(!s||s.kind==='multi') return; pushUndo()
 
 /* ================= pointer input ================= */
 function toWorld(e){ const pt=board.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; const m=world.getScreenCTM(); return m?pt.matrixTransform(m.inverse()):{x:0,y:0}; }
+/* ---- pinch to zoom (two fingers), trackpad pinch / ctrl+wheel, two-finger pan ---- */
+const touchPts=new Map(); let pinch=null, preTouch=null;
+function zoomAround(s,user,screen){ // keep the rink point `user` under the screen point `screen`
+  const b=getView(drill.view), vb=baseVB(b); s=Math.min(6,Math.max(1,s)); if(s<1.03){ zoom=null; applyView(); return; }
+  const r=board.getBoundingClientRect(), w=vb[2]/s, h=vb[3]/s, sc=Math.min(r.width/w,r.height/h), ox=r.left+(r.width-w*sc)/2, oy=r.top+(r.height-h*sc)/2;
+  zoom={s,rot,view:drill.view,x:user.x-(screen.x-ox)/sc,y:user.y-(screen.y-oy)/sc}; applyView(); }
+function boardPt(cx,cy){ const pt=board.createSVGPoint(); pt.x=cx; pt.y=cy; const m=board.getScreenCTM(); return m?pt.matrixTransform(m.inverse()):{x:0,y:0}; }
+const mid=()=>{ const a=[...touchPts.values()]; return {x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1}; };
+board.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse') return;
+  touchPts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(touchPts.size===1){ preTouch={snap:drill?snap():null,u:undoStack.length,sel:selection,drawing:drawing?clone(drawing):null}; return; }
+  if(touchPts.size===2&&cam==='flat'&&drill){ e.stopImmediatePropagation(); e.preventDefault();
+    // undo whatever the first finger started (placing, drawing, moving)
+    drag=null; if(preTouch){ if(preTouch.snap&&snap()!==preTouch.snap){ Object.assign(drill,JSON.parse(preTouch.snap)); undoStack.length=preTouch.u; touch(); save(); } selection=preTouch.sel; drawing=preTouch.drawing; refresh(); }
+    const m=mid(); pinch={d0:m.d,s0:zoom?zoom.s:1,user:boardPt(m.x,m.y)}; }
+},true);
+board.addEventListener('pointermove',e=>{
+  if(!touchPts.has(e.pointerId)) return; touchPts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&touchPts.size>=2){ e.stopImmediatePropagation(); const m=mid(); zoomAround(pinch.s0*m.d/pinch.d0,pinch.user,m); }
+},true);
+const touchEnd=e=>{ touchPts.delete(e.pointerId); if(pinch){ e.stopImmediatePropagation(); if(touchPts.size<2) pinch=null; } };
+board.addEventListener('pointerup',touchEnd,true); board.addEventListener('pointercancel',touchEnd,true);
+board.addEventListener('wheel',e=>{ if(!drill||cam!=='flat') return;
+  if(e.ctrlKey){ e.preventDefault(); zoomAround((zoom?zoom.s:1)*Math.exp(-e.deltaY*0.01),boardPt(e.clientX,e.clientY),{x:e.clientX,y:e.clientY}); return; }
+  if(zoom){ e.preventDefault(); const r=board.getBoundingClientRect(), vb=board.viewBox.baseVal, sc=Math.min(r.width/vb.width,r.height/vb.height); zoom.x+=e.deltaX/sc; zoom.y+=e.deltaY/sc; applyView(); }
+},{passive:false});
+['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
 board.addEventListener('pointerdown',e=>{
   if(!canEdit()||!e.isPrimary||(e.button&&e.button!==0)) return;
   if(cam!=='flat'){ toast('Switch the view to Flat to edit'); return; }
@@ -1032,7 +1068,7 @@ function animBack(){ if(!animInit()) return; A.playing=false; A.done=false; canc
 /* ================= plans & drills ================= */
 const histories=new Map(); let histDrill=null;
 function clearHistory(){ histories.clear(); histDrill=null; undoStack=[]; redoStack=[]; }
-function resetEditor(){ selection=null; drawing=null; drag=null;
+function resetEditor(){ selection=null; drawing=null; drag=null; zoom=null;
   if(histDrill&&histDrill!==drill) histories.set(histDrill.id,{u:undoStack,r:redoStack});
   if(histDrill!==drill){ const h=drill&&histories.get(drill.id); undoStack=h?h.u:[]; redoStack=h?h.r:[]; histDrill=drill; }
   animReset(true); }
@@ -1439,7 +1475,7 @@ const ACT={
   xReset:()=>{ const sel=getSel(); if(!sel) return; pushUndo(); if(xMode==='rotate'&&sel.o) sel.o.rot=0; if(xMode==='scale'&&sel.o) sel.o.scale=1; if(xMode==='width'&&sel.l) sel.l.width=1; commit(); },
   tSize:b=>{ const sel=getSel(); if(sel&&sel.o&&sel.o.type==='text'){ pushUndo(); sel.o.size=Math.min(20,Math.max(1,(sel.o.size||3)+(+b.dataset.v))); commit(); } },
   tColor:b=>{ const sel=getSel(); if(sel&&sel.o&&sel.o.type==='text'){ pushUndo(); sel.o.color=b.dataset.v; commit(); } },
-  cam:b=>{ if(cam===b.dataset.v) return; cam=b.dataset.v; selection=null; drawing=null; applyView(); renderRink(); refresh(); if(cam!=='flat') toast('Press Play to watch the drill from here'); },
+  cam:b=>{ if(cam===b.dataset.v) return; cam=b.dataset.v; zoom=null; selection=null; drawing=null; applyView(); renderRink(); refresh(); if(cam!=='flat') toast('Press Play to watch the drill from here'); },
   copy:copySel,
   numDigit:b=>{ const s=getSel(); if(s&&s.o&&s.o.type==='number'){ pushUndo(); s.o.n=+b.dataset.v; commit(); } else { numDigit=+b.dataset.v; renderCtx(); renderTools(); } },
   oColor:b=>{ const s=getSel(); if(s&&s.o){ pushUndo(); if(b.dataset.v) s.o.color=b.dataset.v; else delete s.o.color; commit(); } },
@@ -1451,7 +1487,8 @@ const ACT={
   rotR:()=>{ const s=getSel(); if(s&&s.o&&(s.o.type==='net'||s.o.type==='resurfacer')){ pushUndo(); s.o.rot=((s.o.rot||0)+45)%360; commit(); } },
   finish:()=>finishDrawing(false), cancelDraw:()=>{ drawing=null; refresh(); },
   undo, redo,
-  view:b=>{ if(drill.view===b.dataset.v) return; if(editMode) pushUndo(); drill.view=b.dataset.v; animReset(true); touch(); save(); applyView(); renderHeader(); refresh(); },
+  flipEnd:()=>{ const v=drill.view; if(v==='full') return; ACT.view({dataset:{v:isLeftView(v)?v.slice(0,-1):v+'L'}}); },
+  view:b=>{ if(b.dataset.v!=='full'&&isLeftView(drill.view)&&!b.dataset.v.endsWith('L')) b={dataset:{v:b.dataset.v+'L'}}; if(drill.view===b.dataset.v) return; zoom=null; if(editMode) pushUndo(); drill.view=b.dataset.v; animReset(true); touch(); save(); applyView(); renderHeader(); refresh(); },
   menu:()=>{ menu.classList.contains('show')?closeMenu():openMenu(); },
   drawerOpen:openDrawer, drawerClose:closeDrawer,
   openPlan:b=>openPlan(b.dataset.id),
@@ -1485,6 +1522,7 @@ const ACT={
   pasteGo:async()=>{ try{ const d=await readDrillCode($('#pasteUrl').value); if(!d){ toast('That is not a drill link'); return; } showSharedDrill(d); }catch(e){ toast('That drill link is damaged or incomplete'); } },
   sharedAdd:()=>sharedInto('cur'), sharedPlan:()=>sharedInto('plan'), sharedLib:()=>sharedInto('lib'),
   assignRoster,
+  zoomReset:()=>{ zoom=null; applyView(); },
   backupLater:()=>{ db.snooze=Date.now()+3*864e5; saveNow(); renderNotice(); },
   reloadApp:()=>{ saveNow().then(()=>location.reload()); },
   importPlans:()=>$('#fileIn').click(),
@@ -1519,6 +1557,8 @@ $('#dNotes').addEventListener('input',e=>{ drill.notes=e.target.value; touch(); 
 document.addEventListener('keydown',e=>{
   if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||'')||modal.classList.contains('show')) return;
   if(e.key===' '){ e.preventDefault(); animPlay(); return; }
+  if((e.key==='='||e.key==='+'||e.key==='-')&&!e.metaKey&&!e.ctrlKey&&cam==='flat'){ const r=board.getBoundingClientRect(), c={x:r.left+r.width/2,y:r.top+r.height/2}; zoomAround((zoom?zoom.s:1)*(e.key==='-'?1/1.25:1.25),boardPt(c.x,c.y),c); return; }
+  if(e.key==='0'&&zoom&&!e.metaKey){ zoom=null; applyView(); return; }
   if(run&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){ e.preventDefault(); runGo(e.key==='ArrowRight'?1:-1); return; }
   if(!canEdit()) return;
   const mod=e.metaKey||e.ctrlKey;
