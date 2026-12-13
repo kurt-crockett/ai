@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-build" content="20261213-1204">
+<meta name="app-build" content="20261213-1230">
 <meta name="theme-color" content="#0f5a3c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -37,7 +37,9 @@ button:focus-visible,.btn:focus-within,textarea:focus-visible,.t:focus-visible{o
 <style>
 header{background:var(--felt);color:#eef6f0;padding:max(18px,env(safe-area-inset-top)) 0 6px}
 header h1{font-size:clamp(28px,8vw,44px);font-weight:800}header .hwrap p{padding-right:62px}
-.hwrap{position:relative}.sizebtn{position:absolute;right:max(14px,3vw);bottom:0;min-height:44px;min-width:50px;padding:0 8px;background:#1b7650;border-color:#2c8d63;color:#fff;font-weight:800;font-size:15px;gap:1px;align-items:baseline}
+.hwrap{position:relative}.hbtns{position:absolute;right:max(14px,3vw);bottom:0;display:flex;gap:6px}body.admin header .hwrap p{padding-right:150px}
+#adminjump{min-height:44px;padding:0 12px;background:#e8be46;border-color:#e8be46;color:#3c230a;font-weight:800}
+.sizebtn{min-height:44px;min-width:50px;padding:0 8px;background:#1b7650;border-color:#2c8d63;color:#fff;font-weight:800;font-size:15px;gap:1px;align-items:baseline}
 .sizebtn{align-items:center;justify-content:center}
 body.big{font-size:19px}body.big .t b{font-size:26px}body.big .t i{font-size:12px}
 body.big .picker .prow{grid-template-columns:repeat(5,minmax(0,1fr));max-width:520px}body.big .picker .t b{font-size:clamp(22px,7vw,32px)}body.big .picker .t i{font-size:clamp(10px,3vw,13px)}
@@ -59,7 +61,7 @@ header p{margin:6px 0 0;color:#bfe0cc;max-width:60ch;font-size:clamp(15px,4vw,17
 @media(max-height:560px){.dock{position:static}}
 </style>
 <header><div class="wrap hwrap">
-  <button type="button" id="setbtn" class="sizebtn" aria-haspopup="dialog" aria-label="Settings"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.2 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.4 2.6h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
+  <div class="hbtns"><button type="button" id="adminjump" class="hbtn admin-only" aria-label="Go to the admin tabs">Admin</button><button type="button" id="setbtn" class="sizebtn hbtn" aria-haspopup="dialog" aria-label="Settings"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.2 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.4 2.6h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></div>
   <h1 id="apptitle">Mahjong Hand Finder</h1>
   <p>Tap in your tiles and get the hands on your card ranked by how close you are.</p>
 </div></header>
@@ -165,6 +167,13 @@ body:not(.admin) .admin-only{display:none!important}
 #apptitle{-webkit-user-select:none;user-select:none;cursor:default}
 .pbar{margin:4px 0 0}.pbar>*{flex:0 1 220px}
 .abar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0;padding:10px 12px;border-radius:10px;background:light-dark(#fff3d6,#3a2f14);border:1px solid light-dark(#ecd27a,#6b5520)}.abar strong{flex:1 1 100%}
+#admin{margin-top:6px}
+.atabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:light-dark(#e7e1d2,#2a2a26);padding:4px;border-radius:12px;margin:10px 0}
+.atab{min-height:46px;border:0;border-radius:9px;background:transparent;font-size:15px;font-weight:700;color:var(--ink)}
+.atab[aria-selected=true]{background:var(--card);box-shadow:0 1px 3px #0003;color:#0f5a3c}
+.apanel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.apanel>h3{margin:0 0 6px;font-size:19px}
+.apanel .gh{margin-top:0;padding-top:0;border-top:0}
+.ghneed{margin:0}.gh.on .ghneed{display:none}.gh:not(.on) .ghon{display:none}
 #builder .bgrid{display:grid;gap:12px;margin-top:10px}
 .bf{display:grid;gap:4px;font-size:14px;font-weight:700}
 .bf input,.bf select{font:inherit;font-weight:400;font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
@@ -212,31 +221,11 @@ body:not(.admin) .admin-only{display:none!important}
   <p class="sample admin-only" id="cardsrc">Loading hands from mahjong_hands.json…</p>
     <p id="cardmsg" class="admin-only"></p>
   <div class="admin-only abar"><strong>Admin mode</strong><button id="adminpw">Change admin password</button><button id="adminout">Sign out</button></div>
-  <details class="admin-only">
-    <summary>How to write a hand</summary>
-    <p>The card loads from <code>mahjong_hands.json</code>. Each hand there looks like <code>{"name": "Year mix", "pattern": "FF 2026/1 2222/2 6666/3", "concealed": false, "points": 25}</code>, grouped into sections. Use "Open JSON file" to load your own file from your phone, or edit the text below.</p><p>In the text box: one hand per line, <code>Name | pattern | X or C | points</code>. A line starting with <code>#</code> starts a new section (like a card heading).</p>
-    <p>The pattern is groups separated by spaces, 14 tiles in all. A suit tag after a slash says which suit a group uses: groups tagged <code>/1</code> share one suit, and <code>/1</code>, <code>/2</code>, <code>/3</code> are always different suits. The app tries every suit.</p>
-    <ul>
-      <li><code>1</code>–<code>9</code> fixed numbers, e.g. <code>222/1</code></li>
-      <li><code>a b c d e f g h i</code> consecutive numbers: if <code>a</code> is 4, <code>b</code> is 5… e.g. <code>aaa/1 bbbb/1</code>. Limit the start with <code>n=1,3,5</code>. Shown on the card as 1 2 3…</li>
-      <li><code>p</code> and <code>q</code> "any number", the same everywhere it appears, e.g. kongs that match a pair: <code>FF 369p/1 pppp/2 pppp/3 p=3,6,9</code>. <code>p</code> and <code>q</code> are always different numbers: <code>ppppp/1 qqqqq/1 DDDD/2</code></li>
-      <li><code>D</code> the dragon that matches the group's suit (Crak→Red, Bam→Green, Dot→Soap). For an opposite dragon, give it a different suit tag than the numbers: <code>99/1 DDDD/2</code></li>
-      <li><code>y</code> any one dragon, <code>w</code> any one wind, e.g. <code>FFF wwww FFF yyyy</code></li>
-      <li><code>R</code> red, <code>G</code> green, <code>0</code> soap (also the zero in a year, e.g. <code>2026/1</code>)</li>
-      <li><code>N E W S</code> winds, <code>F</code> flower. Quints like <code>11111/1</code> work; the fifth tile has to be a joker.</li>
-      <li><code>-or-</code> between two patterns makes one hand with two ways to make it, e.g. <code>222/1 444/1 6666/1 8888/1 -or- 222/1 444/1 6666/2 8888/2</code>. Use this for "Any 1 or 2 Suits".</li>
-    </ul>
-    <p><strong>Hand builder:</strong> the easiest way to add or change hands. Type the hand as it is printed on the card, tap each group to set its color and whether its numbers can change, then tap Add hand. It writes the pattern for you.</p>
-    <p><strong>Admin mode:</strong> tap the app title 5 times to sign in. Only signed-in admins see this help, Edit hands and the lock tools; players just see the card name. The admin password is saved into the card file when you use Copy as JSON or Lock with password.</p>
-    <p><strong>Locking with a password:</strong> "Lock with password" makes a scrambled copy of your hands that can only be read with the password. Save it as <code>mahjong_hands.json</code> and share it. Whoever opens it is asked for the password once per browser session. Edits made while a locked card is open last only for that session.</p>
-    <p><strong>Page and section order:</strong> each section has a <code>"page"</code> (which panel of the card it is on) and a <code>"sectionorder"</code> (its place in the list of sections, 1 = first). In the text box the page goes on the heading line, like <code># 2026 | page 1</code>, and the section order is the order of the headings.</p>
-    <p><strong>Total rows:</strong> each section has a <code>"totalrows"</code>, the number of hands under that heading. Copy as JSON fills it in for you.</p>
-    <p><strong>Row:</strong> each hand has a <code>"row"</code>, its line number within its section on the card (1 = first hand under the heading). Hands are shown in row order, and the text box keeps them in that order.</p>
-    <p><strong>Description:</strong> each hand can have a <code>"description"</code>, like <code>"Any 2 Suits"</code>. It shows in blue after the pattern. In the text box it is the 5th field: <code>Year mix | FF 2026/1 2222/2 6666/3 | X | 25 | Any 3 Suits</code></p>
-    <p>Jokers only count in groups of 3 or more of the same tile, so singles, pairs and mixed groups like <code>NEWS</code> or <code>2026</code> need real tiles.</p>
-  </details>
-  <details id="builder" class="admin-only" open>
-    <summary>Hand builder</summary>
+  <div id="admin" class="admin-only">
+  <div class="atabs" role="tablist" aria-label="Admin"><button type="button" role="tab" id="atab-builder" class="atab" data-t="builder" aria-controls="apanel-builder" aria-selected="false" tabindex="-1">Builder</button><button type="button" role="tab" id="atab-hands" class="atab" data-t="hands" aria-controls="apanel-hands" aria-selected="false" tabindex="-1">Hands</button><button type="button" role="tab" id="atab-publish" class="atab" data-t="publish" aria-controls="apanel-publish" aria-selected="false" tabindex="-1">Publish</button><button type="button" role="tab" id="atab-cards" class="atab" data-t="cards" aria-controls="apanel-cards" aria-selected="false" tabindex="-1">Cards</button><button type="button" role="tab" id="atab-backups" class="atab" data-t="backups" aria-controls="apanel-backups" aria-selected="false" tabindex="-1">Backups</button><button type="button" role="tab" id="atab-help" class="atab" data-t="help" aria-controls="apanel-help" aria-selected="false" tabindex="-1">Help</button></div>
+  <div class="apanel" id="apanel-builder" role="tabpanel" aria-labelledby="atab-builder" hidden>
+    <h3>Hand builder</h3>
+  <div id="builder">
     <div class="bgrid">
       <div class="bf"><span id="bseclbl">Section</span>
         <select id="bsec" hidden></select>
@@ -271,14 +260,20 @@ body:not(.admin) .admin-only{display:none!important}
       <p id="bmsg" class="bmsg" aria-live="polite"></p>
       <div class="cbar"><button id="bsave" class="primary">Add hand</button><button id="bclear">Clear</button><button id="bdel" hidden>Delete hand</button></div>
     </div>
-  </details>
-  <details id="edit" class="admin-only">
-  <summary>Edit hands <span id="hcount" class="meta"></span></summary>
+  </div>
+  </div>
+  <div class="apanel" id="apanel-hands" role="tabpanel" aria-labelledby="atab-hands" hidden>
+    <h3>Edit hands <span id="hcount" class="meta"></span></h3>
+  <div id="edit">
   <textarea id="cardtxt" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
   <div class="cbar"><button id="save">Save card</button><label class="btn"><input id="jsonfile" type="file" accept=".json,application/json" hidden>Open JSON file</label><button id="copyjson">Copy as JSON</button><button id="lockbtn">Lock with password</button><button id="reset">Reload mahjong_hands.json</button></div>
   <ul class="errs" id="errs"></ul>
+
+  </div>
+  </div>
+  <div class="apanel" id="apanel-publish" role="tabpanel" aria-labelledby="atab-publish" hidden>
+    <h3>Publish to GitHub</h3>
   <div class="gh">
-    <h4>GitHub</h4>
     <div id="ghsetup">
       <p class="bhint">Publish sends your hands to GitHub so every player gets them. It needs a GitHub access token, saved only on this device.</p>
       <label class="bf">GitHub access token<input id="ghtok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label>
@@ -297,21 +292,54 @@ body:not(.admin) .admin-only{display:none!important}
       <label class="bf" id="ghpw2row" hidden>New card password again<input id="ghpw2" type="password" autocomplete="off"></label>
       <div class="cbar"><button id="ghpub" type="button" class="primary">Publish to GitHub</button></div>
       <p id="ghmsg" class="bmsg" aria-live="polite"></p>
-      <h4>Cards</h4>
-      <p class="bhint" id="ghcards"></p>
-      <div class="cbar"><button id="ghdefault" type="button" hidden>Make this the players' default card</button></div>
-      <label class="bf">Start a new card for year<input id="ghyear" inputmode="numeric" maxlength="4" placeholder="2027"></label>
-      <div class="cbar"><button id="ghnew" type="button">Start new card</button></div>
-      <p class="bhint">The new card starts as a copy of the hands open now, locked with the card password above. Players keep the default card until you change it.</p>
-      <p id="ghcmsg" class="bmsg" aria-live="polite"></p>
-      <h4>Restore a backup</h4>
-      <label class="bf">Backups<select id="ghbk"><option value="">Tap "Show backups"</option></select></label>
-      <div class="cbar"><button id="ghlist" type="button">Show backups</button><button id="ghrest" type="button" disabled>Restore</button></div>
-      <p id="ghrmsg" class="bmsg" aria-live="polite"></p>
       <div class="cbar"><button id="ghforget" type="button">Forget token on this device</button></div>
     </div>
   </div>
-  </details>
+  </div>
+  <div class="apanel" id="apanel-cards" role="tabpanel" aria-labelledby="atab-cards" hidden>
+    <h3>Cards</h3>
+  <div class="gh"><p class="bhint ghneed">Save a GitHub access token in the <b>Publish</b> tab first.</p><div class="ghon">
+      <p class="bhint" id="ghcards"></p>
+      <div class="cbar"><button id="ghdefault" type="button" hidden>Make this the players' default card</button></div>
+      <label class="bf">Card password<input id="ghcpw" type="password" autocomplete="off"></label>
+      <label class="bf">Start a new card for year<input id="ghyear" inputmode="numeric" maxlength="4" placeholder="2027"></label>
+      <div class="cbar"><button id="ghnew" type="button">Start new card</button></div>
+      <p class="bhint">The new card starts as a copy of the hands open now, locked with the card password. Players keep the default card until you change it.</p>
+      <p id="ghcmsg" class="bmsg" aria-live="polite"></p>
+  </div></div>
+  </div>
+  <div class="apanel" id="apanel-backups" role="tabpanel" aria-labelledby="atab-backups" hidden>
+    <h3>Restore a backup</h3>
+  <div class="gh"><p class="bhint ghneed">Save a GitHub access token in the <b>Publish</b> tab first.</p><div class="ghon">
+      <label class="bf">Backups<select id="ghbk"><option value="">Tap "Show backups"</option></select></label>
+      <div class="cbar"><button id="ghlist" type="button">Show backups</button><button id="ghrest" type="button" disabled>Restore</button></div>
+      <p id="ghrmsg" class="bmsg" aria-live="polite"></p>
+  </div></div>
+  </div>
+  <div class="apanel" id="apanel-help" role="tabpanel" aria-labelledby="atab-help" hidden>
+    <h3>How to write a hand</h3>
+    <p>The card loads from <code>mahjong_hands.json</code>. Each hand there looks like <code>{"name": "Year mix", "pattern": "FF 2026/1 2222/2 6666/3", "concealed": false, "points": 25}</code>, grouped into sections. Use "Open JSON file" to load your own file from your phone, or edit the text below.</p><p>In the text box: one hand per line, <code>Name | pattern | X or C | points</code>. A line starting with <code>#</code> starts a new section (like a card heading).</p>
+    <p>The pattern is groups separated by spaces, 14 tiles in all. A suit tag after a slash says which suit a group uses: groups tagged <code>/1</code> share one suit, and <code>/1</code>, <code>/2</code>, <code>/3</code> are always different suits. The app tries every suit.</p>
+    <ul>
+      <li><code>1</code>–<code>9</code> fixed numbers, e.g. <code>222/1</code></li>
+      <li><code>a b c d e f g h i</code> consecutive numbers: if <code>a</code> is 4, <code>b</code> is 5… e.g. <code>aaa/1 bbbb/1</code>. Limit the start with <code>n=1,3,5</code>. Shown on the card as 1 2 3…</li>
+      <li><code>p</code> and <code>q</code> "any number", the same everywhere it appears, e.g. kongs that match a pair: <code>FF 369p/1 pppp/2 pppp/3 p=3,6,9</code>. <code>p</code> and <code>q</code> are always different numbers: <code>ppppp/1 qqqqq/1 DDDD/2</code></li>
+      <li><code>D</code> the dragon that matches the group's suit (Crak→Red, Bam→Green, Dot→Soap). For an opposite dragon, give it a different suit tag than the numbers: <code>99/1 DDDD/2</code></li>
+      <li><code>y</code> any one dragon, <code>w</code> any one wind, e.g. <code>FFF wwww FFF yyyy</code></li>
+      <li><code>R</code> red, <code>G</code> green, <code>0</code> soap (also the zero in a year, e.g. <code>2026/1</code>)</li>
+      <li><code>N E W S</code> winds, <code>F</code> flower. Quints like <code>11111/1</code> work; the fifth tile has to be a joker.</li>
+      <li><code>-or-</code> between two patterns makes one hand with two ways to make it, e.g. <code>222/1 444/1 6666/1 8888/1 -or- 222/1 444/1 6666/2 8888/2</code>. Use this for "Any 1 or 2 Suits".</li>
+    </ul>
+    <p><strong>Hand builder:</strong> the easiest way to add or change hands. Type the hand as it is printed on the card, tap each group to set its color and whether its numbers can change, then tap Add hand. It writes the pattern for you.</p>
+    <p><strong>Admin mode:</strong> tap the app title 5 times to sign in. Only signed-in admins see the admin tabs (Builder, Hands, Publish, Cards, Backups and Help); players just see the card name. The admin password is saved into the card file when you use Copy as JSON or Lock with password.</p>
+    <p><strong>Locking with a password:</strong> "Lock with password" makes a scrambled copy of your hands that can only be read with the password. Save it as <code>mahjong_hands.json</code> and share it. Whoever opens it is asked for the password once per browser session. Edits made while a locked card is open last only for that session.</p>
+    <p><strong>Page and section order:</strong> each section has a <code>"page"</code> (which panel of the card it is on) and a <code>"sectionorder"</code> (its place in the list of sections, 1 = first). In the text box the page goes on the heading line, like <code># 2026 | page 1</code>, and the section order is the order of the headings.</p>
+    <p><strong>Total rows:</strong> each section has a <code>"totalrows"</code>, the number of hands under that heading. Copy as JSON fills it in for you.</p>
+    <p><strong>Row:</strong> each hand has a <code>"row"</code>, its line number within its section on the card (1 = first hand under the heading). Hands are shown in row order, and the text box keeps them in that order.</p>
+    <p><strong>Description:</strong> each hand can have a <code>"description"</code>, like <code>"Any 2 Suits"</code>. It shows in blue after the pattern. In the text box it is the 5th field: <code>Year mix | FF 2026/1 2222/2 6666/3 | X | 25 | Any 3 Suits</code></p>
+    <p>Jokers only count in groups of 3 or more of the same tile, so singles, pairs and mixed groups like <code>NEWS</code> or <code>2026</code> need real tiles.</p>
+  </div>
+  </div>
 </section>
 
 <style>
@@ -707,7 +735,7 @@ function loadCard(txt){
   [...$('errs').children].forEach((li,i)=>li.textContent=card.errs[i]);
   $('cardmsg').innerHTML=`<span class="ok">${card.hands.length} hands loaded</span>`;
   $('hcount').textContent=`(${card.hands.length} hands${card.errs.length?', '+card.errs.length+' with problems':''})`;
-  if(card.errs.length)$('edit').open=true;
+  if(card.errs.length&&document.body.classList.contains('admin'))adminTab('hands');
   renderResults();
   if(typeof bFillSelects==='function'&&$('bsec'))bFillSelects();
 }
@@ -832,7 +860,7 @@ $('setlist').addEventListener('change',e=>{const i=e.target.closest('input[data-
 $('psimple').onclick=()=>setF({...SIMPLE,big:F.big});$('pall').onclick=()=>setF({...ALL,big:F.big});
 $('setreset').onclick=()=>{try{localStorage.removeItem('mj.settings')}catch(e){}applyF();drawSet()};
 $('setmkdef').onclick=()=>{const c=curSet();delete c.big;defSet=c;store.set('mj.defset',JSON.stringify(c));saveText($('cardtxt').value,true);drawSet();
-  $('setmsg').className='bmsg ok';$('setmsg').textContent='Saved for the card. Publish the card (Edit hands → GitHub) to send these to players.'};
+  $('setmsg').className='bmsg ok';$('setmsg').textContent='Saved for the card. Publish the card (Admin → Publish tab) to send these to players.'};
 let setOpener=null;
 function openSet(){setOpener=document.activeElement;drawSet();$('setmsg').textContent='';$('setdlg').hidden=false;document.body.style.overflow='hidden';$('setclose').focus()}
 function closeSet(){$('setdlg').hidden=true;document.body.style.overflow='';if(setOpener)setOpener.focus()}
@@ -915,7 +943,7 @@ $('lform').onsubmit=async e=>{e.preventDefault();if($('lgo').disabled)return;con
   try{
     if(lockMode==='admin'){if(await checkPw(pw,adminHash)){setAdmin(true);closeLock(true)}else $('lerr').textContent='That password is not right.';return}
     if(lockMode==='adminset'){adminHash=await makePw(pw);store.set('mj.adminhash',adminHash);setAdmin(true);closeLock(true);
-      $('cardmsg').innerHTML='<span class="ok">Admin password saved on this device. Use Copy as JSON or Lock with password and upload the file so it applies everywhere.</span>';return}
+      $('cardmsg').innerHTML='<span class="ok">Admin password saved on this device. Publish the card (Publish tab) so it applies everywhere.</span>';return}
     if(lockMode==='unlock'){let plain;try{plain=await unlockJson(pendingLocked,pw)}catch(err){$('lerr').textContent='That password is not right.';return}closeLock(plain)}
     else{if(pw.length<6){$('lerr').textContent='Use at least 6 characters.';return}if(pw!==$('lpw2').value){$('lerr').textContent='The two passwords don\'t match.';return}
       const locked=await lockJson(textToJson($('cardtxt').value),pw);$('lout').value=JSON.stringify(locked,null,2);
@@ -965,7 +993,7 @@ function ghCardsInfo(){const cs=cardIndex?cardIndex.cards:[{file:REAL_DEFAULT,la
   $('ghcards').innerHTML=cs.map(c=>`<b>${esc(c.label)}</b> <code>${esc(c.file)}</code>${c.file===def?' · players\' default':''}${c.file===repoName(cardFile)?' · open now':''}`).join('<br>');
   $('ghdefault').hidden=!cardIndex||cardIndex.cards.length<2||cardIndex.default===repoName(cardFile)}
 async function ghIndex(){try{const f=await ghApi(`${GH.dir}/mahjong_cards.json`);return{sha:f.sha,json:JSON.parse(un64(f.content))}}catch(e){if(e.status===404)return null;throw e}}
-function ghShow(){const t=!!ghTok();$('ghsetup').hidden=t;$('ghready').hidden=!t}
+function ghShow(){const t=!!ghTok();$('ghsetup').hidden=t;$('ghready').hidden=!t;document.querySelectorAll('#admin .gh').forEach(g=>g.classList.toggle('on',t))}
 ghShow();
 $('ghsave').onclick=()=>{const t=$('ghtok').value.trim();if(!/^(github_pat_|ghp_)\w{20,}/.test(t)){$('ghtok').focus();$('cardmsg').textContent='That does not look like a GitHub token. It starts with github_pat_.';return}
   store.set('mj.ghtoken',t);$('ghtok').value='';$('cardmsg').textContent='';ghShow()};
@@ -974,9 +1002,9 @@ $('ghdefault').onclick=async()=>{const b=$('ghdefault');b.disabled=true;
     await ghPut(`${GH.dir}/mahjong_cards.json`,txt64(JSON.stringify(ix.json,null,2)+'\n'),`mahjong: make ${repoName(cardFile)} the default card`,ix.sha);cardIndex=ix.json;ghCardsInfo();
     ghSay('ghcmsg',`Players now get the ${cardLabel(cardFile)} by default (within about a minute). Anyone who picked a card keeps their pick.`,true)}
   catch(e){ghSay('ghcmsg',e.message,false)}finally{b.disabled=false}};
-$('ghnew').onclick=async()=>{const b=$('ghnew'),yr=$('ghyear').value.trim(),pw=$('ghpw').value;if(b.disabled)return;
+$('ghnew').onclick=async()=>{const b=$('ghnew'),yr=$('ghyear').value.trim(),pw=$('ghcpw').value||$('ghpw').value;if(b.disabled)return;
   if(!/^20\d\d$/.test(yr))return ghSay('ghcmsg','Type a year like 2027.',false);
-  if(pw.length<6)return ghSay('ghcmsg','Type the card password in the Card password box above first.',false);
+  if(pw.length<6)return ghSay('ghcmsg','Type the card password first.',false);
   const file=`mahjong_hands_${yr}.json`;b.disabled=true;
   try{ghSay('ghcmsg','Checking…');const ix=await ghIndex(),cur=await ghGetFile();let old=cur.json;
     if(cur.json.encrypted){try{old=await unlockJson(cur.json,pw)}catch(e){throw Error('That is not the card password. The new card uses the same password, so type the current one.')}}
@@ -1041,6 +1069,14 @@ async function makePw(pw){const salt=crypto.getRandomValues(new Uint8Array(16)),
 async function checkPw(pw,stored){try{const[,it,salt,h]=stored.split('$');
   const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
   return b64(await crypto.subtle.deriveBits({name:'PBKDF2',salt:ub64(salt),iterations:+it,hash:'SHA-256'},k,256))===h}catch(e){return false}}
+const ATABS=['builder','hands','publish','cards','backups','help'];
+function adminTab(k,focus){if(!ATABS.includes(k))k='builder';ATABS.forEach(t=>{const on=t===k;$('atab-'+t).setAttribute('aria-selected',String(on));$('atab-'+t).tabIndex=on?0:-1;$('apanel-'+t).hidden=!on});
+  sess.set('mj.atab',k);if(focus)$('atab-'+k).focus()}
+document.querySelector('.atabs').addEventListener('click',e=>{const b=e.target.closest('.atab');if(b)adminTab(b.dataset.t)});
+document.querySelector('.atabs').addEventListener('keydown',e=>{const b=e.target.closest('.atab');if(!b)return;let i=ATABS.indexOf(b.dataset.t);
+  if(e.key==='ArrowRight')i=(i+1)%ATABS.length;else if(e.key==='ArrowLeft')i=(i+ATABS.length-1)%ATABS.length;else if(e.key==='Home')i=0;else if(e.key==='End')i=ATABS.length-1;else return;e.preventDefault();adminTab(ATABS[i],true)});
+$('adminjump').onclick=()=>{const y=$('admin').getBoundingClientRect().top+scrollY-document.querySelector('.dock').offsetHeight-8;scrollTo({top:y,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});$('atab-'+(sess.get('mj.atab')||'builder')).focus({preventScroll:true})};
+adminTab(sess.get('mj.atab')||'builder');
 function setAdmin(on){document.body.classList.toggle('admin',on);if(on)sess.set('mj.admin','1');else try{sessionStorage.removeItem('mj.admin')}catch(e){}}
 if(sess.get('mj.admin')==='1')setAdmin(true);
 {let taps=0,t0=0;$('apptitle').addEventListener('click',()=>{const now=Date.now();if(now-t0>2500){taps=0;t0=now}taps++;

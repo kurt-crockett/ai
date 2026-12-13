@@ -71,7 +71,7 @@ The **Call helper** needs **Dead tiles**: turning the call helper on also turns 
 - **Works without internet** once the app has been opened once.
 - **Updates itself** – when a new version of the app or the card is published, the app picks it up the next time it opens. If it's already open, a bar says **A new version is ready** with an **Update** button.
 - **Mahjong Guru** – double-tap the Guru on the lock screen to hear "Maaahhh-jooong".
-- **Admin mode** – tap the title 5 times. In admin mode, Settings also has **Use my settings for players**. See `mahjong_updating_hands.md` for editing and publishing the card.
+- **Admin mode** – tap the title 5 times. A gold **Admin** button at the top jumps to the admin tabs (Builder, Hands, Publish, Cards, Backups, Help). In admin mode, Settings also has **Use my settings for players**. See `mahjong_updating_hands.md` for editing and publishing the card.
 
 ## Files
 
@@ -91,7 +91,7 @@ The **Call helper** needs **Dead tiles**: turning the call helper on also turns 
 
 # Mahjong Hand Finder – Pattern Format
 
-How to write card hands for the app. The easiest way is the **Hand builder** in admin mode, which writes the pattern for you. This section is for typing patterns by hand in **Edit hands**. A pattern without exactly 14 tiles shows a clear error.
+How to write card hands for the app. The easiest way is the **Hand builder** in admin mode, which writes the pattern for you. This section is for typing patterns by hand on the **Hands** tab. A pattern without exactly 14 tiles shows a clear error.
 
 ## Card rules
 
@@ -112,7 +112,7 @@ On the card view, these show the way the card prints them. For example, `369p` w
 
 ## More information
 
-The full list is also in **"How to write a hand"** in the app (admin mode, under Edit hands).
+The full list is also on the **Help** tab in admin mode.
 
 ## How to write a hand
 
@@ -122,7 +122,7 @@ The card loads from `mahjong_hands.json`. Each hand there looks like this, group
 {"name": "Year mix", "pattern": "FF 2026/1 2222/2 6666/3", "concealed": false, "points": 25}
 ```
 
-Use **Open JSON file** to load your own file from your phone, or edit the text in **Edit hands**.
+Use **Open JSON file** to load your own file from your phone, or edit the text on the **Hands** tab (admin mode).
 
 In the text box: one hand per line, `Name | pattern | X or C | points`. A line starting with `#` starts a new section (like a card heading).
 

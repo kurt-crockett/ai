@@ -189,6 +189,22 @@ await test('Settings: Everything brings them back, and the call helper needs Dea
   ok((await page.locator('.pass').count()) === 1, 'pass box missing');
 });
 
+await test('admin tabs: Admin button, six tabs, one panel at a time', async () => {
+  for (let i = 0; i < 5; i++) await page.click('#apptitle');
+  await page.fill('#lpw', 'admin123'); await page.fill('#lpw2', 'admin123'); await page.press('#lpw2', 'Enter');
+  await page.waitForTimeout(600);
+  ok(await page.isVisible('#adminjump'), 'Admin button missing');
+  await page.click('#adminjump'); await page.waitForTimeout(700);
+  ok((await page.locator('.atab').count()) === 6, 'expected 6 tabs');
+  for (const t of ['hands', 'publish', 'cards', 'backups', 'help', 'builder']) {
+    await page.click('#atab-' + t);
+    const shown = await page.$$eval('.apanel', l => l.filter(p => !p.hidden).map(p => p.id));
+    ok(shown.length === 1 && shown[0] === 'apanel-' + t, `tab ${t} shows ${shown}`);
+  }
+  await page.click('#adminout');
+  ok(!(await page.isVisible('#adminjump')), 'Admin button still shown after sign out');
+});
+
 await test('no page errors', async () => { ok(!page.errors.length, page.errors.join(' | ')); });
 await page.screenshot({ path: path.join(out, `app-${browserName}.png`), fullPage: true });
 await ctx.close();

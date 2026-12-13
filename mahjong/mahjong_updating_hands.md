@@ -4,9 +4,26 @@ How hand changes are saved, and how to publish them so everyone gets the new car
 
 ---
 
+## Admin tabs
+
+Tap the title **5 times** to sign in to admin mode. A gold **Admin** button appears at the top right, next to the gear; tap it to jump to the admin tabs:
+
+| Tab | What's there |
+|---|---|
+| **Builder** | The Hand builder: pick a section, add or change hands, move or rename sections |
+| **Hands** | The card as text, Save card, Open JSON file, Copy as JSON, Lock with password |
+| **Publish** | GitHub token, card password, Publish to GitHub, Forget token |
+| **Cards** | The list of cards, start a new card year, make a card the players' default |
+| **Backups** | Show backups and restore one |
+| **Help** | How to write a hand by hand |
+
+The **Admin mode** bar above the tabs has **Change admin password** and **Sign out**. The app remembers the last tab you used until you close it.
+
+---
+
 ## 1. Where your edits are saved
 
-Changes made in the **Hand builder** or **Edit hands** are saved only in the browser on the device where you made them. They are **not** saved to a file you can see in the Files app or Finder.
+Changes made in the **Builder** or **Hands** tab are saved only in the browser on the device where you made them. They are **not** saved to a file you can see in the Files app or Finder.
 
 | Where you edited | Where it's kept |
 |---|---|
@@ -46,7 +63,7 @@ If you have **unpublished edits** on a device, that device keeps them when a new
 
 ## 3. Get the contents of your card
 
-Both buttons are in admin mode under **Edit hands**.
+Both buttons are in admin mode on the **Hands** tab.
 
 | Button | What you get |
 |---|---|
@@ -80,7 +97,7 @@ One-time setup, on each device you publish from:
 1. On github.com: your picture → **Settings** → **Developer settings** → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**.
 2. Name it **MJ Finder**, pick an expiration, choose **Only select repositories** → **kurt-crockett/ai**.
 3. Permissions → Repository permissions → **Contents: Read and write**. Tap **Generate token** and copy it.
-4. In the app: admin mode → **Edit hands** → **GitHub** → paste the token → **Save token**. It's saved only on that device.
+4. In the app: admin mode → **Publish** tab → paste the token → **Save token**. It's saved only on that device.
 
 Each time:
 1. Make your changes and tap **Save card**.
@@ -90,13 +107,13 @@ Each time:
 
 If the password doesn't match the file on GitHub, the app stops and asks you to type it again. Do that only if you mean to **change** the card password.
 
-**More than one card (for example 2026 and 2027):** in **Edit hands → GitHub → Cards**, type the card password above, type the new year and tap **Start new card**. It starts as a copy of the hands open now, and the app switches to it so you can edit and publish it. Players keep the current card and can pick either one from the **Card** menu above their results. When the new card should be what everyone sees first, open it and tap **Make this the players' default card**. The list of cards is kept in `mahjong_cards.json`. Each card has its own backups.
+**More than one card (for example 2026 and 2027):** on the **Cards** tab, type the card password, type the new year and tap **Start new card**. It starts as a copy of the hands open now, and the app switches to it so you can edit and publish it. Players keep the current card and can pick either one from the **Card** menu above their results. When the new card should be what everyone sees first, open it and tap **Make this the players' default card**. The list of cards is kept in `mahjong_cards.json`. Each card has its own backups.
 
 **Starting settings for players:** tap the **gear**, set up the features you want new players to start with (for example **Simple**, or switches on each tab), and tap **Use my settings for players** (admin mode only). Then publish the card. The publish review lists "players' starting settings changed". Players who already changed their own settings keep theirs. With more than one card, each card has its own starting settings.
 
 **Rename a section:** in the **Hand builder**, pick the section, tap **Rename section**, type the new name and tap **Save name**. Then publish.
 
-**Restore a backup:** **Edit hands** → **GitHub** → **Show backups** → pick a date → tap **Restore** twice. The current file is backed up first, so a restore can be undone the same way. With more than one card, each backup is labeled with its card (for example "2027 card"), and it's restored to that card.
+**Restore a backup:** **Backups** tab → **Show backups** → pick a date → tap **Restore** twice. The current file is backed up first, so a restore can be undone the same way. With more than one card, each backup is labeled with its card (for example "2027 card"), and it's restored to that card.
 
 **Reload mahjong_hands.json** reads the file straight from GitHub, so you see a publish right away. Players get it within about a minute.
 
@@ -134,13 +151,13 @@ There are two passwords:
 
 1. Open the app and unlock it with the **current** password, so your hands are loaded.
 2. Tap the title **5 times** to sign in to admin mode.
-3. Open **Edit hands → GitHub** and type the **new** password in **Card password**. Tap **Publish to GitHub**.
+3. Open the **Publish** tab and type the **new** password in **Card password**. Tap **Publish to GitHub**.
 4. The app says it isn't the password of the file on GitHub. Type the new password again in the box that appears and tap **Publish to GitHub**, then **Confirm publish**.
 
 **Without the Publish button:**
 
 1. Unlock the app and sign in to admin mode as above.
-2. Open **Edit hands** and tap **Lock with password**.
+2. Open the **Hands** tab and tap **Lock with password**.
 3. Type the **new** password twice (**Lock** turns on when they match), then tap **Lock**.
 4. Tap **Copy locked JSON** or **Download file**, and publish it as the new `mahjong_hands.json` (section 4, options B–D).
 
@@ -152,7 +169,7 @@ After a minute or two, the app asks for the new password. Anyone who already unl
 
 1. Sign in to admin mode with your current admin password.
 2. Tap **Change admin password** in the Admin mode bar and type the new one twice.
-3. Publish the card (**Publish to GitHub**, section 4). With more than one card, publish each card that should use the new admin password.
+3. Publish the card (**Publish** tab, section 4). With more than one card, publish each card that should use the new admin password.
 
 The admin password is stored inside the card file, so it changes everywhere once the file is updated.
 
@@ -163,12 +180,13 @@ The admin password is stored inside the card file, so it changes everywhere once
 ## Quick checklist
 
 - [ ] Sign in to admin mode (tap the title 5 times)
-- [ ] Make changes in the **Hand builder**
-- [ ] **Edit hands → Save card**
-- [ ] **GitHub → card password → Publish to GitHub → check the changes → Confirm publish** (backup made automatically)
+- [ ] Tap **Admin** (top right) to jump to the admin tabs
+- [ ] Make changes on the **Builder** tab
+- [ ] **Hands** tab → **Save card**
+- [ ] **Publish** tab → card password → **Publish to GitHub** → check the changes → **Confirm publish** (backup made automatically)
 - [ ] Tap **Reload mahjong_hands.json** and check the new hands appear
 - [ ] Changing what new players see? **Gear → choose → Use my settings for players**, then publish
-- [ ] Something wrong? **GitHub → Show backups → Restore**
+- [ ] Something wrong? **Backups** tab → **Show backups** → **Restore**
 
 ---
 
