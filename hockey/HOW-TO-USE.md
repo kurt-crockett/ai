@@ -276,6 +276,7 @@ To get a PDF instead of paper:
 | **Team A / Team B** | Team names and colors |
 | **Rink style** | Tap a picture to choose how the rink looks: **Classic**, **Arena ice** (shaded ice, boards with yellow kickplate, benches), **Whiteboard**, or **Light gray** (faint lines so drawings stand out). |
 | **Print style** | Dropdown: the rink style used when printing or saving a PDF. **Same as rink style**, or pick one, for example plan in Arena ice but print in Light gray to save ink. |
+| **Center ice** | Tap a picture: **None**, **Round crest** (your team name around crossed sticks), **Shield** (your initials), or **My image** (upload your own team logo). Crest and Shield use Team A's color. An uploaded image is resized and saved on that device only. |
 | **Item size** | Small / Medium / Large players, pucks, cones, and lines. Large is easier to read on an iPhone. |
 | **Rink direction** | **Auto** (turn to fit the screen), **Always sideways**, or **Always up and down** |
 | **Show step numbers on lines** | Turns the circled step numbers on or off |
