@@ -140,7 +140,7 @@ Put a team mark in the center faceoff circle with **⋯ → Settings → ⭐ Cen
 
 ## 5. Placing objects
 
-1. Tap an object in the toolbar: **Player, Coach, Puck, Pucks, Cone, Net,** or **Resurfacer**.
+1. Tap an object in the toolbar: **Player, Coach, Puck, Cone, Net, Resurfacer,** or **Text**. For **Puck**, choose **Single puck** or **Pucks** (a pile) in the options bar.
 2. Tap the rink to place it. Keep holding and drag to fine-tune where it lands.
 3. The tool stays selected, so you can keep tapping to place more (for example, a row of cones).
 4. Tap **Select** when you're done placing.
@@ -149,10 +149,11 @@ Put a team mark in the center faceoff circle with **⋯ → Settings → ⭐ Cen
 |---|---|---|
 | **Player** | Colored circle with a label (F1, D2, G1…) | Color shows the team. See the next section. |
 | **Coach** | Dark square labeled **CO** | A second coach is CO2, and so on. |
-| **Puck** | Small black dot | A pass or shot moves the puck when animated. |
-| **Pucks** | Cluster of pucks | A puck pile for drill setup. It doesn't move. |
+| **Puck → Single puck** | Small black dot | A pass or shot moves the puck when animated. |
+| **Puck → Pucks** | Cluster of pucks | A puck pile for drill setup. It doesn't move. |
 | **Cone** | Orange cone | |
 | **Net** | Goal net | Placed facing center ice. Rotate it in 45° steps. |
+| **Text** | Words on the rink | Tap the rink, then type. Change the words, **Size − / +**, and color in the options bar. |
 | **Resurfacer** | Ice resurfacer seen from above | Three looks: **Classic**, **Team stripe** (uses Team A and Team B colors), or **Wet-ice trail** (with a flooded strip behind it). Pick the look in the options bar before placing, or select it later to change it. Rotate it in 45° steps. It can drive during animation (see [Animation](#9-animation)). |
 
 To move anything, drag it. This works with Select or any object tool. Lines that start or end exactly on a player (or puck) move with it.
@@ -219,6 +220,24 @@ Choose **Select** in the toolbar, then tap an item. It gets a dashed orange outl
 - Player: role, team, number
 - Net: **⟲ / ⟳ Rotate** (45° steps)
 - All objects: **Duplicate**, **Delete**
+
+### Color tool (🎨 Color)
+Recolor lines quickly:
+1. Tap **Color** in the toolbar.
+2. Pick a color, or tap the rainbow circle for any color.
+3. Tap any line (or text) on the rink to paint it. Keep tapping to paint more.
+
+### Transform tool (⟳ Transform)
+Tap **Transform**, choose a mode in the options bar, then tap an item and drag on the rink:
+
+| Mode | What dragging does |
+|---|---|
+| **✥ Move** | Moves the item |
+| **⟳ Rotate** | Turns the item around its center. Objects snap to 45° steps when close. Works on nets, resurfacers, cones, text, and lines. |
+| **⤢ Scale** | Drag away from the center to make it bigger, toward it to make it smaller (30%–300%) |
+| **━ Line width** | Drag up for a thicker line, down for thinner (lines only) |
+
+After tapping an item, a slider in the options bar sets the exact angle, size, or width, and **Reset** puts it back. Everything can be undone.
 
 ### Undo and other tools
 - **Undo / Redo** in the toolbar keep up to 150 changes per drill. The history resets when you switch drills.
