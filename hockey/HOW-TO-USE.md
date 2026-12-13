@@ -122,11 +122,14 @@ Put a team mark in the center faceoff circle with **⋯ → Settings → Center 
 | Choice | What shows |
 |---|---|
 | **None** | Plain center ice |
-| **Round crest** | Your team name curved around crossed sticks and a puck. Type the name in **Name on crest** (up to 18 letters). |
+| **Round crest** | Your team name curved around crossed sticks and a puck |
 | **Shield** | Up to 3 initials on a shield. Type them in **Initials**. |
+| **Star badge** | A star with your team name on a ribbon |
+| **Sticks & ribbon** | Crossed sticks and a puck behind a team-name banner |
 | **My image** | A logo you upload |
 
-- Round crest and Shield use **Team A's color**, set under **Teams** in Settings.
+- For Round crest, Star badge, and Sticks & ribbon, type the name in **Team name** (up to 18 letters). If it's blank, Team A's name is used.
+- **Colors:** pick a **Main color** and an **Accent color**. Tap a ready-made color, tap **A** to use Team A's color, or tap the rainbow circle to choose any color from the full color picker.
 - **Uploading a logo:** tap **My image** (or **Choose image…**), then pick a picture from Photos or Files. A PNG with a clear background looks best. The image is shrunk to a small size and **saved on that device**, so it stays after you close the app. Use **Change image…** or **Remove** anytime.
 - The logo stays upright when the rink turns sideways, and it appears on prints and saved images. In the Light gray style it is faded to save ink.
 - Uploaded logos are never sent to GitHub. Only use a logo you have permission to use, such as your own team's or club's. NHL team logos are trademarks and aren't included.
@@ -307,7 +310,7 @@ To get a PDF instead of paper:
 | **Team A / Team B** | Team names and colors |
 | **Rink style** | Tap a picture: **Classic**, **Arena ice**, **Whiteboard**, or **Light gray**. See [Rink styles](#rink-styles). |
 | **Print style** | Dropdown: the rink style used when printing or saving a PDF. **Same as rink style**, or pick one, for example plan in Arena ice but print in Light gray to save ink. |
-| **Center ice** | Tap a picture: **None**, **Round crest**, **Shield**, or **My image** (upload your own logo). See [Center ice](#center-ice). |
+| **Center ice** | Tap a picture: **None**, **Round crest**, **Shield**, **Star badge**, **Sticks & ribbon**, or **My image** (upload your own logo), with your own colors. See [Center ice](#center-ice). |
 | **Item size** | Small / Medium / Large players, pucks, cones, and lines. Large is easier to read on an iPhone. |
 | **Rink direction** | **Auto** (turn to fit the screen), **Always sideways**, or **Always up and down** |
 | **Show step numbers on lines** | Turns the circled step numbers on or off |

@@ -121,6 +121,11 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
 .rtile svg{width:100%;height:auto;display:block;border-radius:8px;margin-bottom:5px}
 .rtile.on{border-color:#2563eb;box-shadow:0 0 0 3px #bfdbfe}
 .cgrid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+.palette{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 10px}
+.palette .sw{width:30px;height:30px}
+.tsw{color:#fff;font-weight:800;font-size:13px;text-shadow:0 0 2px #000}
+.csw{position:relative;overflow:hidden;cursor:pointer;background:conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red)}
+.csw input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
 .rtile.on::after{content:'✓';position:absolute;top:4px;right:6px;background:#2563eb;color:#fff;width:20px;height:20px;border-radius:50%;font-size:12px;line-height:20px}
 .mcard input[type=password]{display:block;width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;margin:6px 0}
 #toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0f172a;color:#fff;padding:9px 16px;border-radius:20px;font-size:14px;z-index:80;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap}
@@ -347,8 +352,13 @@ let themeOverride=null;
 const TH=()=>RINK_STYLES[themeOverride||settings.rinkStyle]||RINK_STYLES.classic;
 const inkFix=c=>{ const T=TH(); return (T.ink&&(c==='#111827'||c==='#111'))?T.ink:c; };
 function centerInner(type,sfx){
-  const c=settings.center||{}, c1=teamColor('A'), c2='#0f172a', fg=textOn(c1);
-  if(type==='crest'){ const name=esc((c.text||settings.teams.A.name||'TEAM').toUpperCase().slice(0,18)); const fs=name.length>13?1.55:name.length>9?1.85:2.2;
+  const c=settings.center||{}, c1=c.c1||teamColor('A'), c2=c.c2||'#0f172a', fg=textOn(c1), fg2=textOn(c2);
+  const name=esc((c.text||settings.teams.A.name||'TEAM').toUpperCase().slice(0,18));
+  if(type==='star'){ const fs=name.length>12?1.5:name.length>9?1.8:2.2; let pts=''; for(let i=0;i<10;i++){ const r=i%2?2.2:5.2, a=i*Math.PI/5; pts+=`${R1(r*Math.sin(a))},${R1(-r*Math.cos(a)-1.4)} `; }
+    return `<circle r="11" fill="${c2}"/><circle r="9.6" fill="${c1}" stroke="#fff" stroke-width=".5"/><polygon points="${pts}" fill="${fg}"/><path d="M-11 4H11L9.5 6.2L11 8.4H-11L-9.5 6.2Z" fill="${c2}" stroke="#fff" stroke-width=".4"/><text y="7" font-family="Helvetica,Arial,sans-serif" font-weight="800" font-size="${fs}" fill="${fg2}" text-anchor="middle" letter-spacing=".2">${name}</text>`; }
+  if(type==='sticks'){ const fs=name.length>13?1.6:name.length>10?1.95:2.3;
+    return `<g stroke="${c2}" stroke-width="1.6" stroke-linecap="round" fill="none"><path d="M-8 -8L5 6l2.6 .4"/><path d="M8 -8L-5 6l-2.6 .4"/></g><g stroke="#fff" stroke-width=".7" stroke-linecap="round" fill="none"><path d="M-8 -8L5 6"/><path d="M8 -8L-5 6"/></g><ellipse cy="7.6" rx="2.4" ry=".9" fill="#111"/><path d="M-12 -2H12L10.3 .8L12 3.6H-12L-10.3 .8Z" fill="${c1}" stroke="${c2}" stroke-width=".5"/><text y="1.6" font-family="Helvetica,Arial,sans-serif" font-weight="800" font-size="${fs}" fill="${fg}" text-anchor="middle" letter-spacing=".2">${name}</text>`; }
+  if(type==='crest'){ const fs=name.length>13?1.55:name.length>9?1.85:2.2;
     return `<circle r="11" fill="#fff" stroke="${c2}" stroke-width=".9"/><circle r="9.3" fill="${c1}"/><path id="ca${sfx}" d="M-7.1 0A7.1 7.1 0 0 1 7.1 0" fill="none"/><text font-family="Helvetica,Arial,sans-serif" font-weight="800" font-size="${fs}" fill="${fg}" letter-spacing=".2"><textPath href="#ca${sfx}" startOffset="50%" text-anchor="middle">${name}</textPath></text><g stroke="${fg}" stroke-width=".9" stroke-linecap="round" fill="none"><path d="M-4.5 5.6L3 -2.4l1.6 -.4"/><path d="M4.5 5.6L-3 -2.4l-1.6 -.4"/></g><ellipse cy="5.7" rx="1.6" ry=".6" fill="#111"/>`; }
   if(type==='shield'){ const ini=esc((c.initials||(settings.teams.A.name||'T').split(/\s+/).map(w=>w[0]).join('')).toUpperCase().slice(0,3)); const fs=ini.length>2?5:ini.length>1?6.6:8;
     return `<path d="M0 -10.5L8.5 -7V1Q8.5 7.5 0 11Q-8.5 7.5 -8.5 1V-7Z" fill="${c2}" stroke="#fff" stroke-width=".7"/><path d="M0 -8.8L6.9 -6V1Q6.9 6.2 0 9.2Q-6.9 6.2 -6.9 1V-6Z" fill="${c1}"/><text y="${R1(fs*0.36)}" font-family="Helvetica,Arial,sans-serif" font-weight="900" font-size="${fs}" fill="${fg}" text-anchor="middle">${ini}</text>`; }
@@ -815,18 +825,29 @@ function rinkTilesH(){ const cur=settings.rinkStyle||'classic'; let h='';
   for(const [k,v] of Object.entries(RINK_STYLES)){ themeOverride=k; h+=`<button class="rtile ${k===cur?'on':''}" data-act="rinkStyle" data-v="${k}"><svg viewBox="-4 -4 208 93" style="background:${v.bg}">${rinkMarkup('t'+k,true)}</svg>${esc(v.name.replace(' (print-friendly)',''))}</button>`; }
   themeOverride=null; return h; }
 function centerTilesH(){ const cur=settings.center.type||'none';
-  const items=[['none','None'],['crest','Round crest'],['shield','Shield'],['image','My image']];
+  const items=[['none','None'],['crest','Round crest'],['shield','Shield'],['star','Star badge'],['sticks','Sticks & ribbon'],['image','My image']];
   return items.map(([k,l])=>{ let g=k==='none'?'':centerInner(k,'tile'+k); if(k==='image'&&!g) g='<text y="3" font-size="10" text-anchor="middle" fill="#94a3b8" font-family="Helvetica">＋</text>';
     return `<button class="rtile ${k===cur?'on':''}" data-act="centerType" data-v="${k}"><svg viewBox="-16 -16 32 32" style="background:#f8fbff"><circle r="15" fill="none" stroke="#0033a0" stroke-width=".4"/><line x1="0" y1="-16" x2="0" y2="16" stroke="#c8102e" stroke-width="1"/>${g}</svg>${l}</button>`; }).join(''); }
+const PALETTE=['#1d4ed8','#0ea5e9','#0f766e','#16a34a','#ca8a04','#ea580c','#dc2626','#7f1d1d','#7c3aed','#0f172a','#64748b','#ffffff'];
+function colorRowH(k,label,cur,teamOpt){
+  const isPreset=v=>PALETTE.includes(v);
+  let h=`<div class="mlab">${label}</div><div class="palette">`;
+  if(teamOpt) h+=`<button class="sw tsw ${!cur?'on':''}" data-act="cColor" data-k="${k}" data-v="" style="background:${teamColor('A')}" title="Team A color">A</button>`;
+  h+=PALETTE.map(v=>`<button class="sw ${cur===v?'on':''}" data-act="cColor" data-k="${k}" data-v="${v}" style="background:${v}" aria-label="${v}"></button>`).join('');
+  const custom=cur&&!isPreset(cur);
+  h+=`<label class="sw csw ${custom?'on':''}" title="Pick any color"${custom?` style="background:${cur}"`:''}><input type="color" data-k="${k}" value="${cur||teamColor('A')}"></label></div>`;
+  return h; }
 function renderCenterBox(){ const box=$('#centerBox'); if(!box) return; const c=settings.center; let h='';
-  if(c.type==='crest') h=`<label class="fld">Name on crest<input id="cText" maxlength="18" placeholder="${esc(settings.teams.A.name)}" value="${esc(c.text)}"></label>`;
+  if(c.type==='crest'||c.type==='star'||c.type==='sticks') h=`<label class="fld">Team name<input id="cText" maxlength="18" placeholder="${esc(settings.teams.A.name)}" value="${esc(c.text)}"></label>`;
   else if(c.type==='shield') h=`<label class="fld">Initials (up to 3)<input id="cInit" maxlength="3" placeholder="${esc((settings.teams.A.name||'').split(/\s+/).map(w=>w[0]).join('').toUpperCase().slice(0,3))}" value="${esc(c.initials)}"></label>`;
   else if(c.type==='image') h=`<div class="row" style="justify-content:flex-start;align-items:center">${c.image?`<img src="${c.image}" alt="" style="width:64px;height:64px;object-fit:contain;border:1px solid #e2e8f0;border-radius:10px;background:#f8fbff">`:''}<button class="btn" data-act="pickLogo">${c.image?'Change image…':'Choose image…'}</button>${c.image?'<button class="btn danger" data-act="removeLogo">Remove</button>':''}</div><p class="note">PNG with a clear background looks best. The image is resized and saved on this device only. Use a logo you have permission to use.</p>`;
-  if(c.type==='crest'||c.type==='shield') h+=`<p class="note">Uses Team A's color.</p>`;
+  if(c.type&&c.type!=='none'&&c.type!=='image') h+=colorRowH('c1','Main color',c.c1,true)+colorRowH('c2','Accent color',c.c2||'#0f172a',false);
   box.innerHTML=h;
   const upd=()=>{ $('#centerTiles').innerHTML=centerTilesH(); saveSettings(); renderRink(); };
   const t=$('#cText'); if(t) t.addEventListener('input',()=>{ c.text=t.value; upd(); });
   const i=$('#cInit'); if(i) i.addEventListener('input',()=>{ c.initials=i.value; upd(); });
+  box.querySelectorAll('input[type=color]').forEach(inp=>inp.addEventListener('input',()=>{ c[inp.dataset.k]=inp.value; upd(); inp.closest('.palette').querySelectorAll('.sw').forEach(x=>x.classList.remove('on')); inp.parentElement.classList.add('on'); inp.parentElement.style.background=inp.value; }));
+  box.querySelectorAll('input[type=color]').forEach(inp=>inp.addEventListener('change',()=>renderCenterBox()));
 }
 function renderPwBox(){
   const box=$('#pwBox'); if(!box) return;
@@ -888,6 +909,7 @@ const ACT={
   rinkStyle:b=>{ settings.rinkStyle=b.dataset.v; saveSettings(); renderRink(); refresh(); const t=$('#rinkTiles'); if(t) t.innerHTML=rinkTilesH(); },
   centerType:b=>{ settings.center.type=b.dataset.v; saveSettings(); renderRink(); $('#centerTiles').innerHTML=centerTilesH(); renderCenterBox(); if(b.dataset.v==='image'&&!settings.center.image) $('#logoIn').click(); },
   pickLogo:()=>$('#logoIn').click(),
+  cColor:b=>{ settings.center[b.dataset.k]=b.dataset.v||null; saveSettings(); renderRink(); $('#centerTiles').innerHTML=centerTilesH(); renderCenterBox(); },
   removeLogo:()=>{ settings.center.image=null; saveSettings(); renderRink(); $('#centerTiles').innerHTML=centerTilesH(); renderCenterBox(); },
   settings:openSettings, help:openHelp, closeModal,
   lock:lockNow, unlock:askPassword,
