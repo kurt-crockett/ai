@@ -255,7 +255,8 @@ for (const dev of DEVICES) {
       const g = gists.get(m[1]); if (!g) return json(404, {});
       if (req.method() === 'PATCH') { const b = JSON.parse(req.postData()); g.content = b.files[g.name].content; }
       const et = tag(g.content);
-      if (req.method() === 'GET' && req.headers()['if-none-match'] === et) return json(304, null, { ETag: et });
+      // Playwright can't answer 304 in WebKit, so there an unchanged gist comes back in full (the app handles both).
+      if (BROWSER !== 'webkit' && req.method() === 'GET' && req.headers()['if-none-match'] === et) return json(304, null, { ETag: et });
       return json(200, { id: m[1], files: { [g.name]: { content: g.content, truncated: false } } }, { ETag: et });
     };
     const ctxA = await browser.newContext({ viewport: { width: 1200, height: 800 } }), ctxB = await browser.newContext({ viewport: { width: 1200, height: 800 } });
