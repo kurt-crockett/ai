@@ -444,6 +444,11 @@ function parseCard(txt){
 
 /* ---------- card-style line: pattern, (description), dots, X/C points ---------- */
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function printed(h){
+  const base=h.nset&&h.nset.length?h.nset[0]:1,pd=h.pset&&h.pset.length?h.pset[0]:1,qd=(h.qset&&h.qset.length?h.qset:NUMS).find(v=>v!==pd)||2;
+  const show=g=>{let t=[...g.body].map(c=>/[a-i]/.test(c)?String(base+c.charCodeAt(0)-97):c==='p'?String(pd):c==='q'?String(qd):c==='w'?'N':c==='y'?'D':c.toUpperCase());if(/[pq]/.test(g.body)&&t.every(x=>/\d/.test(x)))t.sort((a,b)=>a-b);return t.join('')};
+  return h.alts.map(a=>a.groups.map(show).join(' ')).join(' -or- ');
+}
 function cardLine(h){
   const col={'1':'g','2':'r','3':'n'},base=h.nset&&h.nset.length?h.nset[0]:1;
   const pd=h.pset&&h.pset.length?h.pset[0]:1,qd=(h.qset&&h.qset.length?h.qset:NUMS).find(v=>v!==pd)||2;
@@ -711,7 +716,7 @@ function bFillSelects(){
   $('bsec').innerHTML=secs.map(s=>`<option>${esc(s)}</option>`).join('')+'<option value="__new">New section…</option>';
   if(secs.includes(cur)||cur==='__new')$('bsec').value=cur;
   bShowPage();
-  $('bedit').innerHTML='<option value="-1">New hand</option>'+card.hands.map((h,i)=>`<option value="${i}">${esc(h.sec||'Hands')} · ${esc(h.name)}</option>`).join('');
+  $('bedit').innerHTML='<option value="-1">New hand</option>'+card.hands.map((h,i)=>`<option value="${i}">${esc(h.sec||'Hands')} - ${h.row} - ${esc(printed(h))}</option>`).join('');
   $('bedit').value=String(B.edit);
 }
 function bReset(keepSec){B.chips=[];B.sel=-1;B.edit=-1;B.del=false;['bname','bprint','bdesc','bp','bq','bncustom'].forEach(id=>$(id).value='');$('bn').value='';$('bncustomwrap').hidden=true;$('bpts').value=25;setConc(false);
