@@ -138,7 +138,7 @@ body:not(.admin) .admin-only{display:none!important}
 .ddrow.on{background:light-dark(#fff3d6,#3a2f14);font-weight:700}.ddrow.new{color:var(--okc);font-weight:700}
 .ddrow:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
 .bpghint{align-self:end;margin:0 0 10px;flex:1 1 180px}
-.bchips{display:flex;flex-wrap:wrap;gap:8px;min-height:44px}
+.bchips{display:flex;flex-wrap:wrap;gap:8px}.bchips:empty{display:none}
 .chip{min-height:44px;padding:0 14px;font-size:20px;font-weight:800;letter-spacing:.04em;border-radius:10px;border:2px solid var(--line);background:#fbfaf5}
 .chip.g{color:#178a3a}.chip.r{color:#c8261a}.chip.b{color:#1d4fb8}.chip.n{color:#16213f}
 .chip.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.chip.bad{border-style:dashed;border-color:var(--acc)}
@@ -301,6 +301,8 @@ body:not(.admin) .admin-only{display:none!important}
 #lmatch{min-height:1.4em;margin:2px 0 0;font-size:14px;font-weight:600;color:var(--mut)}#lmatch.ok{color:var(--okc)}
 #lock .shead h3{text-align:center;padding-left:54px}
 #lerr:empty,#lmatch:empty{min-height:0;margin:0}
+.guru{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.guru.talk{animation:gurubob .5s ease-in-out 5}@keyframes gurubob{50%{transform:scale(1.08) rotate(-3deg)}}
 .lguru{text-align:center;margin:2px 0 10px}.lguru img{display:block;margin:0 auto 8px;width:120px;height:120px;border-radius:27px;box-shadow:0 6px 16px -6px #0006}.lguru p{margin:0;font-weight:700;font-size:16px;color:var(--ink)}
 .lhelp{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);display:grid;gap:8px}.lhelp strong{font-size:15px}
 .lhelp a{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none}
@@ -322,8 +324,9 @@ body:not(.admin) .admin-only{display:none!important}
 #lockcover .lhelp small{color:#cfe8da}
 #lockcover .lh-ic{background:#e8be46;color:#3c230a}
 </style>
+<audio id="gurusnd" preload="auto" src="mahjong_guru_voice.mp3" playsinline></audio>
 <div id="lockcover" hidden>
-  <img src="mahjong_guru_128.png" alt="The Mahjong Guru">
+  <img class="guru" src="mahjong_guru_128.png" alt="The Mahjong Guru" draggable="false">
   <h2>Mahjong Hand Finder is Locked</h2>
   <p>See the Mahjong Guru for password.</p>
   <button id="lcunlock">Unlock</button>
@@ -336,7 +339,7 @@ body:not(.admin) .admin-only{display:none!important}
 <div id="lock" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="ltitle">
   <div class="mbox">
     <div class="shead"><h3 id="ltitle"></h3><button id="lclose" aria-label="Close">✕</button></div>
-    <div id="lguru" class="lguru" hidden><img src="mahjong_guru_128.png" alt="The Mahjong Guru" width="120" height="120"><p>See the Mahjong Guru for password.</p></div>
+    <div id="lguru" class="lguru" hidden><img class="guru" src="mahjong_guru_128.png" alt="The Mahjong Guru" width="120" height="120" draggable="false"><p>See the Mahjong Guru for password.</p></div>
     <p class="hint" id="lhint"></p>
     <form id="lform" autocomplete="off">
       <div class="lf"><label for="lpw">Password</label><input id="lpw" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
@@ -705,7 +708,7 @@ function bPattern(){
   return parts.map(p=>p.join(' ')).join(' -or- ')+opts;
 }
 function bRender(){
-  $('bchips').innerHTML=B.chips.map((c,i)=>c.or?'<span class="chipor">-or-</span>':`<button type="button" class="chip ${c.color||'n'} ${i===B.sel?'sel':''} ${/^[0-9FNEWSDRG]+$/.test(c.raw)?'':'bad'}" data-i="${i}">${esc(c.raw)}${c.mode!=='fixed'?`<small>${{any:'any',p:'changes',q:'2nd',y:'any D',w:'any wind'}[c.mode]}</small>`:''}</button>`).join('')||'<span class="bhint">Groups appear here as you type.</span>';
+  $('bchips').innerHTML=B.chips.map((c,i)=>c.or?'<span class="chipor">-or-</span>':`<button type="button" class="chip ${c.color||'n'} ${i===B.sel?'sel':''} ${/^[0-9FNEWSDRG]+$/.test(c.raw)?'':'bad'}" data-i="${i}">${esc(c.raw)}${c.mode!=='fixed'?`<small>${{any:'any',p:'changes',q:'2nd',y:'any D',w:'any wind'}[c.mode]}</small>`:''}</button>`).join('')||'';
   const c=B.chips[B.sel];const ed=$('bchipedit');ed.hidden=!c;
   if(c){
     const hasNum=/[1-9]/.test(c.raw),hasD=c.raw.includes('D'),hasW=/[NEWS]/.test(c.raw);
@@ -728,6 +731,9 @@ function ddRender(){const v=$('bsec').value,seen=new Set(),secs=card.secs.filter
   $('ddname').textContent=v==='__new'?'＋ New section…':v;$('ddpage').textContent=v==='__new'||!v?'':'Page '+secPage(v);
   $('ddlist').innerHTML='<div class="ddhead" aria-hidden="true"><span>Section</span><span>Page</span></div>'+secs.map(s=>`<button type="button" role="option" aria-selected="${s.name===v}" class="ddrow ${s.name===v?'on':''}" data-v="${esc(s.name)}"><span>${esc(s.name)}</span><span>${s.page}</span></button>`).join('')+`<button type="button" role="option" aria-selected="${v==='__new'}" class="ddrow new ${v==='__new'?'on':''}" data-v="__new"><span>＋ New section…</span><span></span></button>`}
 function ddOpen(on){$('ddlist').hidden=!on;$('ddbtn').setAttribute('aria-expanded',String(on));if(on){const c=$('ddlist').querySelector('.on')||$('ddlist').querySelector('.ddrow');if(c)c.focus()}}
+document.querySelectorAll('img.guru').forEach(g=>{let last=0;
+  g.addEventListener('pointerup',e=>{const now=Date.now();if(now-last<400){last=0;e.preventDefault();const a=$('gurusnd');a.currentTime=0;a.play().catch(()=>{});g.classList.remove('talk');void g.offsetWidth;g.classList.add('talk')}else last=now});
+  g.addEventListener('dblclick',e=>e.preventDefault())});
 $('ddbtn').onclick=()=>ddOpen($('ddlist').hidden);
 $('ddlist').onclick=e=>{const r=e.target.closest('.ddrow');if(!r)return;$('bsec').value=r.dataset.v;ddOpen(false);$('ddbtn').focus();$('bsec').onchange()};
 $('ddlist').addEventListener('keydown',e=>{const rows=[...$('ddlist').querySelectorAll('.ddrow')],i=rows.indexOf(document.activeElement);
