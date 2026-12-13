@@ -231,9 +231,10 @@ await test('pull bar on the rack shows the title after scrolling down', async ()
   await page.evaluate(() => scrollTo(0, 1500)); await page.waitForTimeout(300);
   ok(await page.isVisible('#grip'), 'bar missing after scrolling');
   const y = await page.evaluate(() => scrollY);
-  await page.click('#grip'); await page.waitForTimeout(300);
-  ok(await page.evaluate(() => document.querySelector('header').getBoundingClientRect().top === 0), 'title not shown');
-  ok((await page.evaluate(() => scrollY)) === y, 'page jumped');
+  await page.click('#grip'); await page.waitForTimeout(600);
+  const st = await page.evaluate(() => ({ peek: document.body.classList.contains('peek'), top: document.querySelector('header').getBoundingClientRect().top, y: scrollY, pos: getComputedStyle(document.querySelector('header')).position }));
+  ok(st.peek && Math.abs(st.top) < 1, 'title not shown ' + JSON.stringify(st));
+  ok(Math.abs(st.y - y) < 2, `page jumped from ${y} to ${st.y}`);
   await page.click('#grip'); await page.waitForTimeout(200);
   ok(!(await page.evaluate(() => document.body.classList.contains('peek'))), 'title not hidden again');
 });

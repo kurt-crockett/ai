@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-build" content="20261213-1333">
+<meta name="app-build" content="20261213-1335">
 <meta name="theme-color" content="#0f5a3c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -539,13 +539,13 @@ let mode='rack',history=[],lastDisc=store.get('mj.lastdisc')||'';
 const $=id=>document.getElementById(id);
 
 /* Pull-down bar on the rack: when the title has scrolled away, pull (or tap) to show the title, gear and Admin button above the rack */
-const hdr=document.querySelector('header');let peekY=0;
+const hdr=document.querySelector('header');let peekY=0,peekT=0;
 function setPeek(on){if(on===document.body.classList.contains('peek'))return;const de=document.documentElement;de.style.overflowAnchor='none';requestAnimationFrame(()=>requestAnimationFrame(()=>{de.style.overflowAnchor=''}));
-  if(on){const h=hdr.offsetHeight;$('hph').style.height=h+'px';$('hph').hidden=false;document.documentElement.style.setProperty('--hh',h+'px');peekY=scrollY}
+  if(on){const h=hdr.offsetHeight;$('hph').style.height=h+'px';$('hph').hidden=false;document.documentElement.style.setProperty('--hh',h+'px');peekY=scrollY;peekT=Date.now()}
   else $('hph').hidden=true;
   document.body.classList.toggle('peek',on);$('grip').setAttribute('aria-expanded',String(on));$('grip').setAttribute('aria-label',on?'Hide the title and settings':'Show the title and settings')}
 new IntersectionObserver(es=>{const vis=es[0].isIntersecting;if(document.body.classList.contains('peek'))return;$('grip').hidden=vis},{threshold:0}).observe(hdr);
-addEventListener('scroll',()=>{if(!document.body.classList.contains('peek'))return;if(scrollY<5||Math.abs(scrollY-peekY)>80)setPeek(false)},{passive:true});
+addEventListener('scroll',()=>{if(!document.body.classList.contains('peek'))return;if(Date.now()-peekT<500){peekY=scrollY;return}if(scrollY<5||Math.abs(scrollY-peekY)>80)setPeek(false)},{passive:true});
 {let y0=null,moved=false;const g=$('grip');
   g.addEventListener('pointerdown',e=>{y0=e.clientY;moved=false;g.setPointerCapture(e.pointerId)});
   g.addEventListener('pointermove',e=>{if(y0===null)return;const dy=e.clientY-y0;if(Math.abs(dy)>8)moved=true;if(dy>24){setPeek(true);y0=null}else if(dy<-24){setPeek(false);y0=null}});
