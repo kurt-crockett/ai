@@ -124,6 +124,9 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
 .mcard{background:#fff;border-radius:14px;max-width:470px;width:100%;max-height:90vh;overflow:auto;padding:16px 18px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
 .mcard h3{margin:0 0 10px}
 .mcard.settings{height:min(680px,90vh);display:flex;flex-direction:column;padding-bottom:12px}
+.shead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--line);flex:0 0 auto}
+.shead h3{margin:0;font-size:17px;color:#475569;font-weight:600}
+.shead svg{flex:0 0 auto;max-width:60%;height:auto}
 .stabs{display:flex;gap:4px;background:#f1f5f9;border-radius:10px;padding:3px;margin:0 0 10px;flex:0 0 auto}
 .stabs button{flex:1;border:0;background:none;padding:7px 2px;border-radius:8px;font-weight:700;font-size:12.5px;color:#475569;display:flex;flex-direction:column;align-items:center;gap:2px;white-space:nowrap}
 .stabs button span{font-size:17px}
@@ -1017,7 +1020,7 @@ function setTab(id){ lastTab=id; try{ localStorage.setItem('hockeyPlanner.tab',i
 function openSettings(tab){
   if(typeof tab==='string') lastTab=tab; if(!STABS.some(x=>x[0]===lastTab)) lastTab='teams';
   const t=settings.teams;
-  openModal(`<h3>Settings</h3><div class="stabs">${STABS.map(([id,ic,l])=>`<button data-act="stab" data-v="${id}"><span>${ic}</span>${l}</button>`).join('')}</div><div class="sbody">
+  openModal(`<div class="shead">${logoSVG(false,46)}<h3>Settings</h3></div><div class="stabs">${STABS.map(([id,ic,l])=>`<button data-act="stab" data-v="${id}"><span>${ic}</span>${l}</button>`).join('')}</div><div class="sbody">
   <div class="pane" data-tab="teams"><p class="note" style="margin-top:0">Team colors are used for players. Team A's color is also the default center ice color.</p><div class="mgrid">
    <span>Team A</span><input type="text" id="sAn" value="${esc(t.A.name)}" maxlength="20"><input type="color" id="sAc" value="${t.A.color}">
    <span>Team B</span><input type="text" id="sBn" value="${esc(t.B.name)}" maxlength="20"><input type="color" id="sBc" value="${t.B.color}">
