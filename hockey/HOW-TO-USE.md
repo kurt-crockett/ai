@@ -253,6 +253,12 @@ Tap **Transform**, choose a mode in the options bar, then tap an item and drag o
 
 After tapping an item, a slider in the options bar sets the exact angle, size, or width, and **Reset** puts it back. Everything can be undone.
 
+### Select several things at once
+With **Select** chosen, press on an empty part of the rink and drag to draw a rectangle. Everything fully inside it is selected (dashed orange outlines).
+- Tap the **🗑 Delete** button (in the toolbar or the options bar) to delete them all, or press Delete on a Mac.
+- Drag any selected item to move the whole group.
+- **Clear selection**, or tap an empty spot, to deselect. Undo brings back anything deleted.
+
 ### Undo and other tools
 - **Undo / Redo** in the toolbar keep up to 150 changes per drill. The history resets when you switch drills.
 - **Delete** in the toolbar removes whatever is selected.
@@ -328,7 +334,7 @@ Back up now and then with **Export all plans**, saved to iCloud Drive or your Ma
 ### Snapshot bar (PNG, PDF, Erase)
 The bar just above the animation controls holds:
 - **⬇︎ PNG** and **⬇︎ PDF**: download a letter-size page of the current drill with the **Center Line Ice** logo at the top right, the drill's **name** as the title with a navy rule, the rink drawing, and a **Description** section with the drill's **notes**, plus the plan name, date, and minutes at the bottom. Set the name and notes in the Plans panel (☰ → This drill).
-- **⌫ Erase drawing**: removes all the lines (players and objects stay). Tap **Undo** to bring them back.
+- **⌫ Erase drawing**: clears the whole drill: players, objects, and lines. It only appears once something is on the rink. Tap **Undo** to bring everything back.
 
 **Snapshots at different stages:** download a PNG or PDF, keep drawing, and download again. You can also pause the animation partway through (or use **Step ▸**): the snapshot shows the players where they are at that moment and adds "Step 2 of 3" by the title, and the file name ends in -step2.
 
