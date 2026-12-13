@@ -59,6 +59,7 @@ The **Call helper** needs **Dead tiles**: turning the call helper on also turns 
 
 - **Best 3 to pass** – for the Charleston. The app tries taking out each tile and suggests the 3 that hurt your top hands least. It never suggests a joker and prefers to keep tiles in pairs and singles.
 - **Safe to pass or discard** – tiles none of your top 3 hands use.
+- The tiles in both lists are the same size as your rack tiles. **Tap one to take it off your rack** as you pass or discard it; Undo puts it back. The suggestions update after each tap.
 - **Last discard** (call helper) – after you tap a discard in Dead tiles mode, a box says:
   - **Call it** – it completes a group of 3 or more for one of your top exposed (X) hands. **I called it** moves the tile to your rack.
   - **Call it for Mahjong!** – it finishes a hand.

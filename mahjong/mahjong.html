@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-build" content="20261213-1254">
+<meta name="app-build" content="20261213-1305">
 <meta name="theme-color" content="#0f5a3c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -44,8 +44,8 @@ header h1{font-size:clamp(28px,8vw,44px);font-weight:800}header .hwrap p{padding
 body.big{font-size:19px}body.big .t b{font-size:26px}body.big .t i{font-size:12px}
 body.big .picker .prow{grid-template-columns:repeat(5,minmax(0,1fr));max-width:520px}body.big .picker .t b{font-size:clamp(22px,7vw,32px)}body.big .picker .t i{font-size:clamp(10px,3vw,13px)}
 body.big .rack .t b{font-size:clamp(22px,6.4vw,30px)}body.big .rack .t i{font-size:clamp(9px,2.6vw,12px)}
-body.big .pat .t,body.big .pass .t,body.big .need .t,body.big .deadbox .t{width:clamp(30px,8.6vw,40px)}body.big .pat .t b,body.big .pass .t b,body.big .need .t b,body.big .deadbox .t b{font-size:clamp(17px,4.9vw,21px)}
-body.big .pat .t i,body.big .pass .t i,body.big .need .t i,body.big .deadbox .t i{font-size:clamp(8px,2.3vw,10px)}
+body.big .pat .t,body.big .need .t,body.big .deadbox .t{width:clamp(30px,8.6vw,40px)}body.big .pat .t b,body.big .need .t b,body.big .deadbox .t b{font-size:clamp(17px,4.9vw,21px)}
+body.big .pat .t i,body.big .need .t i,body.big .deadbox .t i{font-size:clamp(8px,2.3vw,10px)}
 body.big .cl{font-size:clamp(18px,5.2vw,22px)}body.big .hint,body.big .leg,body.big .meta{font-size:16px}body.big .hand .nm{font-size:20px}
 header p{margin:6px 0 0;color:#bfe0cc;max-width:60ch;font-size:clamp(15px,4vw,17px)}
 .dock{position:sticky;top:0;z-index:5;background:var(--felt);color:#fff;padding:8px 0 10px;padding-top:max(8px,env(safe-area-inset-top));box-shadow:0 6px 12px -8px #0008}
@@ -122,7 +122,11 @@ header p{margin:6px 0 0;color:#bfe0cc;max-width:60ch;font-size:clamp(15px,4vw,17
 .hand .away.win{color:#fff;background:var(--acc)}
 .pat{display:flex;flex-wrap:wrap;gap:8px 9px;margin-top:10px}
 .grp{display:flex;gap:2px}
-.pat .t,.pass .t{width:clamp(23px,6.6vw,32px);box-shadow:0 2px 0 #cfc3a2}.pat .t b,.pass .t b{font-size:clamp(13px,3.8vw,17px)}.pat .t i,.pass .t i{font-size:clamp(6.5px,1.8vw,8.5px);margin-top:2px}
+.pat .t{width:clamp(23px,6.6vw,32px);box-shadow:0 2px 0 #cfc3a2}.pat .t b{font-size:clamp(13px,3.8vw,17px)}.pat .t i{font-size:clamp(6.5px,1.8vw,8.5px);margin-top:2px}
+/* pass tiles: same size as the rack tiles (--tw is measured from the rack), tap to take off the rack */
+.pass .t{width:var(--tw,46px);cursor:pointer}.pass .t b{font-size:clamp(15px,4.6vw,24px)}.pass .t i{font-size:clamp(8px,2.1vw,11px)}
+body.big .pass .t b{font-size:clamp(22px,6.4vw,30px)}body.big .pass .t i{font-size:clamp(9px,2.6vw,12px)}
+.pass .t:active{transform:translateY(2px)}.pass .taphint{font-size:13px;color:var(--mut);margin:6px 0 0}
 @media(max-width:600px){.hand .away{font-size:18px}.hand{padding:12px}#more{width:100%}}
 .pat .t.no{opacity:.32}
 .pat .t.jk::after{content:"J";position:absolute;top:-6px;right:-5px;background:var(--jok);color:#fff;font-size:10px;font-weight:800;width:15px;height:15px;border-radius:8px;display:grid;place-items:center}
@@ -526,6 +530,9 @@ let jx=[];try{jx=JSON.parse(store.get('mj.jx')||'[]').filter(t=>ORDER.includes(t
 let mode='rack',history=[],lastDisc=store.get('mj.lastdisc')||'';
 const $=id=>document.getElementById(id);
 
+function measureTile(){const r=$('rack');if(!r)return;const cs=getComputedStyle(r),cols=cs.gridTemplateColumns.split(' ').length||7,gap=parseFloat(cs.columnGap)||5;
+  const w=(r.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-gap*(cols-1))/cols;if(w>0)document.documentElement.style.setProperty('--tw',w.toFixed(1)+'px')}
+addEventListener('resize',()=>measureTile());
 function sortT(a){a.sort((x,y)=>ORDER.indexOf(x)-ORDER.indexOf(y))}
 function sortHand(){sortT(hand)}
 function counts(arr){const o={};arr.forEach(t=>o[t]=(o[t]||0)+1);return o}
@@ -544,7 +551,7 @@ function renderRack(){
   $('jx').innerHTML=jx.length?jx.map((t,i)=>tile(t,'',`role="button" tabindex="0" data-i="${i}" aria-label="Remove joker for ${t}"`)).join(''):'<span class="none">None yet. When another player exposes a group with a joker, tap the tile that joker stands for.</span>';
   store.set('mj.jx',JSON.stringify(jx));
   $('dead').innerHTML=dead.length?dead.map((t,i)=>tile(t,'',`role="button" tabindex="0" data-i="${i}" aria-label="Remove dead ${t}"`)).join(''):'<span class="none">None yet. Tap tiles below as they are discarded or exposed.</span>';
-  store.set('mj.hand',JSON.stringify(hand));store.set('mj.dead',JSON.stringify(dead));
+  store.set('mj.hand',JSON.stringify(hand));store.set('mj.dead',JSON.stringify(dead));measureTile();
   renderResults();
 }
 
@@ -674,7 +681,8 @@ function renderResults(){
   // Charleston: try taking out each tile and see how much further the top 5 live hands get; pass the 3 that hurt least
   const ch=F.pass3&&hand.length>=9&&live.length?charleston(live.slice(0,5),have):[];sortT(ch);
   const sortedPass=passUnique.sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b));
-  const passHTML=!F.pass3&&!F.safe?'':!F.safe?(ch.length===3?`<div class="pass"><strong>Best 3 to pass</strong> <span class="meta">(Charleston: least useful to your top hands)</span><div class="tiles">${ch.map(t=>tile(t)).join('')}</div></div>`:''):`<div class="pass">${ch.length===3?`<strong>Best 3 to pass</strong> <span class="meta">(Charleston: least useful to your top hands)</span><div class="tiles">${ch.map(t=>tile(t)).join('')}</div><div class="sub">`:'<div>'}<strong>Safe to pass or discard</strong> <span class="meta">(not used by any of your top 3 hands)</span><div class="tiles">${sortedPass.length?sortedPass.map(t=>tile(t)).join(''):'<span class="none">Every tile helps at least one of your top hands.</span>'}</div></div></div>`;
+  const pt=t=>tile(t,'',`role="button" tabindex="0" data-t="${t}" aria-label="Take ${tname(t)} off your rack"`),tapH='<p class="taphint">Tap a tile to take it off your rack. Undo puts it back.</p>';
+  const passHTML=!F.pass3&&!F.safe?'':!F.safe?(ch.length===3?`<div class="pass"><strong>Best 3 to pass</strong> <span class="meta">(Charleston: least useful to your top hands)</span><div class="tiles">${ch.map(pt).join('')}</div>${tapH}</div>`:''):`<div class="pass">${ch.length===3?`<strong>Best 3 to pass</strong> <span class="meta">(Charleston: least useful to your top hands)</span><div class="tiles">${ch.map(pt).join('')}</div><div class="sub">`:'<div>'}<strong>Safe to pass or discard</strong> <span class="meta">(not used by any of your top 3 hands)</span><div class="tiles">${sortedPass.length?sortedPass.map(pt).join(''):'<span class="none">Every tile helps at least one of your top hands.</span>'}</div></div>${tapH}</div>`;
   // call helper: should I call the last discard?
   let callHTML='';
   if(!F.call||!F.dead);
@@ -710,6 +718,8 @@ function renderResults(){
     const ci=$('callit');if(ci)ci.onclick=()=>{const t=lastDisc;snap();const k=dead.lastIndexOf(t);if(k>=0)dead.splice(k,1);hand.push(t);setDisc('');renderRack();
       $('phint').textContent=`Moved ${tname(t)} to your rack. Expose the group, then discard a tile and take it off your rack.`};
     el.querySelectorAll('.swapit').forEach(b=>b.onclick=()=>{const t=b.dataset.t;snap();hand.splice(hand.indexOf(t),1);hand.push('J');jx.splice(jx.indexOf(t),1);dead.push(t);renderRack()});
+    const takeOff=b=>{const t=b.dataset.t,k=hand.indexOf(t);if(k<0)return;snap();hand.splice(k,1);renderRack()};
+    el.querySelectorAll('.pass .t[data-t]').forEach(b=>{b.onclick=()=>takeOff(b);b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();takeOff(b)}}});
     const mb=$('more');if(mb)mb.onclick=()=>show(ranked.length)};
   show(8);
 }

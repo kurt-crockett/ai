@@ -105,6 +105,16 @@ await test('Charleston suggests 3 tiles and never a joker', async () => {
   ok(!t.some(x => x.includes('Joker')), 'suggested a joker');
 });
 
+await test('pass tiles are rack size and tapping one takes it off the rack', async () => {
+  const w = sel => page.evaluate(s => document.querySelector(s).getBoundingClientRect().width, sel);
+  ok(Math.abs((await w('#rack .t')) - (await w('.pass .t'))) < 1, 'pass tile is not rack size');
+  const n = await page.$$eval('#rack .t', l => l.length);
+  await page.click('.pass .t');
+  ok((await page.$$eval('#rack .t', l => l.length)) === n - 1, 'tile not removed');
+  await page.click('#undo');
+  ok((await page.$$eval('#rack .t', l => l.length)) === n, 'undo did not put it back');
+});
+
 await test('dead tiles mark a hand Dead when its pair can no longer be made', async () => {
   await page.click('#newgame');
   await add(page, ['2B', '2B', '0', '6B', '2C', '2C', '2C', '2C', '6D', '6D', '6D', '6D', 'N', 'J']);
