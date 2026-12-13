@@ -83,6 +83,41 @@ Upload the `mahjong_hands.json` you downloaded to the `ai/mahjong` folder on Git
 
 After a minute or two, everyone gets the new card the next time they open the app. A phone that already saved an older card may need a reload.
 
+
+---
+
+## 5. Changing the passwords
+
+There are two passwords:
+
+| Password | Used for |
+|---|---|
+| **App (card) password** | What players type on the **This App is Locked** screen |
+| **Admin password** | The hidden admin mode (tap the title 5 times) |
+
+### Change the app (card) password
+
+There's no change-password button. You make a new locked file with the new password:
+
+1. Open the app and unlock it with the **current** password, so your hands are loaded.
+2. Tap the title **5 times** to sign in to admin mode.
+3. Open **Edit hands** and tap **Lock with password**.
+4. Type the **new** password twice (**Lock** turns on when they match), then tap **Lock**.
+5. Tap **Copy locked JSON** or **Download file**.
+6. Publish it as the new `mahjong_hands.json` (see section 4).
+
+After a minute or two, the app asks for the new password. Anyone who already unlocked it keeps going until they close the app; next time they'll need the new one. **Tell your players the new password.**
+
+### Change the admin password
+
+1. Sign in to admin mode with your current admin password.
+2. Tap **Change admin password** in the Admin mode bar and type the new one twice.
+3. Publish it the same way: **Lock with password**, then publish the file (section 4).
+
+The admin password is stored inside the card file, so it changes everywhere once the file is updated.
+
+> **Changing both?** Change the admin password first. Then one **Lock with password** and one publish update both together.
+
 ---
 
 ## Quick checklist
