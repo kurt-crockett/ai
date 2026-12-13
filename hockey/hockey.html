@@ -211,7 +211,7 @@ const RED='#c8102e', BLUE='#0033a0';
 const FONT='font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="700" text-anchor="middle" dy=".36em"';
 const OBJ_NAMES={player:'Player',coach:'Coach',puck:'Puck',pucks:'Pucks',cone:'Cone',net:'Net'};
 const ORDER={net:0,cone:1,pucks:2,player:3,coach:3,puck:4};
-const DEF_SETTINGS={teams:{A:{name:'Team A',color:'#1d4ed8'},B:{name:'Team B',color:'#dc2626'}},size:1,orient:'auto',showSteps:true,pwHash:null};
+const DEF_SETTINGS={teams:{A:{name:'Team A',color:'#1d4ed8'},B:{name:'Team B',color:'#dc2626'}},size:1,orient:'auto',showSteps:true,pwHash:null,rinkStyle:'classic',printStyle:'same'};
 
 /* ================= helpers ================= */
 const $=s=>document.querySelector(s);
@@ -329,32 +329,47 @@ function rdp(pts,eps){ if(pts.length<3) return pts; let dm=0, idx=0; const a=pts
 
 /* ================= drawing markup ================= */
 function netInner(){ return `<path d="M0 -3H-2.4Q-3.4 -3 -3.4 -2V2Q-3.4 3 -2.4 3H0" fill="#e2e8f0" stroke="${RED}" stroke-width=".35"/><path d="M-.85 -2.9V2.9M-1.7 -2.9V2.9M-2.55 -2.9V2.9M-.1 -1.5H-3.3M-.1 0H-3.3M-.1 1.5H-3.3" stroke="#94a3b8" stroke-width=".08"/><circle cy="-3" r=".3" fill="${RED}"/><circle cy="3" r=".3" fill="${RED}"/>`; }
+const RINK_STYLES={
+ classic:{name:'Classic',bg:'#dfe6ee',ice:'#fbfdff',board:'#334155',bw:.7,red:'#c8102e',blue:'#0033a0',th:.17,crease:'#a9d8f5'},
+ arena:{name:'Arena ice',bg:'#1f2937',ice:'grad',board:'#e5e7eb',bw:1.6,kick:'#f2c94c',red:'#d1112b',blue:'#0a3fb0',th:.22,crease:'#8fcdf3',arena:true},
+ whiteboard:{name:'Whiteboard',bg:'#cbd5e1',ice:'#ffffff',board:'#94a3b8',bw:.9,red:'#e06b7a',blue:'#6f8fd6',th:.28,crease:'#dbeafe',frame:true},
+ night:{name:'Night mode',bg:'#020617',ice:'#0b1530',board:'#38bdf8',bw:.6,red:'#fb7185',blue:'#60a5fa',th:.25,crease:'#1e3a5f',dark:true,ink:'#f1f5f9'},
+ chalk:{name:'Chalkboard',bg:'#3f2a1a',ice:'#23412f',board:'#e7e5e4',bw:.8,red:'#fca5a5',blue:'#bfdbfe',th:.3,crease:'#2f5a42',dark:true,ink:'#f5f5f4',chalk:true},
+ print:{name:'Light gray (print-friendly)',bg:'#e5e7eb',ice:'#ffffff',board:'#9ca3af',bw:.6,red:'#d1d5db',blue:'#cbd5e1',th:.17,crease:'#f3f4f6',thick:'#d1d5db'}
+};
+let themeOverride=null;
+const TH=()=>RINK_STYLES[themeOverride||settings.rinkStyle]||RINK_STYLES.classic;
+const inkFix=c=>{ const T=TH(); return (T.ink&&(c==='#111827'||c==='#111'))?T.ink:c; };
 function rinkMarkup(sfx,nets){
-  const th=0.17, L=(x1,y1,x2,y2,c=RED)=>`<line x1="${R1(x1)}" y1="${R1(y1)}" x2="${R1(x2)}" y2="${R1(y2)}" stroke="${c}" stroke-width="${th}"/>`;
-  let s=`<defs><clipPath id="rc${sfx}"><rect x="0" y="0" width="200" height="85" rx="28" ry="28"/></clipPath></defs>`;
-  s+=`<rect x="0" y="0" width="200" height="85" rx="28" ry="28" fill="#fbfdff"/><g clip-path="url(#rc${sfx})">`;
+  const T=TH(), th=T.th, R=T.red, B=T.blue, L=(x1,y1,x2,y2,c=R)=>`<line x1="${R1(x1)}" y1="${R1(y1)}" x2="${R1(x2)}" y2="${R1(y2)}" stroke="${c}" stroke-width="${th}"/>`;
+  let s=`<defs><clipPath id="rc${sfx}"><rect x="0" y="0" width="200" height="85" rx="28" ry="28"/></clipPath><radialGradient id="ig${sfx}" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#eef6fb"/><stop offset="1" stop-color="#dbe9f3"/></radialGradient><filter id="cf${sfx}"><feTurbulence baseFrequency="2" numOctaves="1" seed="3"/><feDisplacementMap in="SourceGraphic" scale=".35"/></filter></defs>`;
+  if(T.frame) s+=`<rect x="-3" y="-3" width="206" height="91" rx="2" fill="#f8fafc" stroke="#a1a1aa" stroke-width="1.4"/>`;
+  if(T.arena){ s+=`<rect x="-4" y="-4" width="208" height="93" rx="31" fill="#374151"/><rect x="66" y="-2.6" width="22" height="2.2" rx=".4" fill="#1e3a8a"/><rect x="112" y="-2.6" width="22" height="2.2" rx=".4" fill="#1e3a8a"/><rect x="90" y="85.4" width="8" height="2.2" rx=".4" fill="#7f1d1d"/><rect x="102" y="85.4" width="8" height="2.2" rx=".4" fill="#7f1d1d"/>`; }
+  s+=`<rect x="0" y="0" width="200" height="85" rx="28" ry="28" fill="${T.ice==='grad'?`url(#ig${sfx})`:T.ice}"/><g clip-path="url(#rc${sfx})"${T.chalk?` filter="url(#cf${sfx})"`:''}>`;
   s+=L(11,31.5,0,28.5)+L(11,53.5,0,56.5)+L(189,31.5,200,28.5)+L(189,53.5,200,56.5);
   s+=L(11,0,11,85)+L(189,0,189,85);
-  s+=`<rect x="74.5" y="0" width="1" height="85" fill="${BLUE}"/><rect x="124.5" y="0" width="1" height="85" fill="${BLUE}"/><rect x="99.5" y="0" width="1" height="85" fill="${RED}"/>`;
-  s+=`<circle cx="100" cy="42.5" r="15" fill="none" stroke="${BLUE}" stroke-width="${th}"/><circle cx="100" cy="42.5" r=".6" fill="${BLUE}"/>`;
+  s+=`<rect x="74.5" y="0" width="1" height="85" fill="${T.thick||B}"/><rect x="124.5" y="0" width="1" height="85" fill="${T.thick||B}"/><rect x="99.5" y="0" width="1" height="85" fill="${T.thick||R}"/>`;
+  if(T.arena) for(let y=1;y<85;y+=3) s+=`<rect x="99.75" y="${y}" width=".5" height="1.4" fill="#fff" opacity=".85"/>`;
+  s+=`<circle cx="100" cy="42.5" r="15" fill="none" stroke="${B}" stroke-width="${th}"/><circle cx="100" cy="42.5" r=".6" fill="${B}"/>`;
   const e=Math.sqrt(225-2.875*2.875);
   for(const cx of [31,169]) for(const cy of [20.5,64.5]){
-    s+=`<circle cx="${cx}" cy="${cy}" r="15" fill="none" stroke="${RED}" stroke-width="${th}"/><circle cx="${cx}" cy="${cy}" r="1" fill="${RED}"/>`;
+    s+=`<circle cx="${cx}" cy="${cy}" r="15" fill="none" stroke="${R}" stroke-width="${th}"/><circle cx="${cx}" cy="${cy}" r="1" fill="${R}"/>`;
     for(const sx of [-1,1]){ const x=cx+sx*2.875; s+=L(x,cy-e,x,cy-e-2)+L(x,cy+e,x,cy+e+2); }
     for(const sx of [-1,1]) for(const sy of [-1,1]){ const x=cx+sx*2, y=cy+sy*0.75; s+=L(x,y,cx+sx*6,y)+L(x,y,x,cy+sy*3.75); }
   }
-  for(const cx of [70,130]) for(const cy of [20.5,64.5]) s+=`<circle cx="${cx}" cy="${cy}" r="1" fill="${RED}"/>`;
-  s+=`<path d="M11 38.5L15.5 38.5A6 6 0 0 1 15.5 46.5L11 46.5Z" fill="#a9d8f5" stroke="${RED}" stroke-width="${th}"/>`;
-  s+=`<path d="M189 38.5L184.5 38.5A6 6 0 0 0 184.5 46.5L189 46.5Z" fill="#a9d8f5" stroke="${RED}" stroke-width="${th}"/>`;
-  s+=`<path d="M90 85A10 10 0 0 1 110 85" fill="none" stroke="${RED}" stroke-width="${th}"/></g>`;
+  for(const cx of [70,130]) for(const cy of [20.5,64.5]) s+=`<circle cx="${cx}" cy="${cy}" r="1" fill="${R}"/>`;
+  s+=`<path d="M11 38.5L15.5 38.5A6 6 0 0 1 15.5 46.5L11 46.5Z" fill="${T.crease}" stroke="${R}" stroke-width="${th}"/>`;
+  s+=`<path d="M189 38.5L184.5 38.5A6 6 0 0 0 184.5 46.5L189 46.5Z" fill="${T.crease}" stroke="${R}" stroke-width="${th}"/>`;
+  s+=`<path d="M90 85A10 10 0 0 1 110 85" fill="none" stroke="${R}" stroke-width="${th}"/></g>`;
   if(nets) s+=`<g transform="translate(11 42.5)">${netInner()}</g><g transform="translate(189 42.5) rotate(180)">${netInner()}</g>`;
-  s+=`<rect x="0" y="0" width="200" height="85" rx="28" ry="28" fill="none" stroke="#334155" stroke-width=".7"/>`;
+  if(T.kick) s+=`<rect x=".8" y=".8" width="198.4" height="83.4" rx="27.2" fill="none" stroke="${T.kick}" stroke-width=".9"/>`;
+  s+=`<rect x="0" y="0" width="200" height="85" rx="28" ry="28" fill="none" stroke="${T.board}" stroke-width="${T.bw}"/>`;
   return s;
 }
 function lineMarkup(l,o={}){
   if(!l.points||l.points.length<2) return '';
   const S=lineGeom(l.points); if(S.len<0.3) return '';
-  const k=settings.size, w=o.w||0.5*k, c=l.color||'#111827';
+  const k=settings.size, w=o.w||0.5*k, c=o.w?(l.color||'#111827'):inkFix(l.color||'#111827');
   const ah=w*5.2, aw=w*2.4;
   const end=S.pts[S.pts.length-1], pb=at(S,Math.max(0,S.len-Math.max(1,ah)));
   let ux=end.x-pb.x, uy=end.y-pb.y; const ul=Math.hypot(ux,uy)||1; ux/=ul; uy/=ul;
@@ -374,7 +389,7 @@ function lineMarkup(l,o={}){
   if(l.stop){ for(const dd of [0,w*1.8]){ const qx=end.x-ux*dd, qy=end.y-uy*dd, h=aw*1.4; b+=`<path d="M${R1(qx+nx*h)} ${R1(qy+ny*h)}L${R1(qx-nx*h)} ${R1(qy-ny*h)}" ${st(w)}/>`; } }
   else { const bw=l.kind==='shot'?aw*1.35:aw, bx=end.x-ux*ah, by=end.y-uy*ah; b+=`<path d="M${R1(end.x)} ${R1(end.y)}L${R1(bx+nx*bw)} ${R1(by+ny*bw)}L${R1(bx-nx*bw)} ${R1(by-ny*bw)}Z" fill="${c}"/>`; }
   if(o.showSteps){ const p=at(S,Math.min(2.5,S.len*0.35)), bx=p.x-p.ty*2.6*k, by=p.y+p.tx*2.6*k, cr=o.rot?` transform="rotate(${-o.rot})"`:'';
-    b+=`<g transform="translate(${R1(bx)} ${R1(by)})"><circle r="${R1(1.4*k)}" fill="#fff" stroke="${c}" stroke-width="${R1(w*.6)}"/><text${cr} ${FONT} font-size="${R1(1.75*k)}" fill="${c}">${l.step}</text></g>`; }
+    b+=`<g transform="translate(${R1(bx)} ${R1(by)})"><circle r="${R1(1.4*k)}" fill="${TH().dark?TH().ice:'#fff'}" stroke="${c}" stroke-width="${R1(w*.6)}"/><text${cr} ${FONT} font-size="${R1(1.75*k)}" fill="${c}">${l.step}</text></g>`; }
   if(o.hit) b+=`<path d="${P(S.pts)}" fill="none" stroke="#000" stroke-opacity="0" stroke-width="4.5"/>`;
   return `<g${o.hit?` data-lid="${l.id}"`:''}${o.op!==undefined&&o.op<1?` opacity="${o.op}"`:''}>${b}</g>`;
 }
@@ -392,18 +407,18 @@ function objMarkup(o,x,y,opt={}){
     s=`<circle r="${R1(rr)}" fill="${c}" stroke="#fff" stroke-width="${R1(.45*k)}"/><circle r="${R1(rr+.3*k)}" fill="none" stroke="#0f172a" stroke-opacity=".5" stroke-width="${R1(.2*k)}"/><text${cr} ${FONT} font-size="${R1((lab.length>2?2.05:2.6)*k)}" fill="${textOn(c)}">${esc(lab)}</text>`+ring(rr+1.2*k); }
   else if(o.type==='coach'){ const lab=playerLabel(o);
     s=`<rect x="${R1(-rr)}" y="${R1(-rr)}" width="${R1(2*rr)}" height="${R1(2*rr)}" rx="${R1(.9*k)}" fill="#334155" stroke="#fff" stroke-width="${R1(.45*k)}"/><text${cr} ${FONT} font-size="${R1((lab.length>2?1.8:2.1)*k)}" fill="#fff">${esc(lab)}</text>`+ring(rr*1.42+.8*k); }
-  else if(o.type==='puck'){ rr=1.1*k; s=`<circle r="${R1(rr)}" fill="#111" stroke="#64748b" stroke-width="${R1(.2*k)}"/>`+ring(rr+1.1*k); }
-  else if(o.type==='pucks'){ rr=2.7*k; s=`<circle r="${R1(rr)}" fill="#000" fill-opacity="0"/>`; for(const [a,b] of [[0,0],[1.6,.4],[-1.5,.6],[.5,1.7],[-.6,-1.6],[1.2,-1.3],[-1.6,-.9]]) s+=`<circle cx="${R1(a*k)}" cy="${R1(b*k)}" r="${R1(.75*k)}" fill="#111" stroke="#64748b" stroke-width="${R1(.15*k)}"/>`; s+=ring(rr+1*k); }
+  else if(o.type==='puck'){ rr=1.1*k; s=`<circle r="${R1(rr)}" fill="${opt.noTheme?'#111':inkFix('#111')}" stroke="#64748b" stroke-width="${R1(.2*k)}"/>`+ring(rr+1.1*k); }
+  else if(o.type==='pucks'){ rr=2.7*k; s=`<circle r="${R1(rr)}" fill="#000" fill-opacity="0"/>`; for(const [a,b] of [[0,0],[1.6,.4],[-1.5,.6],[.5,1.7],[-.6,-1.6],[1.2,-1.3],[-1.6,-.9]]) s+=`<circle cx="${R1(a*k)}" cy="${R1(b*k)}" r="${R1(.75*k)}" fill="${opt.noTheme?'#111':inkFix('#111')}" stroke="#64748b" stroke-width="${R1(.15*k)}"/>`; s+=ring(rr+1*k); }
   else if(o.type==='cone'){ rr=2*k; s=`<g${cr}><path d="M0 ${R1(-2*k)}L${R1(1.7*k)} ${R1(1.6*k)}L${R1(-1.7*k)} ${R1(1.6*k)}Z" fill="#f97316" stroke="#9a3412" stroke-width="${R1(.22*k)}" stroke-linejoin="round"/><path d="M${R1(-.85*k)} ${R1(-.1*k)}H${R1(.85*k)}" stroke="#fff" stroke-width="${R1(.45*k)}"/></g>`+ring(rr+1*k); }
   return `<g${id} transform="translate(${R1(x)} ${R1(y)})">${s}</g>`;
 }
-function ghostMarkup(g){ const k=settings.size; return g.puck?`<circle cx="${R1(g.x)}" cy="${R1(g.y)}" r="${R1(1.1*k)}" fill="#111" opacity=".85"/>`:`<circle cx="${R1(g.x)}" cy="${R1(g.y)}" r="${R1(2.4*k)}" fill="none" stroke="#475569" stroke-width=".4" stroke-dasharray="1 .7"/>`; }
-function drillSVG(d,sfx,px){
-  const b=VIEWS[d.view]||VIEWS.full, saveD=drill; drill=d;
+function ghostMarkup(g){ const k=settings.size; return g.puck?`<circle cx="${R1(g.x)}" cy="${R1(g.y)}" r="${R1(1.1*k)}" fill="${inkFix('#111')}" opacity=".85"/>`:`<circle cx="${R1(g.x)}" cy="${R1(g.y)}" r="${R1(2.4*k)}" fill="none" stroke="${TH().dark?'#cbd5e1':'#475569'}" stroke-width=".4" stroke-dasharray="1 .7"/>`; }
+function drillSVG(d,sfx,px,styleKey){
+  const b=VIEWS[d.view]||VIEWS.full, saveD=drill, saveT=themeOverride; drill=d; if(styleKey) themeOverride=styleKey;
   const show=settings.showSteps&&maxStep()>1;
   const objs=[...d.objects].sort((a,c)=>ORDER[a.type]-ORDER[c.type]);
-  const s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${b.x} ${b.y} ${b.w} ${b.h}"${px?` width="${Math.round(b.w*px)}" height="${Math.round(b.h*px)}"`:''}><defs><clipPath id="vc${sfx}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}"/></clipPath></defs><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="#fff"/><g clip-path="url(#vc${sfx})">${rinkMarkup(sfx,d.nets!==false)}${d.lines.map(l=>lineMarkup(l,{showSteps:show})).join('')}${objs.map(o=>objMarkup(o,o.x,o.y,{noId:1})).join('')}</g></svg>`;
-  drill=saveD; return s;
+  const s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${b.x} ${b.y} ${b.w} ${b.h}"${px?` width="${Math.round(b.w*px)}" height="${Math.round(b.h*px)}"`:''}><defs><clipPath id="vc${sfx}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}"/></clipPath></defs><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="${TH().dark||TH().arena?TH().bg:'#fff'}"/><g clip-path="url(#vc${sfx})">${rinkMarkup(sfx,d.nets!==false)}${d.lines.map(l=>lineMarkup(l,{showSteps:show})).join('')}${objs.map(o=>objMarkup(o,o.x,o.y,{noId:1})).join('')}</g></svg>`;
+  drill=saveD; themeOverride=saveT; return s;
 }
 const ICONPTS=[{x:1.5,y:5},{x:22,y:5}];
 const lineIcon=(kind,color)=>`<svg viewBox="0 0 24 10">${lineMarkup({kind,color,points:ICONPTS,stop:false},{w:.9})}</svg>`;
@@ -416,7 +431,7 @@ const SVGI={
 function objIcon(type){
   const o={type,role:playerRole,team,num:0,rot:0};
   const vb={player:'-3.6 -3.6 7.2 7.2',coach:'-3.6 -3.6 7.2 7.2',puck:'-2.4 -2.4 4.8 4.8',pucks:'-3 -3 6 6',cone:'-2.6 -2.6 5.2 5.2',net:'-4.6 -3.8 5.8 7.6'}[type];
-  return `<svg viewBox="${vb}">${objMarkup(o,0,0,{k:1,noId:1})}</svg>`;
+  return `<svg viewBox="${vb}">${objMarkup(o,0,0,{k:1,noId:1,noTheme:1})}</svg>`;
 }
 
 /* ================= rendering ================= */
@@ -433,7 +448,7 @@ function applyView(){
   if(rot) world.setAttribute('transform','rotate(-90)'); else world.removeAttribute('transform');
   const cr=$('#viewClipR'); cr.setAttribute('x',b.x); cr.setAttribute('y',b.y); cr.setAttribute('width',b.w); cr.setAttribute('height',b.h);
 }
-function renderRink(){ rinkLayer.innerHTML=rinkMarkup('m',drill.nets!==false); }
+function renderRink(){ stage.style.background=TH().bg; rinkLayer.innerHTML=rinkMarkup('m',drill.nets!==false); }
 function renderLines(){
   const show=settings.showSteps&&maxStep()>1, cur=A?A.si+1:0; let s='';
   for(const l of drill.lines){ s+=lineMarkup(l,{hit:true,rot,showSteps:show,sel:selection&&selection.kind==='line'&&selection.id===l.id,op:A?(l.step===cur?1:.22):1}); }
@@ -710,7 +725,7 @@ async function saveImage(){
 function legendH(){ return LINE_KINDS.map(k=>`<span><svg viewBox="0 0 24 10" width="54" height="22">${lineMarkup({kind:k,color:'#111',points:ICONPTS},{w:.9})}</svg>${KIND[k].label}</span>`).join('')+`<span><svg viewBox="0 0 24 10" width="54" height="22">${lineMarkup({kind:'skate',color:'#111',points:ICONPTS,stop:true},{w:.9})}</svg>Stop</span>`; }
 function doPrint(){
   let h=`<h1>${esc(plan.name)}</h1><div class="meta">${esc(fmtDate(plan.date))} · ${plan.drills.length} drills · ${sumMin(plan)} min</div><div class="legend">${legendH()}</div>`;
-  plan.drills.forEach((d,i)=>{ h+=`<section class="pd"><h2><span>${i+1}. ${esc(d.name)}</span><span>${+d.minutes||0} min</span></h2>${drillSVG(d,'p'+i)}${d.notes?`<div class="pn">${esc(d.notes)}</div>`:''}</section>`; });
+  plan.drills.forEach((d,i)=>{ h+=`<section class="pd"><h2><span>${i+1}. ${esc(d.name)}</span><span>${+d.minutes||0} min</span></h2>${drillSVG(d,'p'+i,0,settings.printStyle==='same'?null:settings.printStyle)}${d.notes?`<div class="pn">${esc(d.notes)}</div>`:''}</section>`; });
   $('#printArea').innerHTML=h; setTimeout(()=>window.print(),60);
 }
 
@@ -749,16 +764,18 @@ function openSettings(){
   </div>
   <h4>Display</h4><div class="mgrid" style="grid-template-columns:auto 1fr">
    <span>Item size</span><select id="sSize"><option value="0.8">Small</option><option value="1">Medium</option><option value="1.3">Large</option></select>
+   <span>Rink style</span><select id="sStyle">${Object.entries(RINK_STYLES).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('')}</select>
+   <span>Print style</span><select id="sPStyle"><option value="same">Same as rink style</option>${Object.entries(RINK_STYLES).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('')}</select>
    <span>Rink direction</span><select id="sOr"><option value="auto">Auto (fit the screen)</option><option value="h">Always sideways</option><option value="v">Always up and down</option></select>
   </div>
   <label class="chk"><input type="checkbox" id="sSteps"${settings.showSteps?' checked':''}> Show step numbers on lines</label>
   <h4>Password lock</h4>
   <div id="pwBox"></div>
   <div class="row"><button class="btn pri" data-act="closeModal">Done</button></div>`);
-  $('#sSize').value=String(settings.size); $('#sOr').value=settings.orient;
+  $('#sSize').value=String(settings.size); $('#sOr').value=settings.orient; $('#sStyle').value=settings.rinkStyle||'classic'; $('#sPStyle').value=settings.printStyle||'same';
   const upd=()=>{ t.A.name=$('#sAn').value||'Team A'; t.A.color=$('#sAc').value; t.B.name=$('#sBn').value||'Team B'; t.B.color=$('#sBc').value;
-    settings.size=parseFloat($('#sSize').value)||1; settings.orient=$('#sOr').value; settings.showSteps=$('#sSteps').checked; saveSettings(); applyView(); refresh(); };
-  ['#sAn','#sAc','#sBn','#sBc','#sSize','#sOr','#sSteps'].forEach(id=>{ $(id).addEventListener('input',upd); $(id).addEventListener('change',upd); });
+    settings.size=parseFloat($('#sSize').value)||1; settings.orient=$('#sOr').value; settings.showSteps=$('#sSteps').checked; settings.rinkStyle=$('#sStyle').value; settings.printStyle=$('#sPStyle').value; saveSettings(); applyView(); renderRink(); refresh(); };
+  ['#sAn','#sAc','#sBn','#sBc','#sSize','#sOr','#sSteps','#sStyle','#sPStyle'].forEach(id=>{ $(id).addEventListener('input',upd); $(id).addEventListener('change',upd); });
   renderPwBox();
 }
 function renderPwBox(){
