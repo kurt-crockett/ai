@@ -26,7 +26,7 @@ export function samplePlan(){
     L('pass',[[165,46],[168,84]],'#111827',2),
     L('skate',[[163,45],[176,50],[185,56]],'#111827',2),
     L('shot',[[168,84],[199,58]],'#111827',3)];
-  p.drills=[w,r]; return p;
+  p.drills=[w,r]; p.sample=p.updated; return p; // sample===updated means never edited
 }
 export function normDrill(d){ d=d||{}; d.id=d.id||uid(); d.name=d.name||'Drill'; d.minutes=+d.minutes||0; d.notes=d.notes||''; if(!VIEWS[d.view]) d.view='full'; if(d.nets===undefined) d.nets=true; const cp={}; if(d.captions&&typeof d.captions==='object') for(const [k,v] of Object.entries(d.captions)) if(+k>=1&&String(v||'').trim()) cp[+k]=String(v).slice(0,140); d.captions=cp; const st=d.stations||{}; d.stations={n:[0,2,3,4].includes(+st.n)?+st.n:0,every:Math.min(60,Math.max(1,+st.every||5)),names:Array.isArray(st.names)?st.names.map(x=>String(x||'').slice(0,30)):[]}; if(d.libId&&typeof d.libId!=='string') delete d.libId;
   d.objects=(d.objects||[]).filter(o=>o&&OBJ_NAMES[o.type]).map(o=>({...o,id:o.id||uid(),x:+o.x||0,y:+o.y||0}));

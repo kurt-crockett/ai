@@ -18,6 +18,7 @@ import './history.js';
 import './library.js';
 import './share.js';
 import './menu.js';
+import './sync.js';
 import './actions.js';
 import { G } from './g.js';
 import { FIELD_STYLES } from './markup.js';
@@ -26,6 +27,7 @@ import { renderAll } from './render.js';
 import { runResume } from './run.js';
 import { checkHashDrill } from './share.js';
 import { loadDB, store } from './storage.js';
+import { bootSync } from './sync.js';
 
 G.settings.center={type:'none',text:'',initials:'',image:null,...(G.settings.center||{})};
 if(G.settings.printWhite){ G.settings.printStyle='white'; } delete G.settings.printWhite;
@@ -36,7 +38,7 @@ async function boot(){
   G.db=await loadDB();
   G.plan=G.db.plans.find(p=>p.id===G.db.cur)||G.db.plans[0];
   G.drill=G.plan.drills.find(d=>d.id===G.db.curDrill)||G.plan.drills[0];
-  G.histDrill=G.drill; renderAll(); renderNotice(); bootExtras(); runResume(); checkHashDrill();
+  G.histDrill=G.drill; renderAll(); renderNotice(); bootExtras(); runResume(); checkHashDrill(); bootSync();
   try{ if(navigator.storage&&navigator.storage.persisted){ store.persisted=await navigator.storage.persisted(); if(!store.persisted&&navigator.storage.persist) store.persisted=await navigator.storage.persist(); } }catch(e){}
 }
 function bootExtras(){

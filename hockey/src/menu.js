@@ -8,6 +8,7 @@ import { parseRoster, rosterText, syncRosterNames } from './people.js';
 import { applyView, refresh, renderAll, renderRink } from './render.js';
 import { canEdit, menu, modal, teamColor } from './state.js';
 import { saveNow, store } from './storage.js';
+import { renderSyncBox, syncOn } from './sync.js';
 import { $, esc, toast, today } from './util.js';
 
 /* ================= backup reminder & notices ================= */
@@ -19,7 +20,8 @@ export function agoText(t){ if(!t) return 'never'; const d=Math.floor((Date.now(
 G.updateReady=false;
 export function renderNotice(){ const n=$('#notice'); if(!n||!G.db) return;
   if(G.updateReady){ n.className='upd'; n.innerHTML=`<span class="msg">A new version of the app is ready.</span><button class="btn pri" data-act="reloadApp">Reload</button>`; n.hidden=false; return; }
-  if(canEdit()&&backupDue()){ n.className=''; n.innerHTML=`<span class="msg">💾 Last backup: <b>${agoText(G.db.lastBackup)}</b>. Plans live only on this device, so export a copy now and then.</span><button class="btn pri" data-act="exportAll">Back up now</button><button class="btn" data-act="backupLater">Later</button>`; n.hidden=false; return; }
+  if(G.syncMsg){ n.className=''; n.innerHTML=`<span class="msg">🔄 ${esc(G.syncMsg)}</span><button class="btn" data-act="openSync">Sync settings</button>`; n.hidden=false; return; }
+  if(canEdit()&&backupDue()&&!syncOn()){ n.className=''; n.innerHTML=`<span class="msg">💾 Last backup: <b>${agoText(G.db.lastBackup)}</b>. Plans live only on this device, so export a copy now and then.</span><button class="btn pri" data-act="exportAll">Back up now</button><button class="btn" data-act="backupLater">Later</button>`; n.hidden=false; return; }
   n.hidden=true; n.innerHTML=''; }
 export async function backupNow(){ const ok=await exportPlans(G.db.plans,`hockey-plans-all-${today()}.json`,true); if(ok){ G.db.lastBackup=Date.now(); G.db.snooze=0; saveNow(); renderNotice(); renderDataBox(); toast('Backup saved'); } }
 
@@ -51,7 +53,7 @@ export function titleTap(){ const now=Date.now(); if(now-G.tapT>1500) G.taps=0; 
 $('#title').addEventListener('click',titleTap); $('#title2').addEventListener('click',titleTap);
 G.lastTab='teams';
 try{ G.lastTab=localStorage.getItem('hockeyPlanner.tab')||'teams'; }catch(e){}
-export const STABS=[['teams','👥','Teams'],['rink','🏒','Rink'],['center','⭐','Center ice'],['data','💾','Data'],['lock','🔒','Lock']];
+export const STABS=[['teams','👥','Teams'],['rink','🏒','Rink'],['center','⭐','Center ice'],['data','💾','Data'],['sync','🔄','Sync'],['lock','🔒','Lock']];
 export function setTab(id){ G.lastTab=id; try{ localStorage.setItem('hockeyPlanner.tab',id); }catch(e){}
   document.querySelectorAll('.stabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===id)); document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.dataset.tab===id)); const b=$('.sbody'); if(b) b.scrollTop=0; }
 export function openSettings(tab){
@@ -73,6 +75,7 @@ export function openSettings(tab){
   <label class="chk"><input type="checkbox" id="sSteps"${G.settings.showSteps?' checked':''}> Show step numbers on lines</label></div>
   <div class="pane" data-tab="center"><p class="note" style="margin-top:0">Tip: double-tap center ice on the rink to jump here.</p><div class="rgrid cgrid" id="centerTiles">${centerTilesH()}</div><div id="centerBox"></div></div>
   <div class="pane" data-tab="data"><div id="dataBox"></div></div>
+  <div class="pane" data-tab="sync"><div id="syncBox"></div></div>
   <div class="pane" data-tab="lock"><div id="pwBox"></div></div>
   </div><div class="row sfoot"><button class="btn pri" data-act="closeModal">Done</button></div>`);
   modal.querySelector('.mcard').classList.add('settings'); setTab(G.lastTab);
@@ -83,7 +86,7 @@ export function openSettings(tab){
   const upd=()=>{ t.A.name=$('#sAn').value||'Team A'; t.A.color=$('#sAc').value; t.B.name=$('#sBn').value||'Team B'; t.B.color=$('#sBc').value;
     G.settings.size=parseFloat($('#sSize').value)||1; G.settings.orient=$('#sOr').value; G.settings.showSteps=$('#sSteps').checked; G.settings.printStyle=$('#sPStyle').value; saveSettings(); applyView(); renderRink(); refresh(); };
   ['#sAn','#sAc','#sBn','#sBc','#sSize','#sOr','#sSteps','#sPStyle'].forEach(id=>{ $(id).addEventListener('input',upd); $(id).addEventListener('change',upd); });
-  renderPwBox(); renderCenterBox(); renderDataBox();
+  renderPwBox(); renderCenterBox(); renderDataBox(); renderSyncBox();
 }
 export function rinkTilesH(){ const cur=G.settings.rinkStyle||'classic'; let h='';
   for(const [k,v] of Object.entries(RINK_STYLES)){ G.themeOverride=k; h+=`<button class="rtile ${k===cur?'on':''}" data-act="rinkStyle" data-v="${k}"><svg viewBox="${v.benches?'-4 -10 208 106':'-4 -4 208 93'}" style="background:${v.bg}">${rinkMarkup('t'+k,true)}</svg>${esc(v.name.replace(' (print-friendly)',''))}</button>`; }

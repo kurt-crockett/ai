@@ -3,6 +3,7 @@
 /* ================= constants ================= */
 export const APP_VERSION='2026.12.13';
 export const STORE='soccerPlanner.v1', SSTORE='soccerPlanner.settings.v1';
+export const SYNC={key:'soccerPlanner.sync.v1',file:'soccer-planner-sync.json',desc:'Soccer Practice Planner sync (encrypted)',app:'SoccerPracticePlanner'};
 export const KIND={skate:{label:'Run',speed:14},back:{label:'Backpedal',speed:8},carry:{label:'Dribble',speed:11},pass:{label:'Pass',speed:34},shot:{label:'Shot',speed:60}};
 export const LINE_KINDS=Object.keys(KIND);
 export const isLineTool=t=>LINE_KINDS.includes(t);

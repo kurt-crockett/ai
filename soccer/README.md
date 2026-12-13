@@ -26,6 +26,7 @@
 - **Drill library** with tags, search, and run history, to reuse drills in any plan
 - **Share a drill by link** (no file needed), and open links other coaches send
 - **Video** of a drill's animation (MP4) to send to players
+- **Sync between devices** through a secret GitHub Gist, encrypted on the device, with both versions kept when two devices edit the same plan
 - Automatic saving, undo/redo (kept per drill), and export/import to move plans between devices, with a reminder to back up and a clear choice when an imported plan is already on the device
 - **Works offline** after the first visit, and shows a Reload banner when a new version is posted
 - Snapshot bar: download the drill as a PNG or PDF page (at any animation step), or erase the drawing
@@ -59,13 +60,14 @@ Open the app link in Safari, tap **Share → Add to Home Screen**. It appears as
 - **Shared state.** Values that change while the app runs live on one object, `G` in `g.js`, because ES module imports are read-only. `window.plan`, `window.drill` and friends point at it for the console and tests.
 - **Storage.** Plans live in IndexedDB (`soccerPlanner` database, `kv` store): one record per plan (`plan:<id>`), plus `meta`, `library`, `templates`, and version history (`hist:<id>`). Settings stay in localStorage (`soccerPlanner.settings.v1`). The earlier version kept plans in localStorage (`soccerPlanner.v1`); the app moves them into IndexedDB on first start and leaves the old key as a fallback copy.
 - **Several windows** stay in step with a per-plan revision number and a `BroadcastChannel`; if two windows edit the same plan, both versions are kept.
+- **Sync.** `sync.js` keeps plans, library and templates in one secret GitHub Gist (`soccer-planner-sync.json`) using a fine-grained token with only Gists: Read and write. The payload is deflate-raw compressed and encrypted with AES-GCM (Web Crypto) under a random 256-bit sync key that never leaves the user's devices except in the setup link (`#sync=`, removed from the address at once). The merge is three-way per item: each device remembers the hash and time of every item at its last sync, takes the remote copy only when that changed, keeps both copies when both changed, and records deletions as tombstones (pruned after 180 days). Reads use ETag/If-None-Match, so polling costs a 304; writes happen only when the merged content differs. Settings, roster and version history stay local. The token and sync state live in localStorage (`soccerPlanner.sync.v1`).
 - **File format.** Exports are JSON with `app: "SoccerPracticePlanner"` and `version: 2`. Import reads version 1 files from the earlier app too.
 - **Drill links** pack the drill into compressed base64url after `#drill=`, so it never reaches a server. Roster names are left out.
 - **CI:** `.github/workflows/soccer-tests.yml` runs the smoke tests in Chromium and WebKit, on the built file and the modules, on every PR that touches `soccer/`.
 
 ## Tests
 
-Smoke tests drive the real app at iPhone, iPad, and Mac sizes: drawing, animation, saving, export and import, drill links, run mode, library, roster, captions, timing, stations, print layouts, attendance, templates, version history, goals, mini goals, markers, gear, field styles, opening plans from the earlier app, pinch zoom, two windows at once, offline, and video. Set `BROWSER=webkit` to run WebKit locally, and `SOURCE=1` to test the modules instead of the built file.
+Smoke tests drive the real app at iPhone, iPad, and Mac sizes: drawing, animation, saving, export and import, drill links, run mode, library, roster, captions, timing, stations, print layouts, attendance, templates, version history, goals, mini goals, markers, gear, field styles, opening plans from the earlier app, pinch zoom, two windows at once, sync between two devices, offline, and video. Set `BROWSER=webkit` to run WebKit locally, and `SOURCE=1` to test the modules instead of the built file.
 
 ```
 cd soccer/tests

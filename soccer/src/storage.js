@@ -4,6 +4,7 @@ import { STORE } from './constants.js';
 import { newPlan, normLib, normPlan, normTpl, samplePlan } from './data.js';
 import { clearHistory, freshIds, planBody, resetEditor } from './files.js';
 import { renderAll } from './render.js';
+import { scheduleSync } from './sync.js';
 import { clone, toast, uid } from './util.js';
 
 /* ---- storage: IndexedDB (one record per plan) with a localStorage fallback ---- */
@@ -64,6 +65,7 @@ export function persist(d,first){
       const ids=done.map(x=>x.id);
       if(store.chan&&(ids.length||dels.length||libChanged)) store.chan.postMessage({from:TAB_ID,ids,dels,lib:libChanged});
       if(conflicts.length) resolveConflicts(conflicts);
+      if(!first&&(ids.length||dels.length||libChanged)) scheduleSync();
       res(); };
     tx.onerror=()=>rej(tx.error); tx.onabort=()=>rej(tx.error);
   });

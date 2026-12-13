@@ -1,7 +1,7 @@
 // Button actions, form inputs and keyboard shortcuts.
 import { G } from './g.js';
 import { animBack, animNext, animPlay, animReset } from './anim.js';
-import { NET_DIRS, isLeftView, isSkate } from './constants.js';
+import { NET_DIRS, SYNC, isLeftView, isSkate } from './constants.js';
 import { newDrill, newPlan, saveSettings } from './data.js';
 import { commit, copySel, delSel, dupSel, finishDrawing, nextNum, pasteAt, pushUndo, redo, undo } from './edit.js';
 import { closeDrawer, exportPlans, freshIds, openDrawer, openDrill, openPlan, resetEditor, saveImage, savePDF, slug } from './files.js';
@@ -15,6 +15,7 @@ import { renderRunBar, runGo, runStart, runStop, runToggle } from './run.js';
 import { openPasteLink, readDrillCode, shareDrill, sharedInto, showSharedDrill } from './share.js';
 import { board, canEdit, ctxEl, getSel, menu, modal, stage } from './state.js';
 import { save, saveNow, touch } from './storage.js';
+import { setupLink, syncNow, syncOff, syncSetup, syncState } from './sync.js';
 import { $, clone, esc, toast, uid } from './util.js';
 import { choosePrint, doPrint, recordVideo } from './video.js';
 
@@ -101,6 +102,17 @@ export const ACT={
   delTpl:b=>{ const t=G.db.templates.find(x=>x.id===b.dataset.id); if(!t||!confirm(`Delete the template “${t.name}”? Plans made from it are not affected.`)) return; G.db.templates=G.db.templates.filter(x=>x!==t); saveNow(); openNewPlan(); },
   history:openHistory, histRestore:b=>histPick(b.dataset.t,false), histCopy:b=>histPick(b.dataset.t,true),
   stnN:b=>{ pushUndo(); G.drill.stations.n=+b.dataset.v; if(G.drill.stations.n&&G.drill.stations.every*G.drill.stations.n>(+G.drill.minutes||0)) G.drill.minutes=G.drill.stations.every*G.drill.stations.n; touch(); save(); renderRink(); renderDrawer(); renderRunBar(); },
+  openSync:()=>openSettings('sync'),
+  syncOn:async b=>{ const msg=$('#syMsg'), tok=$('#syTok').value, key=$('#syKey')?$('#syKey').value:''; b.disabled=true; msg.textContent='Connecting to GitHub…';
+    try{ await syncSetup(tok,key); toast('Sync is on'); }
+    catch(e){ b.disabled=false; if(e.code==='needkey'){ $('#syKeyRow').hidden=false; msg.textContent='This GitHub account already has synced plans. Enter the sync key from your other device (Settings → Sync → Show sync key), or open a setup link instead.'; }
+      else msg.textContent=e.code==='auth'?'GitHub turned down that token. Check that it has Gists: Read and write.':e.code==='key'?'That sync key does not match your synced plans.':'Could not turn on sync: '+(e.message||e); } },
+  syncNow:()=>syncNow(false),
+  syncOff:()=>{ if(confirm('Turn off sync on this device? Plans here stay as they are, and your other devices keep syncing.')) syncOff(); },
+  syncLink:async()=>{ const l=setupLink(); try{ await navigator.clipboard.writeText(l); toast('Setup link copied. Paste it into Notes or AirDrop it to your other device.'); }catch(e){ $('#syExtra').innerHTML=`<label class="fld">Setup link (copy it)<textarea rows="3" readonly>${esc(l)}</textarea></label>`; } },
+  syncKey:()=>{ const s=syncState(); $('#syExtra').innerHTML=`<label class="fld">Sync key<input readonly value="${esc(s.k)}" onfocus="this.select()"></label><p class="note">Anyone with this key and access to your GitHub account can read your synced plans.</p>`; },
+  syncToken:()=>{ $('#syExtra').innerHTML=`<label class="fld">New GitHub token<input id="syNewTok" type="password" autocomplete="off" placeholder="github_pat_…"></label><button class="btn pri" data-act="syncTokenSave">Save token</button>`; },
+  syncTokenSave:async()=>{ const s=syncState(), t=$('#syNewTok').value.trim(); if(!t) return; localStorage.setItem(SYNC.key,JSON.stringify({...s,token:t})); G.syncMsg=''; renderNotice(); await syncNow(false); },
   backupLater:()=>{ G.db.snooze=Date.now()+3*864e5; saveNow(); renderNotice(); },
   reloadApp:()=>{ saveNow().then(()=>location.reload()); },
   importPlans:()=>$('#fileIn').click(),

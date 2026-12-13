@@ -239,6 +239,64 @@ for (const dev of DEVICES) {
 // Things that only need one screen size.
 {
   const D = 'Mac';
+  await test(D, 'syncs plans between two devices through an encrypted gist', async () => {
+    // A stand-in for the GitHub gist API, shared by both "devices".
+    const gists = new Map(); let n = 0;
+    const tag = c => '"' + c.length + '-' + [...c].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 7) + '"';
+    const fake = async route => {
+      const req = route.request(), u = new URL(req.url()), auth = req.headers()['authorization'];
+      const json = (status, body, headers = {}) => route.fulfill({ status, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'access-control-expose-headers': 'ETag', ...headers }, body: body === null ? '' : JSON.stringify(body) });
+      if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET,POST,PATCH' } });
+      if (auth !== 'Bearer good-token') return json(401, { message: 'Bad credentials' });
+      const m = u.pathname.match(/^\/gists(?:\/(\w+))?$/);
+      if (!m) return json(404, {});
+      if (!m[1] && req.method() === 'GET') return json(200, [...gists].map(([id, g]) => ({ id, files: { [g.name]: {} } })));
+      if (!m[1] && req.method() === 'POST') { const b = JSON.parse(req.postData()), name = Object.keys(b.files)[0], id = 'g' + (++n); gists.set(id, { name, content: b.files[name].content, public: b.public }); return json(201, { id }); }
+      const g = gists.get(m[1]); if (!g) return json(404, {});
+      if (req.method() === 'PATCH') { const b = JSON.parse(req.postData()); g.content = b.files[g.name].content; }
+      const et = tag(g.content);
+      if (req.method() === 'GET' && req.headers()['if-none-match'] === et) return json(304, null, { ETag: et });
+      return json(200, { id: m[1], files: { [g.name]: { content: g.content, truncated: false } } }, { ETag: et });
+    };
+    const ctxA = await browser.newContext({ viewport: { width: 1200, height: 800 } }), ctxB = await browser.newContext({ viewport: { width: 1200, height: 800 } });
+    await ctxA.route('https://api.github.com/**', fake); await ctxB.route('https://api.github.com/**', fake);
+    const a = await openApp(ctxA);
+    // Device A turns sync on with a token from the Settings → Sync tab.
+    await a.evaluate(() => openSettings('sync'));
+    await a.fill('#syTok', 'good-token');
+    await a.click('[data-act=syncOn]');
+    await a.waitForFunction(() => syncOn() && syncState().last);
+    ok(gists.size === 1 && [...gists.values()][0].public === false, 'one secret gist');
+    await a.evaluate(async () => { closeModal(); const p = newPlan('Sync test'); db.plans.push(p); await saveNow(); await syncNow(); });
+    const stored = [...gists.values()][0].content;
+    ok(!stored.includes('Sync test') && !stored.includes('Sample practice') && JSON.parse(stored).format === 1, 'gist holds only ciphertext');
+    // Device B opens A's setup link: it gets A's plans and drops its own untouched sample plan.
+    const link = await a.evaluate(() => setupLink());
+    const b = await openApp(ctxB, link);
+    await b.waitForFunction(() => db.plans.some(p => p.name === 'Sync test'));
+    const bNames = await b.evaluate(() => db.plans.map(p => p.name).sort().join('|'));
+    ok(bNames === 'Sample practice|Sync test', bNames);
+    ok(await b.evaluate(() => !location.hash), 'setup link removed from the address');
+    // A change on B reaches A; a deletion on B removes it on A.
+    await b.evaluate(async () => { const p = db.plans.find(x => x.name === 'Sync test'); p.name = 'Renamed on B'; p.updated = Date.now(); await saveNow(); await syncNow(); });
+    await a.evaluate(() => syncNow());
+    ok(await a.evaluate(() => db.plans.some(p => p.name === 'Renamed on B')), 'rename synced');
+    await b.evaluate(async () => { db.plans = db.plans.filter(p => p.name !== 'Renamed on B'); await saveNow(); await syncNow(); });
+    await a.evaluate(() => syncNow());
+    ok(await a.evaluate(() => !db.plans.some(p => p.name === 'Renamed on B')), 'deletion synced');
+    // Both devices change the same plan before syncing: both versions are kept.
+    await a.evaluate(async () => { const p = db.plans[0]; p.notesA = 1; p.name = 'Edited on A'; p.updated = Date.now(); await saveNow(); });
+    await b.evaluate(async () => { const p = db.plans[0]; p.name = 'Edited on B'; p.updated = Date.now() + 5; await saveNow(); });
+    await a.evaluate(() => syncNow()); await b.evaluate(() => syncNow()); await a.evaluate(() => syncNow());
+    const aN = await a.evaluate(() => db.plans.map(p => p.name).sort().join('|')), bN = await b.evaluate(() => db.plans.map(p => p.name).sort().join('|'));
+    ok(aN === bN && aN.includes('Edited on B') && aN.includes('Edited on A (other device)'), aN + ' / ' + bN);
+    ok(!a.errors.length && !b.errors.length, a.errors.concat(b.errors).join('; '));
+    // A token GitHub turns down stops sync with a notice.
+    await a.evaluate(() => { const s = syncState(); s.token = 'expired'; localStorage.setItem(SYNC.key, JSON.stringify(s)); return syncNow(); });
+    ok(await a.evaluate(() => /token/.test(document.querySelector('#notice').textContent)), 'expired token notice');
+    await ctxA.close(); await ctxB.close();
+  });
+
   await test(D, 'moves old localStorage plans into IndexedDB', async () => {
     const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } });
     await ctx.addInitScript(() => {
