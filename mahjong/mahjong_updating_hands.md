@@ -67,18 +67,38 @@ Both buttons are in admin mode under **Edit hands**.
 
 ## 4. Publish it to GitHub
 
-Pick one:
+Pick one. **A** is the easiest.
 
-**A. Send it to Claude**
+**A. Publish to GitHub button (in the app)**
+One-time setup, on each device you publish from:
+1. On github.com: your picture → **Settings** → **Developer settings** → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**.
+2. Name it **MJ Finder**, pick an expiration, choose **Only select repositories** → **kurt-crockett/ai**.
+3. Permissions → Repository permissions → **Contents: Read and write**. Tap **Generate token** and copy it.
+4. In the app: admin mode → **Edit hands** → **GitHub** → paste the token → **Save token**. It's saved only on that device.
+
+Each time:
+1. Make your changes and tap **Save card**.
+2. Type the **card password** and tap **Publish to GitHub**.
+3. The app saves the old file to `ai/mahjong/backups/`, then uploads the new locked `mahjong_hands.json`.
+
+If the password doesn't match the file on GitHub, the app stops and asks you to type it again. Do that only if you mean to **change** the card password.
+
+**Restore a backup:** **Edit hands** → **GitHub** → **Show backups** → pick a date → tap **Restore** twice. The current file is backed up first, so a restore can be undone the same way.
+
+**Reload mahjong_hands.json** reads the file straight from GitHub, so you see a publish right away. Players get it within about a minute.
+
+If the device is lost, or the token expires, delete it on the same GitHub token page and make a new one. **Forget token on this device** removes it from the app.
+
+**B. Send it to Claude**
 Paste the copied text in the chat. Claude saves it as `mahjong_hands.json` and pushes it to `ai/mahjong`.
 
-**B. Edit on github.com**
+**C. Edit on github.com**
 1. Open `ai/mahjong/mahjong_hands.json` on github.com.
 2. Tap the **pencil** (Edit).
 3. Select all, paste the new contents.
 4. Tap **Commit changes**.
 
-**C. Upload the downloaded file**
+**D. Upload the downloaded file**
 Upload the `mahjong_hands.json` you downloaded to the `ai/mahjong` folder on GitHub, replacing the old one.
 
 After a minute or two, everyone gets the new card the next time they open the app. A phone that already saved an older card may need a reload.
@@ -124,7 +144,7 @@ The admin password is stored inside the card file, so it changes everywhere once
 
 - [ ] Sign in to admin mode (tap the title 5 times)
 - [ ] Make changes in the **Hand builder**
-- [ ] **Edit hands → Lock with password → Lock**
-- [ ] **Copy locked JSON** (or **Download file**)
-- [ ] Publish: send to Claude, edit on github.com, or upload the file
-- [ ] Open the app and check the new hands appear
+- [ ] **Edit hands → Save card**
+- [ ] **GitHub → card password → Publish to GitHub** (backup made automatically)
+- [ ] Tap **Reload mahjong_hands.json** and check the new hands appear
+- [ ] Something wrong? **GitHub → Show backups → Restore**

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-build" content="20261212-2034">
+<meta name="app-build" content="20261212-2153">
 <meta name="theme-color" content="#0f5a3c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -156,6 +156,8 @@ body:not(.admin) .admin-only{display:none!important}
 .bmsg{margin:0;min-height:1.3em;font-weight:600;font-size:14px}.bmsg.err{color:var(--acc)}.bmsg.ok{color:var(--okc)}
 .cbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.cbar>*{flex:1 1 140px}
 #cardmsg{margin:8px 0 0;min-height:1.5em}
+.gh{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:10px}.gh h4{margin:6px 0 0;font-size:16px}.gh>div{display:grid;gap:10px}
+.ghhow summary{font-weight:700;font-size:14px;cursor:pointer;color:var(--okc)}.ghhow ol{margin:8px 0;padding-left:20px;font-size:14px;line-height:1.45}.ghhow li{margin-bottom:4px}
 .errs{color:var(--acc);font-size:14px;margin:8px 0 0;padding-left:18px}
 .ok{color:var(--okc);font-weight:600;font-size:14px}
 :root{--okc:light-dark(#1f8a57,#6ee0a6)}
@@ -228,6 +230,33 @@ body:not(.admin) .admin-only{display:none!important}
   <textarea id="cardtxt" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
   <div class="cbar"><button id="save">Save card</button><label class="btn"><input id="jsonfile" type="file" accept=".json,application/json" hidden>Open JSON file</label><button id="copyjson">Copy as JSON</button><button id="lockbtn">Lock with password</button><button id="reset">Reload mahjong_hands.json</button></div>
   <ul class="errs" id="errs"></ul>
+  <div class="gh">
+    <h4>GitHub</h4>
+    <div id="ghsetup">
+      <p class="bhint">Publish sends your hands to GitHub so every player gets them. It needs a GitHub access token, saved only on this device.</p>
+      <label class="bf">GitHub access token<input id="ghtok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label>
+      <div class="cbar"><button id="ghsave" type="button" class="primary">Save token</button></div>
+      <details class="ghhow"><summary>How to make a token</summary><ol>
+        <li>On github.com, tap your picture → <b>Settings</b> → <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>.</li>
+        <li>Name it <b>MJ Finder</b> and pick an expiration (for example 1 year).</li>
+        <li>Repository access: <b>Only select repositories</b> → <b>kurt-crockett/ai</b>.</li>
+        <li>Permissions → Repository permissions → <b>Contents</b>: <b>Read and write</b>.</li>
+        <li>Tap <b>Generate token</b>, copy it, and paste it above.</li></ol>
+        <p class="bhint">If this device is lost, delete the token on that same GitHub page.</p></details>
+    </div>
+    <div id="ghready" hidden>
+      <p class="bhint">Token saved on this device. Publish locks your hands with the card password and replaces <code>mahjong_hands.json</code> on GitHub. The old file is saved as a backup first.</p>
+      <label class="bf">Card password<input id="ghpw" type="password" autocomplete="off"></label>
+      <label class="bf" id="ghpw2row" hidden>New card password again<input id="ghpw2" type="password" autocomplete="off"></label>
+      <div class="cbar"><button id="ghpub" type="button" class="primary">Publish to GitHub</button></div>
+      <p id="ghmsg" class="bmsg" aria-live="polite"></p>
+      <h4>Restore a backup</h4>
+      <label class="bf">Backups<select id="ghbk"><option value="">Tap "Show backups"</option></select></label>
+      <div class="cbar"><button id="ghlist" type="button">Show backups</button><button id="ghrest" type="button" disabled>Restore</button></div>
+      <p id="ghrmsg" class="bmsg" aria-live="polite"></p>
+      <div class="cbar"><button id="ghforget" type="button">Forget token on this device</button></div>
+    </div>
+  </div>
   </details>
 </section>
 
@@ -558,7 +587,8 @@ function applyPlain(j,src){
   $('cardtxt').value=txt;saveText(txt);store.set('mj.title',cardTitle);
   $('cardsrc').textContent=`${cardTitle} · from ${src}`;loadCard(txt);
 }
-async function loadDefault(){
+async function loadDefault(fresh){
+  if(fresh===true||(fresh&&fresh.type==='click')){try{const j=await ghGetFile();if(j){await useJson(j.json,'mahjong_hands.json on GitHub');return}}catch(e){}}
   try{const r=await fetch('mahjong_hands.json',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);await useJson(await r.json(),'mahjong_hands.json')}
   catch(e){$('cardsrc').textContent=`Couldn't read mahjong_hands.json (${e.message}). Check your connection and reload the page.`}
 }
@@ -668,6 +698,63 @@ $('lclose').onclick=()=>closeLock(null);
 $('lcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('lout').value);$('ldmsg').textContent='Copied. Paste it into mahjong_hands.json.'}catch(e){$('lout').select();$('ldmsg').textContent='Copy was blocked here. The text is selected so you can copy it.'}};
 $('ldl').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('lout').value],{type:'application/json'}));a.download='mahjong_hands.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}catch(e){$('ldmsg').textContent='Download is blocked here. Use Copy instead.'}};
 $('lockbtn').onclick=()=>lockDlg('lock');
+
+/* ---------- GitHub publish, backups and restore (admin; token kept only in this browser) ---------- */
+const GH={owner:'kurt-crockett',repo:'ai',dir:'mahjong',file:'mahjong_'+'hands.json',branch:'main'};
+const ghTok=()=>store.get('mj.ghtoken')||'';
+const ghUrl=path=>`https://api.github.com/repos/${GH.owner}/${GH.repo}/contents/${path}`;
+async function ghApi(path,opt={}){const h={Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};if(ghTok())h.Authorization='Bearer '+ghTok();
+  const r=await fetch(ghUrl(path)+(opt.method?'':`?ref=${GH.branch}&t=${Date.now()}`),{cache:'no-store',...opt,headers:{...h,...(opt.headers||{})}});
+  if(!r.ok){const e=Error({401:'GitHub did not accept the token. It may have expired; paste a new one.',403:'The token is not allowed to change kurt-crockett/ai. Check it has Contents: Read and write.',404:'GitHub could not find that file, or the token cannot see the repo.',409:'GitHub was busy with another change. Try again.',422:'GitHub rejected the upload. Try again.'}[r.status]||('GitHub error '+r.status));e.status=r.status;throw e}
+  return r.json()}
+const txt64=t=>b64(new TextEncoder().encode(t)),un64=s=>new TextDecoder().decode(ub64(s.replace(/\s/g,'')));
+async function ghGetFile(){const f=await ghApi(`${GH.dir}/${GH.file}`);return{sha:f.sha,b64:f.content.replace(/\s/g,''),json:JSON.parse(un64(f.content))}}
+const ghPut=(path,content64,msg,sha)=>ghApi(path,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg,content:content64,branch:GH.branch,...(sha?{sha}:{})})});
+const ghStamp=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return`${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`};
+async function ghBackup(cur,why){const name=`mahjong_hands_${ghStamp()}.json`;await ghPut(`${GH.dir}/backups/${name}`,cur.b64,`mahjong: backup before ${why}`);return name}
+function ghShow(){const t=!!ghTok();$('ghsetup').hidden=t;$('ghready').hidden=!t}
+ghShow();
+$('ghsave').onclick=()=>{const t=$('ghtok').value.trim();if(!/^(github_pat_|ghp_)\w{20,}/.test(t)){$('ghtok').focus();$('cardmsg').textContent='That does not look like a GitHub token. It starts with github_pat_.';return}
+  store.set('mj.ghtoken',t);$('ghtok').value='';$('cardmsg').textContent='';ghShow()};
+$('ghforget').onclick=()=>{try{localStorage.removeItem('mj.ghtoken')}catch(e){}$('ghmsg').textContent='';ghShow()};
+let ghNewPw=false;
+$('ghpw').addEventListener('input',()=>{ghNewPw=false;$('ghpw2row').hidden=true;$('ghmsg').textContent='';$('ghmsg').className='bmsg'});
+function ghSay(id,t,ok){$(id).textContent=t;$(id).className='bmsg '+(ok===true?'ok':ok===false?'err':'')}
+$('ghpub').onclick=async()=>{const btn=$('ghpub');if(btn.disabled)return;const pw=$('ghpw').value;
+  const plain=textToJson($('cardtxt').value),n=plain.sections.reduce((a,x)=>a+x.hands.length,0);
+  if(!n)return ghSay('ghmsg','There are no hands to publish.',false);
+  if(card.errs&&card.errs.length)return ghSay('ghmsg',`Fix the ${card.errs.length} problem${card.errs.length>1?'s':''} listed above first, then tap Save card.`,false);
+  if(pw.length<6)return ghSay('ghmsg','Enter the card password (at least 6 characters).',false);
+  btn.disabled=true;const label=btn.textContent;btn.textContent='Publishing…';
+  try{ghSay('ghmsg','Reading the current file on GitHub…');const cur=await ghGetFile();
+    if(cur.json.encrypted&&!ghNewPw){let ok=true;try{await unlockJson(cur.json,pw)}catch(e){ok=false}
+      if(!ok){ghNewPw=true;$('ghpw2row').hidden=false;$('ghpw2').value='';$('ghpw2').focus();return ghSay('ghmsg','That is not the password of the file on GitHub. To use it as a NEW card password, type it again below and tap Publish. Players will need the new password.',false)}}
+    if(ghNewPw&&$('ghpw2').value!==pw)return ghSay('ghmsg','The two passwords don\'t match.',false);
+    ghSay('ghmsg','Saving a backup of the old file…');const bk=await ghBackup(cur,'publish');
+    ghSay('ghmsg','Locking and uploading your hands…');const locked=await lockJson(plain,pw);
+    await ghPut(`${GH.dir}/${GH.file}`,txt64(JSON.stringify(locked,null,2)+'\n'),`mahjong: publish ${n} hands from the app`,cur.sha);
+    saveText($('cardtxt').value);$('ghpw').value='';$('ghpw2').value='';$('ghpw2row').hidden=true;ghNewPw=false;
+    ghSay('ghmsg',`Published ${n} hands. Players get them within about a minute. Old file saved as backups/${bk}.`,true);
+  }catch(e){ghSay('ghmsg',e.message||String(e),false)}
+  finally{btn.disabled=false;btn.textContent=label}};
+let ghRestArm=false;
+$('ghlist').onclick=async()=>{ghSay('ghrmsg','Loading backups…');$('ghrest').disabled=true;ghRestArm=false;
+  try{let l=[];try{l=await ghApi(`${GH.dir}/backups`)}catch(e){if(e.status!==404)throw e}
+    l=(Array.isArray(l)?l:[]).filter(f=>/^mahjong_hands_\d{8}-\d{6}\.json$/.test(f.name)).sort((a,b)=>b.name.localeCompare(a.name));
+    if(!l.length){$('ghbk').innerHTML='<option value="">No backups yet</option>';return ghSay('ghrmsg','No backups yet. One is made every time you publish.')}
+    $('ghbk').innerHTML=l.map(f=>{const m=f.name.match(/(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)/),d=new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5],+m[6]);
+      return`<option value="${esc(f.path)}">${esc(d.toLocaleString([], {month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}))}</option>`}).join('');
+    $('ghrest').disabled=false;ghSay('ghrmsg',`${l.length} backup${l.length>1?'s':''}, newest first. Each is the file as it was just before a publish or restore.`)}
+  catch(e){ghSay('ghrmsg',e.message,false)}};
+$('ghbk').onchange=()=>{ghRestArm=false;$('ghrest').textContent='Restore'};
+$('ghrest').onclick=async()=>{const path=$('ghbk').value,btn=$('ghrest');if(!path||btn.disabled)return;
+  if(!ghRestArm){ghRestArm=true;btn.textContent='Tap again to restore';return ghSay('ghrmsg','This replaces the card on GitHub with the chosen backup. The current file is backed up first.')}
+  ghRestArm=false;btn.textContent='Restore';btn.disabled=true;
+  try{ghSay('ghrmsg','Restoring…');const f=await ghApi(path),cur=await ghGetFile(),bk=await ghBackup(cur,'restore');
+    await ghPut(`${GH.dir}/${GH.file}`,f.content.replace(/\s/g,''),`mahjong: restore ${path.split('/').pop()}`,cur.sha);
+    ghSay('ghrmsg',`Restored. The file before the restore was saved as backups/${bk}. Loading it now…`,true);
+    await loadDefault(true)}
+  catch(e){ghSay('ghrmsg',e.message,false)}finally{btn.disabled=false}};
 async function makePw(pw){const salt=crypto.getRandomValues(new Uint8Array(16)),it=150000;
   const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
   const h=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:it,hash:'SHA-256'},k,256);return`p2$${it}$${b64(salt)}$${b64(h)}`}
