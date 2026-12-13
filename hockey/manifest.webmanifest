@@ -1,0 +1,14 @@
+{
+  "name": "Hockey Practice Planner",
+  "short_name": "Hockey Plans",
+  "description": "Draw, save, and animate hockey practice plans on an NHL rink.",
+  "start_url": "hockey.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

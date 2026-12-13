@@ -1,0 +1,7 @@
+{
+  "name": "hockey-planner-tests",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node smoke.mjs" },
+  "devDependencies": { "playwright": "^1.49.0" }
+}

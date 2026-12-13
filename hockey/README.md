@@ -7,17 +7,22 @@
 
 ## Features
 
-- NHL rink drawn to official measurements, with Full, Half, and Zone views
+- NHL rink drawn to official measurements, with Full, Half, and Zone views for either end, and pinch to zoom
 - Six rink styles (Classic, Arena ice, Arena + benches, Arena + detailed benches, Whiteboard, Light gray), chosen by picture, plus a separate print style. The bench styles use your team names and colors.
 - Custom center ice: round crest, shield, star badge, or sticks & ribbon with your team name or initials and your own colors (color palette or full color picker), or your own uploaded logo
-- Players (F, C, LW, RW, W, D, LD, RD, G) on two team colors with automatic numbering (F1, F2…), plus coaches, pucks, puck piles, cones, nets, and an ice resurfacer (three looks) that can drive around the rink during animation, leaving a wet-ice trail
+- Players (F, C, LW, RW, W, D, LD, RD, G) on two team colors with automatic numbering (F1, F2…), optional roster names and jersey numbers, plus coaches, pucks, puck piles, cones, nets, and an ice resurfacer (three looks) that can drive around the rink during animation, leaving a wet-ice trail
 - Standard line symbols: skate, backward, with puck, pass, shot, and stop, in six colors
 - Text labels on the rink, numbered markers (0–9), a Color tool to repaint any line or object with a tap, and a Transform tool to move, rotate, scale, or change line width, and copy/paste for any item
 - Nets facing up, down, left, or right, plus mini nets
 - Step-by-step animation with play, pause, single step, speed control, and loop
 - Camera views for playback: flat, long side (TV broadcast angle), or short side (from behind the net)
-- Practice plans made of drills, each with its own minutes and notes
-- Automatic saving, undo/redo, and export/import to move plans between devices
+- Practice plans made of drills, each with its own minutes and notes, plus a start time that gives each drill its clock time
+- **Run practice** mode for the bench: drill countdown with an alarm, next drill, notes, and the screen kept awake
+- **Drill library** with tags and search, to reuse drills in any plan
+- **Share a drill by link** (no file needed), and open links other coaches send
+- **Video** of a drill's animation (MP4) to send to players
+- Automatic saving, undo/redo (kept per drill), and export/import to move plans between devices, with a reminder to back up and a clear choice when an imported plan is already on the device
+- **Works offline** after the first visit, and shows a Reload banner when a new version is posted
 - Print or save a PDF of the whole plan
 - Snapshot bar: download the drill as a PNG or PDF page with the Center Line Ice logo (at any animation step), or erase the drawing
 - Center Line Ice intro screen
@@ -25,7 +30,7 @@
 
 ## Install on iPhone / iPad
 
-Open the app link in Safari, tap **Share → Add to Home Screen**. It appears as **Hockey Plans** with a rink-whiteboard icon.
+Open the app link in Safari, tap **Share → Add to Home Screen**. It appears as **Hockey Plans** with a rink-whiteboard icon. After the first visit it opens without internet, which helps at rinks with poor signal.
 
 If you added it before the new icon, delete the old icon and add it again to see the new one. Your plans are kept.
 
@@ -35,6 +40,34 @@ If you added it before the new icon, delete the old icon and add it again to see
 |---|---|
 | `index.html` | Short link: sends `/ai/hockey` to the app |
 | `hockey.html` | The whole app in one file |
+| `sw.js` | Service worker: keeps a copy of the app for offline use and spots new versions |
+| `manifest.webmanifest` | App name, icons, and colors for installing to the Home Screen |
+| `tests/` | Playwright smoke tests (see below) |
 | `HOW-TO-USE.md` | User guide: features, animation, rink styles, center ice, printing, and more |
 | `apple-touch-icon.png` | Home Screen icon (180 × 180) |
 | `icon.png` | App icon with rounded corners (512 × 512) |
+
+## How it works (technical)
+
+- **One file, no build step.** `hockey.html` holds the HTML, CSS, and JavaScript. The rink is SVG in a 200 × 85 ft coordinate space.
+- **Storage.** Plans live in IndexedDB (`hockeyPlanner` database, `kv` store): one record per plan (`plan:<id>`), plus `meta` and `library`. Each save writes only the plans whose JSON changed. Settings and the roster stay in localStorage. Older versions kept everything in one localStorage key (`hockeyPlanner.v1`); the app moves it into IndexedDB on first start and leaves the old key untouched as a fallback copy. If IndexedDB is not available, the app falls back to localStorage.
+- **Several windows.** Every plan record carries a revision number. A write checks the stored revision inside the same transaction; if another window saved the plan first, both versions are kept. Windows tell each other about saves with a `BroadcastChannel`, so an open window refreshes instead of overwriting.
+- **Keeping data.** The app asks for persistent storage (`navigator.storage.persist()`) and reminds you to export a backup after 14 days. Settings → Data shows the status.
+- **Offline and updates.** `sw.js` serves the cached app at once and checks the network in the background. When `hockey.html` changes, it stores the new copy and the page shows a Reload banner.
+- **File format.** Exports are JSON with `version: 2` (plans, plus library and roster in "Export all"). Import reads version 1 files too, and warns about files from a newer version.
+- **Drill links.** The drill is packed into short JSON, compressed with `CompressionStream('deflate-raw')`, and base64url-encoded after `#drill=` in the address, so it never reaches a server. Roster names are left out.
+- **Video.** Each frame is drawn to a canvas (the rink and lines are drawn once per step) and recorded with `MediaRecorder`: MP4 (H.264) in Safari and recent Chrome, WebM in browsers that can't record MP4.
+- **Run mode** uses the Screen Wake Lock API where the browser has it.
+
+## Tests
+
+Smoke tests drive the real app in Chromium at iPhone, iPad, and Mac sizes: drawing, animation, saving, export and import, drill links, run mode, library, roster, pinch zoom, two windows at once, offline, and video.
+
+```
+cd hockey/tests
+npm install
+npx playwright install chromium
+npm test
+```
+
+Screenshots and test files go to `hockey/tests/out/`.
