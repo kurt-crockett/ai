@@ -57,7 +57,7 @@ If there is more than one card, `mahjong_cards.json` lists them and says which i
 
 Every time the app opens, it checks this file. If it has changed, the app switches to the new card (players type the card password once to open a new locked card). If there's no internet, the app uses the copy saved on the phone.
 
-If you have **unpublished edits** on a device, that device keeps them when a newer file appears, and shows a note. Publish your edits, or tap **Reload mahjong_hands.json** to throw them away and use the GitHub version.
+If you have **unpublished edits** on a device, that device keeps them when a newer file appears, and shows a note. Publish your edits, or tap **Reload mahjong_hands.json** (Hands tab) to throw them away and use the GitHub version.
 
 ---
 
@@ -115,7 +115,7 @@ If the password doesn't match the file on GitHub, the app stops and asks you to 
 
 **Restore a backup:** **Backups** tab → **Show backups** → pick a date → tap **Restore** twice. The current file is backed up first, so a restore can be undone the same way. With more than one card, each backup is labeled with its card (for example "2027 card"), and it's restored to that card.
 
-**Reload mahjong_hands.json** reads the file straight from GitHub, so you see a publish right away. Players get it within about a minute.
+**Reload mahjong_hands.json** (Hands tab) reads the file straight from GitHub, so you see a publish right away. Players get it within about a minute.
 
 If the device is lost, or the token expires, delete it on the same GitHub token page and make a new one. **Forget token on this device** removes it from the app.
 
@@ -184,7 +184,7 @@ The admin password is stored inside the card file, so it changes everywhere once
 - [ ] Make changes on the **Builder** tab
 - [ ] **Hands** tab → **Save card**
 - [ ] **Publish** tab → card password → **Publish to GitHub** → check the changes → **Confirm publish** (backup made automatically)
-- [ ] Tap **Reload mahjong_hands.json** and check the new hands appear
+- [ ] On the **Hands** tab, tap **Reload mahjong_hands.json** and check the new hands appear
 - [ ] Changing what new players see? **Gear → choose → Use my settings for players**, then publish
 - [ ] Something wrong? **Backups** tab → **Show backups** → **Restore**
 
