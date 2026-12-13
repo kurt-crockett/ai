@@ -205,10 +205,11 @@ await test('admin tabs: Admin button, six tabs, one panel at a time', async () =
   ok(!(await page.isVisible('#adminjump')), 'Admin button still shown after sign out');
 });
 
-await test('one tap on the gear opens Settings; the title does nothing', async () => {
+await test('5 taps on the title open admin sign-in; one tap on the gear opens Settings', async () => {
   for (let i = 0; i < 5; i++) await page.click('#apptitle');
-  await page.waitForTimeout(500);
-  ok(await page.isHidden('#lock'), 'title taps still open admin sign-in');
+  await page.waitForTimeout(300);
+  ok(await page.isVisible('#lock'), 'title taps did not open admin sign-in');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(200);
   await page.click('#setbtn'); await page.waitForTimeout(500);
   ok(await page.isVisible('#setdlg'), 'Settings did not open');
   await page.click('#setclose');

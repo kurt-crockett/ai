@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-build" content="20261213-1244">
+<meta name="app-build" content="20261213-1254">
 <meta name="theme-color" content="#0f5a3c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -37,7 +37,7 @@ button:focus-visible,.btn:focus-within,textarea:focus-visible,.t:focus-visible{o
 <style>
 header{background:var(--felt);color:#eef6f0;padding:calc(max(10px,env(safe-area-inset-top)) + 16px) 0 6px}
 header h1{font-size:clamp(28px,8vw,44px);font-weight:800}header .hwrap p{padding-right:62px}
-.hwrap{position:relative}.hbtns{position:absolute;right:max(14px,3vw);bottom:0;display:flex;gap:6px}body.admin header .hwrap p{padding-right:150px}
+.hwrap{position:relative}#apptitle{-webkit-user-select:none;user-select:none;cursor:default}.hbtns{position:absolute;right:max(14px,3vw);bottom:0;display:flex;gap:6px}body.admin header .hwrap p{padding-right:150px}
 #adminjump{min-height:44px;padding:0 12px;background:#e8be46;border-color:#e8be46;color:#3c230a;font-weight:800}
 .sizebtn{min-height:44px;min-width:50px;padding:0 8px;background:#1b7650;border-color:#2c8d63;color:#fff;font-weight:800;font-size:15px;gap:1px;align-items:baseline}
 .sizebtn{align-items:center;justify-content:center}
@@ -330,7 +330,7 @@ body:not(.admin) .admin-only{display:none!important}
       <li><code>-or-</code> between two patterns makes one hand with two ways to make it, e.g. <code>222/1 444/1 6666/1 8888/1 -or- 222/1 444/1 6666/2 8888/2</code>. Use this for "Any 1 or 2 Suits".</li>
     </ul>
     <p><strong>Hand builder:</strong> the easiest way to add or change hands. Type the hand as it is printed on the card, tap each group to set its color and whether its numbers can change, then tap Add hand. It writes the pattern for you.</p>
-    <p><strong>Admin mode:</strong> tap the gear 5 times quickly to sign in. Only signed-in admins see the admin tabs (Builder, Hands, Publish, Cards, Backups and Help); players just see the card name. The admin password is saved into the card file when you use Copy as JSON or Lock with password.</p>
+    <p><strong>Admin mode:</strong> tap the title or the gear 5 times quickly to sign in. Only signed-in admins see the admin tabs (Builder, Hands, Publish, Cards, Backups and Help); players just see the card name. The admin password is saved into the card file when you use Copy as JSON or Lock with password.</p>
     <p><strong>Locking with a password:</strong> "Lock with password" makes a scrambled copy of your hands that can only be read with the password. Save it as <code>mahjong_hands.json</code> and share it. Whoever opens it is asked for the password once per browser session. Edits made while a locked card is open last only for that session.</p>
     <p><strong>Page and section order:</strong> each section has a <code>"page"</code> (which panel of the card it is on) and a <code>"sectionorder"</code> (its place in the list of sections, 1 = first). In the text box the page goes on the heading line, like <code># 2026 | page 1</code>, and the section order is the order of the headings.</p>
     <p><strong>Total rows:</strong> each section has a <code>"totalrows"</code>, the number of hands under that heading. Copy as JSON fills it in for you.</p>
@@ -1080,8 +1080,9 @@ $('adminjump').onclick=()=>{const y=$('admin').getBoundingClientRect().top+scrol
 adminTab(sess.get('mj.atab')||'builder');
 function setAdmin(on){document.body.classList.toggle('admin',on);if(on)sess.set('mj.admin','1');else try{sessionStorage.removeItem('mj.admin')}catch(e){}}
 if(sess.get('mj.admin')==='1')setAdmin(true);
-/* Admin sign-in: tap the gear 5 times quickly. One tap (or a pause) opens Settings. */
+/* Admin sign-in: tap the title or the gear 5 times quickly. One tap on the gear (or a pause) opens Settings. */
 function adminSignIn(){if(document.body.classList.contains('admin'))return;if(!crypto.subtle){$('cardmsg').textContent='Admin sign-in needs the page opened from an https address.';return}lockDlg(adminHash?'admin':'adminset')}
+{let taps=0,t0=0;$('apptitle').addEventListener('click',()=>{const now=Date.now();if(now-t0>2500){taps=0;t0=now}taps++;if(taps>=5){taps=0;adminSignIn()}})}
 $('adminout').onclick=()=>{setAdmin(false);$('cardmsg').textContent=''};
 $('adminpw').onclick=()=>lockDlg('adminset');
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('lock').hidden)closeLock(null)});

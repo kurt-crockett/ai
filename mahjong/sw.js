@@ -2,7 +2,7 @@
    Keeps a copy of the app on the phone so it opens with no signal.
    The page and the card file always try the internet first (so updates arrive),
    and fall back to the saved copy when offline. */
-const CACHE = 'mjfinder-v1';
+const CACHE = 'mjfinder-v2';
 const CORE = [
   './', 'index.html', 'mahjong.html', 'mahjong_hands.json',
   'mahjong_icon.png', 'mahjong_guru_128.png', 'mahjong_guru_voice.mp3'

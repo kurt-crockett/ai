@@ -70,8 +70,8 @@ The **Call helper** needs **Dead tiles**: turning the call helper on also turns 
 
 - **Works without internet** once the app has been opened once.
 - **Updates itself** – when a new version of the app or the card is published, the app picks it up the next time it opens. If it's already open, a bar says **A new version is ready** with an **Update** button.
-- **Mahjong Guru** – double-tap the Guru on the lock screen to hear "Maaahhh-jooong".
-- **Admin mode** – tap the gear 5 times quickly. A gold **Admin** button at the top jumps to the admin tabs (Builder, Hands, Publish, Cards, Backups, Help). In admin mode, Settings also has **Use my settings for players**. See `mahjong_updating_hands.md` for editing and publishing the card.
+- **Mahjong Guru** – double-tap the Guru on the lock screen to hear "Maaahhh-jooong… let's play!".
+- **Admin mode** – tap the title or the gear 5 times quickly. A gold **Admin** button at the top jumps to the admin tabs (Builder, Hands, Publish, Cards, Backups, Help). In admin mode, Settings also has **Use my settings for players**. See `mahjong_updating_hands.md` for editing and publishing the card.
 
 ## Files
 
