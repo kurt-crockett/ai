@@ -276,7 +276,9 @@ for (const dev of DEVICES) {
       if (BROWSER !== 'webkit' && req.method() === 'GET' && req.headers()['if-none-match'] === et) return json(304, null, { ETag: et });
       return json(200, { id: m[1], files: { [g.name]: { content: g.content, truncated: false } } }, { ETag: et });
     };
-    const ctxA = await browser.newContext({ viewport: { width: 1200, height: 800 } }), ctxB = await browser.newContext({ viewport: { width: 1200, height: 800 } });
+    // No service worker here: in WebKit, Playwright's routes miss requests from a page a service worker controls.
+    const opts = { viewport: { width: 1200, height: 800 }, serviceWorkers: 'block' };
+    const ctxA = await browser.newContext(opts), ctxB = await browser.newContext(opts);
     await ctxA.route('https://api.github.com/**', fake); await ctxB.route('https://api.github.com/**', fake);
     const a = await openApp(ctxA);
     // Device A turns sync on with a token from the Settings → Sync tab.
