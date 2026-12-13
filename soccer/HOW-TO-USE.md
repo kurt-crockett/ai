@@ -261,6 +261,7 @@ Back up now and then with **Export all plans**, saved to iCloud Drive or your Ma
 - Plan name, date, drill count, and total minutes
 - A key to the line symbols
 - Each drill's number, name, minutes, field drawing, and notes
+- The field in your **Print style** (see Settings)
 
 To get a PDF instead of paper:
 - **Mac:** use the **PDF** button in the print dialog.
@@ -280,7 +281,7 @@ To get a PDF instead of paper:
 | **Team A / Team B** | Team names and colors |
 | **Item size** | Small / Medium / Large players, balls, cones, and lines. Large is easier to read on an iPhone. |
 | **Field style** | Tap a picture to choose one of five looks for the field (a ✓ marks the current one): **Striped grass** (default), **Stadium checkerboard**, **Horizontal stripes**, **Classic coaching board** (flat green), and **Whiteboard** (white with green lines). On the Whiteboard style, use a dark line color rather than white. |
-| **Print on a white field** | Prints and PDFs use the Whiteboard style to save ink, whatever style you use on screen. |
+| **Print style** | Dropdown: the field style used when printing or saving a PDF. **Same as field style**, or pick one, for example plan on Striped grass but print on Whiteboard to save ink. |
 | **Field direction** | **Auto** (turn to fit the screen), **Always sideways**, or **Always up and down** |
 | **Show step numbers on lines** | Turns the circled step numbers on or off |
 | **Password lock** | See below |
