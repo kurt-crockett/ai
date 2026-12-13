@@ -153,6 +153,20 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
 .csw{position:relative;overflow:hidden;cursor:pointer;background:conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red)}
 .csw input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
 .rtile.on::after{content:'✓';position:absolute;top:4px;right:6px;background:#2563eb;color:#fff;width:20px;height:20px;border-radius:50%;font-size:12px;line-height:20px}
+.mcard.wide{max-width:720px}
+.libtop{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.libtop input{flex:1;min-width:0;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px}
+.tagrow{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.tag{border:1px solid #cbd5e1;background:#fff;border-radius:14px;padding:4px 10px;font-size:13px;font-weight:600;color:#334155}
+.tag.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.tag.s{padding:1px 7px;font-size:11.5px;font-weight:500;background:#f1f5f9;border-color:#e2e8f0}
+.libitem{display:flex;gap:10px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.libitem svg{width:120px;height:auto;flex:0 0 auto;border-radius:6px;background:#fff}
+.libitem .li{flex:1;min-width:0}
+.libitem .li b{display:block;font-size:15px}
+.libitem .li small{color:var(--muted)}
+.libitem .la{display:flex;flex-direction:column;gap:5px;flex:0 0 auto}
+@media (max-width:520px){.libitem svg{width:84px}}
 .mcard input[type=password]{display:block;width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;margin:6px 0}
 #notice{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fef3c7;border-bottom:1px solid #fcd34d;color:#78350f;padding:7px max(10px,env(safe-area-inset-right)) 7px max(10px,env(safe-area-inset-left));font-size:14px;flex:0 0 auto}
 #notice[hidden]{display:none}
@@ -205,7 +219,7 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
     <label class="fld">Name<input id="pName" maxlength="80"></label>
     <div style="display:flex;gap:8px"><label class="fld" style="flex:1">Date<input id="pDate" type="date"></label><label class="fld" style="flex:1">Start time<input id="pStart" type="time"></label></div>
     <div class="row" style="margin-top:2px"><button class="btn pri" data-act="runStart">▶︎ Run practice</button></div>
-    <div class="sech"><span>Drills <small id="totalMin"></small></span><span class="edit-only"><button class="sm" data-act="addDrill">＋ Drill</button></span></div>
+    <div class="sech"><span>Drills <small id="totalMin"></small></span><span class="edit-only"><button class="sm" data-act="library">📚 Library</button> <button class="sm" data-act="addDrill">＋ Drill</button></span></div>
     <div id="drillList"></div>
     <div class="row edit-only"><button class="sm" data-act="dupPlan">Duplicate plan</button><button class="sm danger" data-act="delPlan">Delete plan</button></div>
    </div>
@@ -215,7 +229,7 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
     <label class="fld">Minutes<input id="dMin" type="number" min="0" max="180" inputmode="numeric"></label>
     <label class="chk"><input id="dNets" type="checkbox"> Nets in normal position</label>
     <label class="fld">Notes<textarea id="dNotes" rows="6" placeholder="Setup, coaching points, progressions…"></textarea></label>
-    <div class="row edit-only"><button class="sm" data-act="dupDrill">Duplicate drill</button><button class="sm danger" data-act="delDrill">Delete drill</button></div>
+    <div class="row edit-only"><button class="sm" data-act="libSave">📚 Save to library</button><button class="sm" data-act="dupDrill">Duplicate drill</button><button class="sm danger" data-act="delDrill">Delete drill</button></div>
    </div>
   </div>
  </aside>
@@ -328,7 +342,7 @@ function samplePlan(){
     L('shot',[[166,60],[188.5,44.5]],'#111827',3)];
   p.drills=[w,r]; return p;
 }
-function normDrill(d){ d=d||{}; d.id=d.id||uid(); d.name=d.name||'Drill'; d.minutes=+d.minutes||0; d.notes=d.notes||''; if(!VIEWS[d.view]) d.view='full'; if(d.nets===undefined) d.nets=true;
+function normDrill(d){ d=d||{}; d.id=d.id||uid(); d.name=d.name||'Drill'; d.minutes=+d.minutes||0; d.notes=d.notes||''; if(!VIEWS[d.view]) d.view='full'; if(d.nets===undefined) d.nets=true; if(d.libId&&typeof d.libId!=='string') delete d.libId;
   d.objects=(d.objects||[]).filter(o=>o&&OBJ_NAMES[o.type]).map(o=>({...o,id:o.id||uid(),x:+o.x||0,y:+o.y||0}));
   d.lines=(d.lines||[]).filter(l=>l&&KIND[l.kind]&&Array.isArray(l.points)&&l.points.length>=2).map(l=>({id:l.id||uid(),kind:l.kind,color:l.color||'#111827',step:Math.max(1,+l.step||1),stop:!!l.stop,actor:l.actor||null,width:+l.width||1,points:l.points.map(q=>({x:+q.x||0,y:+q.y||0}))}));
   return d; }
@@ -1156,6 +1170,47 @@ function runResume(){ try{ const r=JSON.parse(localStorage.getItem(RUNKEY)); if(
   if(!p||Date.now()-r.start>6*3600e3){ localStorage.removeItem(RUNKEY); return; }
   plan=p; drill=p.drills.find(d=>d.id===r.drillId)||p.drills[0]; resetEditor(); run=r; runStart(true); }catch(e){} }
 
+/* ================= drill library ================= */
+const TAG_PRESETS=['Warm-up','Skating','Passing','Shooting','Puck control','Breakouts','Rushes','D-zone','Battles','Small-area games','Goalies','Power play','Penalty kill','Conditioning','Fun','Full ice','Half ice','Stations','U8','U10','U12','U14','U16+'];
+let libQuery='', libTags=[];
+const libAllTags=()=>[...new Set([...(db.library||[]).flatMap(x=>x.tags)])].sort((a,b)=>a.localeCompare(b));
+function libDrillCopy(d){ const c=clone(d); delete c.libId; c.objects.forEach(o=>o.id=o.id||uid()); return c; }
+function openLibSave(){
+  const ex=drill.libId&&db.library.find(x=>x.id===drill.libId), cur=new Set(ex?ex.tags:[]);
+  const tags=[...new Set([...TAG_PRESETS,...libAllTags(),...cur])];
+  openModal(`<h3>📚 Save to drill library</h3><p class="note" style="margin-top:0">The library keeps drills you reuse. Add a saved drill to any plan later.</p>
+   <label class="fld">Name<input id="lsName" maxlength="80" value="${esc(drill.name)}"></label>
+   <div class="mlab">Tags <span class="note">(tap to choose)</span></div><div class="tagrow" id="lsTags">${tags.map(t=>`<button class="tag ${cur.has(t)?'on':''}" data-act="tagToggle" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+   <div class="libtop"><input id="lsNew" placeholder="New tag, then Add" maxlength="24"><button class="btn" data-act="tagAdd">Add</button></div>
+   <div class="row">${ex?`<button class="btn" data-act="libSaveNew">Save as new</button><button class="btn pri" data-act="libSaveGo" data-v="update">Update library copy</button>`:`<button class="btn" data-act="closeModal">Cancel</button><button class="btn pri" data-act="libSaveGo">Save</button>`}</div>`);
+  $('#lsNew').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); ACT.tagAdd(); } });
+}
+function libSaveGo(update){
+  const name=($('#lsName').value||'').trim()||drill.name||'Drill', tags=[...document.querySelectorAll('#lsTags .tag.on')].map(b=>b.dataset.v);
+  const copy=libDrillCopy(drill); copy.name=name;
+  let e=update&&db.library.find(x=>x.id===drill.libId);
+  if(e){ e.drill=copy; e.tags=tags; e.saved=Date.now(); }
+  else { e={id:uid(),tags,saved:Date.now(),drill:copy}; db.library.push(e); }
+  drill.libId=e.id; touch(); saveNow(); closeModal(); toast(update?'Library copy updated':'Saved to the library'); }
+function openLibrary(){
+  openModal(`<div class="shead" style="margin-bottom:8px"><h3>📚 Drill library</h3><button class="btn" data-act="closeModal">Close</button></div>
+   <div class="libtop"><input id="libQ" type="search" placeholder="Search drills and notes" value="${esc(libQuery)}"></div>
+   <div class="tagrow" id="libTagRow"></div><div id="libList"></div>`);
+  modal.querySelector('.mcard').classList.add('wide');
+  $('#libQ').addEventListener('input',e=>{ libQuery=e.target.value; renderLibList(); });
+  renderLibList(); }
+function renderLibList(){ const box=$('#libList'); if(!box) return;
+  const all=libAllTags(); libTags=libTags.filter(t=>all.includes(t));
+  $('#libTagRow').innerHTML=all.map(t=>`<button class="tag ${libTags.includes(t)?'on':''}" data-act="libFilter" data-v="${esc(t)}">${esc(t)}</button>`).join('');
+  const q=libQuery.trim().toLowerCase();
+  const items=(db.library||[]).filter(x=>libTags.every(t=>x.tags.includes(t))&&(!q||(x.drill.name+' '+x.drill.notes+' '+x.tags.join(' ')).toLowerCase().includes(q))).sort((a,b)=>a.drill.name.localeCompare(b.drill.name));
+  if(!(db.library||[]).length){ box.innerHTML=`<p class="note">Your library is empty. Open a drill, then tap <b>📚 Save to library</b> in the Plans panel (☰ → This drill).</p>`; return; }
+  box.innerHTML=items.length?items.map((x,i)=>`<div class="libitem">${drillSVG(x.drill,'lib'+i,0)}<div class="li"><b>${esc(x.drill.name)}</b><small>${+x.drill.minutes||0} min · ${({full:'Full ice',half:'Half ice',zone:'Zone',halfL:'Half ice',zoneL:'Zone'})[x.drill.view]||''}</small><div class="tagrow" style="margin:4px 0 0">${x.tags.map(t=>`<span class="tag s">${esc(t)}</span>`).join('')}</div></div><div class="la"><button class="btn pri" data-act="libAdd" data-id="${x.id}">＋ Add to plan</button><button class="btn danger" data-act="libDel" data-id="${x.id}">Delete</button></div></div>`).join(''):`<p class="note">No drills match.</p>`; }
+function libAdd(id){ const x=db.library.find(e=>e.id===id); if(!x) return; const d=clone(x.drill); d.id=uid(); d.libId=x.id; d.objects.forEach(o=>o.id=uid());
+  // keep line actors pointing at the copied objects
+  const map={}; x.drill.objects.forEach((o,i)=>map[o.id]=d.objects[i].id); d.lines.forEach(l=>{ l.id=uid(); if(l.actor) l.actor=map[l.actor]||null; });
+  plan.drills.splice(runIdx()+1,0,d); drill=d; resetEditor(); touch(); saveNow(); closeModal(); renderAll(); toast(`Added “${d.name}” to ${plan.name}`); }
+
 /* ================= backup reminder & notices ================= */
 const DAY=864e5;
 function backupDue(){ if(!db) return false; const now=Date.now(), last=db.lastBackup||0; if(now<(db.snooze||0)) return false;
@@ -1172,7 +1227,7 @@ async function backupNow(){ const ok=await exportPlans(db.plans,`hockey-plans-al
 /* ================= menu, modals, lock ================= */
 function openMenu(){
   const it=(a,l)=>`<button data-act="${a}">${l}</button>`;
-  let h=it('runStart','▶︎&nbsp; Run practice')+'<hr>'+it('img','🖼&nbsp; Download drill as PNG')+it('pdf','📄&nbsp; Download drill as PDF')+it('print','🖨&nbsp; Print / save PDF (whole plan)')+'<hr>'+it('exportPlan','⬆︎&nbsp; Export this plan')+(editMode?it('exportAll','⬆︎&nbsp; Export all plans'):'')+it('importPlans','⬇︎&nbsp; Import plans')+'<hr>';
+  let h=it('runStart','▶︎&nbsp; Run practice')+(editMode?it('library','📚&nbsp; Drill library'):'')+'<hr>'+it('img','🖼&nbsp; Download drill as PNG')+it('pdf','📄&nbsp; Download drill as PDF')+it('print','🖨&nbsp; Print / save PDF (whole plan)')+'<hr>'+it('exportPlan','⬆︎&nbsp; Export this plan')+(editMode?it('exportAll','⬆︎&nbsp; Export all plans'):'')+it('importPlans','⬇︎&nbsp; Import plans')+'<hr>';
   if(editMode) h+=it('clearDrill','🧹&nbsp; Clear this drill')+it('settings','⚙︎&nbsp; Settings');
   if(settings.pwHash) h+=editMode?it('lock','🔒&nbsp; Lock editing'):it('unlock','🔓&nbsp; Unlock editing');
   h+=it('help','❓&nbsp; How to use');
@@ -1338,6 +1393,13 @@ const ACT={
   exportAll:()=>backupNow(),
   runStart:()=>runStart(false), runStop, runToggle, runPrev:()=>runGo(-1), runNext:()=>runGo(1),
   runNotes:()=>{ notesOpen=!notesOpen; renderRunBar(); },
+  library:openLibrary, libSave:openLibSave, libSaveGo:b=>libSaveGo(b.dataset.v==='update'), libSaveNew:()=>libSaveGo(false),
+  tagToggle:b=>b.classList.toggle('on'),
+  tagAdd:()=>{ const inp=$('#lsNew'); const t=(inp.value||'').trim().replace(/,/g,''); if(!t) return; let b=[...document.querySelectorAll('#lsTags .tag')].find(x=>x.dataset.v.toLowerCase()===t.toLowerCase());
+    if(!b){ $('#lsTags').insertAdjacentHTML('beforeend',`<button class="tag" data-act="tagToggle" data-v="${esc(t)}">${esc(t)}</button>`); b=$('#lsTags').lastElementChild; } b.classList.add('on'); inp.value=''; },
+  libFilter:b=>{ const t=b.dataset.v; libTags=libTags.includes(t)?libTags.filter(x=>x!==t):[...libTags,t]; renderLibList(); },
+  libAdd:b=>libAdd(b.dataset.id),
+  libDel:b=>{ const x=db.library.find(e=>e.id===b.dataset.id); if(!x||!confirm(`Delete “${x.drill.name}” from the library? Drills already in plans are not affected.`)) return; db.library=db.library.filter(e=>e!==x); saveNow(); renderLibList(); },
   backupLater:()=>{ db.snooze=Date.now()+3*864e5; saveNow(); renderNotice(); },
   reloadApp:()=>{ saveNow().then(()=>location.reload()); },
   importPlans:()=>$('#fileIn').click(),
