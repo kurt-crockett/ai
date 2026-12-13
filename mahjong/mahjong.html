@@ -181,11 +181,11 @@ body:not(.admin) .admin-only{display:none!important}
     <summary>Hand builder</summary>
     <div class="bgrid">
       <label class="bf">Edit a hand<select id="bedit"></select></label>
-      <label class="bf">Section<select id="bsec"></select></label>
-      <div id="bnewsec" class="brow2" hidden>
-        <label class="bf">New section name<input id="bsecname" placeholder="e.g. 2468"></label>
+      <div class="brow2">
+        <label class="bf">Section<select id="bsec"></select></label>
         <label class="bf bsm">Page<input id="bsecpage" type="number" min="1" max="9" value="1" inputmode="numeric"></label>
       </div>
+      <label class="bf" id="bnewsec" hidden>New section name<input id="bsecname" placeholder="e.g. 2468"></label>
       <label class="bf">Hand name<input id="bname" placeholder="e.g. Evens two suits"></label>
       <label class="bf">Hand as printed on the card<input id="bprint" placeholder="FF 2026 2222 6666" autocapitalize="characters" autocorrect="off" spellcheck="false"></label>
       <p class="bhint">Type it like the card, with spaces between groups. Use <b>0</b> for Soap, <b>D</b> for a dragon, <b>-or-</b> between two versions. Then tap each group below to set its color.</p>
@@ -704,11 +704,13 @@ function bRender(){
   $('bpreview').innerHTML=h?cardLine(h):'';
   return{pat,h};
 }
+function secPage(name){const s=card.secs.find(x=>x.name===name);return s?s.page:1}
+function bShowPage(){const v=$('bsec').value;$('bnewsec').hidden=v!=='__new';if(v!=='__new')$('bsecpage').value=secPage(v)}
 function bFillSelects(){
   const secs=[...new Set(card.secs.map(s=>s.name))],cur=$('bsec').value;
   $('bsec').innerHTML=secs.map(s=>`<option>${esc(s)}</option>`).join('')+'<option value="__new">New section…</option>';
   if(secs.includes(cur)||cur==='__new')$('bsec').value=cur;
-  $('bnewsec').hidden=$('bsec').value!=='__new';
+  bShowPage();
   $('bedit').innerHTML='<option value="-1">New hand</option>'+card.hands.map((h,i)=>`<option value="${i}">${esc(h.sec||'Hands')} · ${esc(h.name)}</option>`).join('');
   $('bedit').value=String(B.edit);
 }
@@ -730,7 +732,7 @@ function bLoad(i){
       B.chips.push({raw,color:{1:'g',2:'r',3:'b'}[sv]||null,mode,pmask:[...body].map(c=>c==='p'||mode!=='p')})})});
   $('bprint').value=B.chips.map(c=>c.or?'-or-':c.raw).join(' ');
   $('bname').value=h.name;$('bdesc').value=h.desc||'';$('bpts').value=h.pts;setConc(h.conc);
-  $('bsec').value=h.sec;$('bnewsec').hidden=true;$('bsave').textContent='Save changes';$('bdel').hidden=false;$('bdel').textContent='Delete hand';B.sel=-1;bRender();
+  $('bsec').value=h.sec;bShowPage();$('bsave').textContent='Save changes';$('bdel').hidden=false;$('bdel').textContent='Delete hand';B.sel=-1;bRender();
   $('bmsg').className='bmsg';$('bmsg').textContent='Editing '+h.name+'. Change anything, then tap Save changes.';
 }
 function bWrite(lines,msg){const txt=lines.join('\n');$('cardtxt').value=txt;saveText(txt);loadCard(txt);bFillSelects();$('bmsg').className='bmsg ok';$('bmsg').textContent=msg}
@@ -738,7 +740,11 @@ $('bprint').addEventListener('input',bChips);
 ['bpts','bdesc','bp','bq','bncustom'].forEach(id=>$(id).addEventListener('input',bRender));
 $('bn').onchange=()=>{$('bncustomwrap').hidden=$('bn').value!=='custom';bRender()};
 $('bx').onclick=()=>setConc(false);$('bc').onclick=()=>setConc(true);
-$('bsec').onchange=()=>{$('bnewsec').hidden=$('bsec').value!=='__new'};
+$('bsec').onchange=bShowPage;
+$('bsecpage').addEventListener('change',()=>{const sec=$('bsec').value;if(sec==='__new')return;const pg=Math.max(1,Math.min(9,parseInt($('bsecpage').value)||1));
+  if(pg===secPage(sec))return;const lines=$('cardtxt').value.split('\n');const hi=lines.findIndex(l=>/^\s*#/.test(l)&&l.replace(/^\s*#+/,'').split('|')[0].trim()===sec);
+  if(hi<0)return;lines[hi]=`# ${sec} | page ${pg}`;const keep=B.edit;bWrite(lines,`Moved the ${sec} section to page ${pg}.`);$('bsec').value=sec;bShowPage();
+  if(keep>=0){const i=card.hands.findIndex(h=>h.line===(card.hands[keep]||{}).line);B.edit=keep;$('bedit').value=String(keep)}});
 $('bedit').onchange=()=>{const v=+$('bedit').value;if(v<0)bReset();else bLoad(v)};
 $('bchips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const i=+b.dataset.i;B.sel=B.sel===i?-1:i;bRender()};
 $('bchipedit').onclick=e=>{const c=B.chips[B.sel];if(!c)return;const b=e.target.closest('button');if(!b)return;
@@ -760,7 +766,7 @@ $('bsave').onclick=()=>{
   else{let hi=lines.findIndex(l=>/^\s*#/.test(l)&&l.replace(/^\s*#+/,'').split('|')[0].trim()===sec);
     let at=lines.length;if(hi>=0){at=hi+1;while(at<lines.length&&!/^\s*#/.test(lines[at]))at++;while(at>hi+1&&!lines[at-1].trim())at--}
     lines.splice(at,0,line);bWrite(lines,`Added ${name} to ${sec}.`)}
-  const keep=$('bsec').value;bReset();$('bsec').value=keep;$('bnewsec').hidden=true;
+  const keep=$('bsec').value;bReset();$('bsec').value=keep;bShowPage();
 };
 $('bdel').onclick=()=>{if(B.edit<0)return;if(!B.del){B.del=true;$('bdel').textContent='Tap again to delete';return}
   const h=card.hands[B.edit],lines=$('cardtxt').value.split('\n');lines.splice(h.line,1);const nm=h.name;bReset();bWrite(lines,`Deleted ${nm}.`)};
