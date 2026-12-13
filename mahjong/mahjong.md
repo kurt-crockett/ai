@@ -1,6 +1,6 @@
 # Mahjong URLs
 ## Mahjong App
-- https://kurt-crockett.github.io/ai/mahjong/mahjong.html
+- https://kurt-crockett.github.io/ai/mahjong
 - https://tinyurl.com/4hs6e6xk
   ## Mahjong Install App
 - https://kurt-crockett.github.io/ai/mahjong/installapp.html
