@@ -242,7 +242,7 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
   <div class="dhead"><div id="title2" class="brand">🏒 Hockey Plans</div><button class="hb" id="btnCloseDrawer" data-act="drawerClose" aria-label="Close">✕</button></div>
   <div id="drawerBody">
    <div class="sec">
-    <div class="sech"><span>Practice plans</span><span class="edit-only"><button class="sm" data-act="newPlan">＋ New plan</button></span></div>
+    <div class="sech"><span>Practice plans</span><span class="edit-only"><button class="sm" data-act="newPlanMenu">＋ New plan</button></span></div>
     <div id="planList"></div>
    </div>
    <div class="sec">
@@ -252,7 +252,7 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
     <div class="row" style="margin-top:2px"><button class="btn pri" data-act="runStart">▶︎ Run practice</button><button class="btn" data-act="attend">👥 Attendance &amp; groups</button></div>
     <div class="sech"><span>Drills <small id="totalMin"></small></span><span class="edit-only"><button class="sm" data-act="library">📚 Library</button> <button class="sm" data-act="addDrill">＋ Drill</button></span></div>
     <div id="drillList"></div>
-    <div class="row edit-only"><button class="sm" data-act="dupPlan">Duplicate plan</button><button class="sm danger" data-act="delPlan">Delete plan</button></div>
+    <div class="row edit-only"><button class="sm" data-act="dupPlan">Duplicate plan</button><button class="sm" data-act="saveTpl">Save as template</button><button class="sm danger" data-act="delPlan">Delete plan</button></div>
    </div>
    <div class="sec" style="border-bottom:0">
     <div class="sech"><span>This drill</span></div>
@@ -383,8 +383,9 @@ function normDrill(d){ d=d||{}; d.id=d.id||uid(); d.name=d.name||'Drill'; d.minu
   d.objects=(d.objects||[]).filter(o=>o&&OBJ_NAMES[o.type]).map(o=>({...o,id:o.id||uid(),x:+o.x||0,y:+o.y||0}));
   d.lines=(d.lines||[]).filter(l=>l&&KIND[l.kind]&&Array.isArray(l.points)&&l.points.length>=2).map(l=>({id:l.id||uid(),kind:l.kind,color:l.color||'#111827',step:Math.max(1,+l.step||1),stop:!!l.stop,end:['pivot','screen'].includes(l.end)?l.end:'',actor:l.actor||null,width:+l.width||1,delay:Math.min(10,Math.max(0,+l.delay||0)),speed:Math.min(2,Math.max(.4,+l.speed||1)),points:l.points.map(q=>({x:+q.x||0,y:+q.y||0}))}));
   return d; }
-function normLib(x){ if(!x||!x.drill) return null; return {id:x.id||uid(),tags:Array.isArray(x.tags)?x.tags.map(String).filter(Boolean):[],saved:+x.saved||Date.now(),drill:normDrill(x.drill)}; }
-function normPlan(p){ p=p||{}; p.id=p.id||uid(); p.name=p.name||'Practice'; p.date=p.date||today(); p.startTime=/^\d{1,2}:\d{2}$/.test(p.startTime||'')?p.startTime:''; p.absent=Array.isArray(p.absent)?p.absent.map(String):[]; p.groups=Array.isArray(p.groups)?p.groups.filter(Array.isArray).map(g=>g.map(String)):[]; p.updated=p.updated||Date.now(); p.drills=(p.drills||[]).map(normDrill); if(!p.drills.length) p.drills=[newDrill('Drill 1')]; return p; }
+function normLib(x){ if(!x||!x.drill) return null; return {id:x.id||uid(),tags:Array.isArray(x.tags)?x.tags.map(String).filter(Boolean):[],saved:+x.saved||Date.now(),lastUsed:+x.lastUsed||0,uses:+x.uses||0,drill:normDrill(x.drill)}; }
+function normTpl(x){ if(!x||!Array.isArray(x.drills)) return null; return {id:x.id||uid(),name:String(x.name||'Template'),saved:+x.saved||Date.now(),drills:x.drills.map(normDrill)}; }
+function normPlan(p){ p=p||{}; p.id=p.id||uid(); p.name=p.name||'Practice'; p.date=p.date||today(); p.startTime=/^\d{1,2}:\d{2}$/.test(p.startTime||'')?p.startTime:''; p.ranAt=+p.ranAt||0; p.absent=Array.isArray(p.absent)?p.absent.map(String):[]; p.groups=Array.isArray(p.groups)?p.groups.filter(Array.isArray).map(g=>g.map(String)):[]; p.updated=p.updated||Date.now(); p.drills=(p.drills||[]).map(normDrill); if(!p.drills.length) p.drills=[newDrill('Drill 1')]; return p; }
 function loadSettings(){ try{ const s=JSON.parse(localStorage.getItem(SSTORE)); if(s) return {...clone(DEF_SETTINGS),...s,roster:{A:[],B:[],...(s.roster||{})},teams:{A:{...DEF_SETTINGS.teams.A,...(s.teams&&s.teams.A)},B:{...DEF_SETTINGS.teams.B,...(s.teams&&s.teams.B)}}}; }catch(e){} return clone(DEF_SETTINGS); }
 function saveSettings(){ try{ localStorage.setItem(SSTORE,JSON.stringify(settings)); return true; }catch(e){ toast('Could not save settings — storage may be full'); return false; } }
 /* ---- storage: IndexedDB (one record per plan) with a localStorage fallback ---- */
@@ -402,15 +403,15 @@ const store={ idb:null, cache:new Map(), revs:new Map(), metaJ:'', libJ:'', chan
 };
 function lsLoad(){ try{ const d=JSON.parse(localStorage.getItem(STORE)); if(d&&Array.isArray(d.plans)&&d.plans.length) return d; }catch(e){} return null; }
 function freshDB(){ const p=samplePlan(); return {plans:[p],cur:p.id,curDrill:p.drills[0].id,library:[],lastBackup:0,snooze:0,created:Date.now()}; }
-function normDB(d){ d.plans=d.plans.map(normPlan); d.library=(Array.isArray(d.library)?d.library:[]).map(normLib).filter(Boolean); d.lastBackup=+d.lastBackup||0; d.snooze=+d.snooze||0; d.created=+d.created||Date.now(); return d; }
+function normDB(d){ d.plans=d.plans.map(normPlan); d.library=(Array.isArray(d.library)?d.library:[]).map(normLib).filter(Boolean); d.templates=(Array.isArray(d.templates)?d.templates:[]).map(normTpl).filter(Boolean); d.lastBackup=+d.lastBackup||0; d.snooze=+d.snooze||0; d.created=+d.created||Date.now(); return d; }
 async function loadDB(){
   if(await store.open()){
     try{ const all=await store.getAll(), plans=Object.keys(all).filter(k=>k.startsWith('plan:')).map(k=>all[k]);
       let d;
-      if(all.meta&&plans.length) d={...all.meta,plans,library:all.library||[]};
+      if(all.meta&&plans.length) d={...all.meta,plans,library:all.library||[],templates:all.templates||[]};
       else { d=lsLoad()||freshDB(); d.migratedFromLS=!!lsLoad(); }
       d=normDB(d); if(!all.meta||!plans.length){ store.metaJ=''; await persist(d,true); }
-      else { d.plans.forEach(p=>store.remember(p)); store.metaJ=JSON.stringify(metaOf(d)); store.libJ=JSON.stringify(d.library); }
+      else { d.plans.forEach(p=>store.remember(p)); store.metaJ=JSON.stringify(metaOf(d)); store.libJ=JSON.stringify({l:d.library,t:d.templates}); }
       store.chan=window.BroadcastChannel?new BroadcastChannel('hockeyPlanner'):null; if(store.chan) store.chan.onmessage=e=>onOtherTab(e.data);
       return d;
     }catch(e){ store.idb=null; }
@@ -426,7 +427,7 @@ function persist(d,first){
   if(!store.idb){ localStorage.setItem(STORE,JSON.stringify(d)); return Promise.resolve(); }
   const puts=[], live=new Set(d.plans.map(p=>p.id)), dels=[...store.cache.keys()].filter(id=>!live.has(id));
   for(const p of d.plans) if(store.cache.get(p.id)!==JSON.stringify(p)) puts.push(p);
-  const metaJ=JSON.stringify(metaOf(d)), libJ=JSON.stringify(d.library||[]), libChanged=libJ!==store.libJ;
+  const metaJ=JSON.stringify(metaOf(d)), libJ=JSON.stringify({l:d.library||[],t:d.templates||[]}), libChanged=libJ!==store.libJ;
   if(!puts.length&&!dels.length&&metaJ===store.metaJ&&!libChanged) return Promise.resolve();
   return new Promise((res,rej)=>{
     const tx=store.idb.transaction('kv','readwrite'), os=tx.objectStore('kv'), conflicts=[], done=[];
@@ -435,7 +436,7 @@ function persist(d,first){
         if(!first&&cur&&base!==null&&(cur.rev||0)!==base){ conflicts.push({mine:p,theirs:cur}); return; }
         p.rev=(cur&&cur.rev||0)+1; const j=JSON.stringify(p); os.put(JSON.parse(j),'plan:'+p.id); done.push({id:p.id,j,rev:p.rev}); }; }
     for(const id of dels) os.delete('plan:'+id);
-    os.put(metaOf(d),'meta'); if(libChanged||first) os.put(clone(d.library||[]),'library');
+    os.put(metaOf(d),'meta'); if(libChanged||first){ os.put(clone(d.library||[]),'library'); os.put(clone(d.templates||[]),'templates'); }
     tx.oncomplete=()=>{
       for(const id of dels){ store.cache.delete(id); store.revs.delete(id); }
       for(const x of done){ store.cache.set(x.id,x.j); store.revs.set(x.id,x.rev); }
@@ -460,7 +461,7 @@ async function onOtherTab(m){
   for(const id of m.ids||[]){ const raw=await store.get('plan:'+id); if(!raw) continue; const p=normPlan(raw), i=db.plans.findIndex(x=>x.id===id);
     if(i>=0){ if(db.plans[i]===plan) curChanged=true; db.plans[i]=p; } else db.plans.push(p); store.remember(p); }
   for(const id of m.dels||[]){ const i=db.plans.findIndex(x=>x.id===id); if(i<0) continue; if(db.plans[i]===plan) curChanged=true; db.plans.splice(i,1); store.cache.delete(id); store.revs.delete(id); }
-  if(m.lib){ db.library=((await store.get('library'))||[]).map(normLib).filter(Boolean); store.libJ=JSON.stringify(db.library); }
+  if(m.lib){ db.library=((await store.get('library'))||[]).map(normLib).filter(Boolean); db.templates=((await store.get('templates'))||[]).map(normTpl).filter(Boolean); store.libJ=JSON.stringify({l:db.library,t:db.templates}); }
   if(!db.plans.length){ const p=newPlan(); db.plans.push(p); }
   if(curChanged){ const np=db.plans.find(x=>x.id===plan.id)||db.plans[0]; const did=drill.id; plan=np; drill=np.drills.find(x=>x.id===did)||np.drills[0]; clearHistory(); resetEditor(); toast('Updated with changes from another window'); }
   else plan=db.plans.find(x=>x.id===plan.id)||plan;
@@ -856,7 +857,7 @@ function renderHeader(){
   const be=$('#btnEnd'); be.hidden=base==='full'; be.textContent=isLeftView(drill.view)?'◀︎ L':'R ▶︎'; be.setAttribute('aria-label','Showing the '+(isLeftView(drill.view)?'left':'right')+' end. Switch ends.');
 }
 function renderPlanList(){
-  $('#planList').innerHTML=[...db.plans].sort((a,b)=>(b.updated||0)-(a.updated||0)).map(p=>`<div class="pitem ${p===plan?'on':''}" role="button" tabindex="0" aria-current="${p===plan}" data-act="openPlan" data-id="${p.id}"><b>${esc(p.name||'Untitled')}</b><small>${esc(fmtDate(p.date))} · ${p.drills.length} drill${p.drills.length===1?'':'s'} · ${sumMin(p)} min</small></div>`).join('');
+  $('#planList').innerHTML=[...db.plans].sort((a,b)=>(b.updated||0)-(a.updated||0)).map(p=>`<div class="pitem ${p===plan?'on':''}" role="button" tabindex="0" aria-current="${p===plan}" data-act="openPlan" data-id="${p.id}"><b>${esc(p.name||'Untitled')}</b><small>${esc(fmtDate(p.date))} · ${p.drills.length} drill${p.drills.length===1?'':'s'} · ${sumMin(p)} min${p.ranAt?' · ✓ run':''}</small></div>`).join('');
 }
 function renderDrillList(){
   $('#drillList').innerHTML=plan.drills.map((d,i)=>`<div class="ditem ${d===drill?'on':''}" role="button" tabindex="0" aria-current="${d===drill}" data-act="openDrill" data-id="${d.id}"><span class="dn">${i+1}.</span>${plan.startTime?`<span class="dc">${drillClock(plan,i)}</span>`:''}<span class="dt">${esc(d.name||'Drill')}</span><span class="dm">${+d.minutes||0} min</span><span class="edit-only darr"><button data-act="drillUp" data-id="${d.id}" aria-label="Move up">▲</button><button data-act="drillDown" data-id="${d.id}" aria-label="Move down">▼</button></span></div>`).join('');
@@ -1143,12 +1144,12 @@ async function shareOrDownload(blob,name,mime){
 }
 const FILE_VERSION=2;
 function exportPlans(plans,name,all){ const data={app:'HockeyPracticePlanner',version:FILE_VERSION,exported:new Date().toISOString(),plans:plans.map(p=>{ const q=clone(p); delete q.rev; return q; })};
-  if(all){ data.library=clone(db.library||[]); data.roster=clone(settings.roster||{A:[],B:[]}); }
+  if(all){ data.templates=clone(db.templates||[]); data.library=clone(db.library||[]); data.roster=clone(settings.roster||{A:[],B:[]}); }
   return shareOrDownload(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}),name,'application/json'); }
 function readFileData(data){ // accepts every file format this app has written
   if(Array.isArray(data)) return {version:1,plans:data,library:[],roster:null};
   const plans=data.plans||(data.plan?[data.plan]:(data.drills?[data]:[]));
-  return {version:+data.version||1,plans,library:Array.isArray(data.library)?data.library:[],roster:data.roster||null}; }
+  return {version:+data.version||1,plans,library:Array.isArray(data.library)?data.library:[],templates:Array.isArray(data.templates)?data.templates:[],roster:data.roster||null}; }
 let chooseRes=null;
 function choose(title,body,buttons,extra=''){ return new Promise(res=>{ chooseRes=res;
   openModal(`<h3>${title}</h3>${body}${extra}<div class="row">${buttons.map(([v,l,pri])=>`<button class="btn ${pri?'pri':''}" data-choose="${v}">${l}</button>`).join('')}</div>`); }); }
@@ -1157,7 +1158,7 @@ const planBody=p=>JSON.stringify({n:p.name,d:p.date,s:p.startTime,dr:p.drills});
 const whenTxt=t=>t?new Date(t).toLocaleString([],{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}):'unknown';
 $('#fileIn').addEventListener('change',async e=>{
   const f=e.target.files[0]; e.target.value=''; if(!f) return;
-  let file; try{ file=readFileData(JSON.parse(await f.text())); if(!file.plans.length&&!file.library.length) throw new Error('none'); }catch(err){ toast('That file is not a practice plan'); return; }
+  let file; try{ file=readFileData(JSON.parse(await f.text())); if(!file.plans.length&&!file.library.length&&!(file.templates||[]).length) throw new Error('none'); }catch(err){ toast('That file is not a practice plan'); return; }
   if(file.version>FILE_VERSION){ const c=await choose('Newer file',`<p>This file was made by a newer version of the app (file format ${file.version}; this app reads up to ${FILE_VERSION}). Close and reopen the app to update it, then import again.</p><p class="note">You can import now, but newer details may be left out.</p>`,[['cancel','Cancel'],['go','Import anyway',1]]); if(!c||c.v!=='go') return; }
   let added=0, replaced=0, kept=0, skipped=0, same=0, first=null, sticky=null;
   const incoming=file.plans.map(raw=>normPlan(clone(raw)));
@@ -1175,6 +1176,7 @@ $('#fileIn').addEventListener('change',async e=>{
     else skipped++; }
   let libN=0; for(const raw of file.library){ const x=normLib(clone(raw)); if(!x) continue; const j=db.library.findIndex(y=>y.id===x.id);
     if(j<0){ db.library.push(x); libN++; } else if(x.saved>db.library[j].saved){ db.library[j]=x; libN++; } }
+  for(const raw of file.templates||[]){ const t=normTpl(clone(raw)); if(t&&!db.templates.some(x=>x.id===t.id)){ db.templates.push(t); libN++; } }
   let rosterMsg=''; const r=file.roster; if(r&&((r.A||[]).length||(r.B||[]).length)){ const mine=settings.roster||{A:[],B:[]};
     if(!(mine.A||[]).length&&!(mine.B||[]).length){ settings.roster={A:r.A||[],B:r.B||[]}; saveSettings(); rosterMsg=', roster added'; } }
   if(first){ plan=first; drill=first.drills[0]; } else if(!db.plans.includes(plan)){ plan=db.plans[0]; drill=plan.drills[0]; }
@@ -1320,8 +1322,9 @@ function runStart(resume){
   if(!('wakeLock' in navigator)&&!resume) toast('Tip: turn off Auto-Lock so the screen stays on');
 }
 function runStop(){ run=null; runSave(); clearInterval(runTick); keepAwake(false); notesOpen=false; $('#runNotes').hidden=true; renderAll(); }
-function runGo(dir){ if(!run) return; const i=runIdx()+dir;
-  if(i>=plan.drills.length){ runStop(); toast('Practice finished 🏁'); return; }
+function markUsed(d){ const e=d&&d.libId&&db.library.find(x=>x.id===d.libId); if(e){ e.lastUsed=Date.now(); e.uses=(e.uses||0)+1; } }
+function runGo(dir){ if(!run) return; const i=runIdx()+dir; if(dir>0&&runElapsed()>30) markUsed(drill);
+  if(i>=plan.drills.length){ plan.ranAt=Date.now(); touch(); saveNow(); runStop(); toast('Practice finished 🏁'); return; }
   if(i<0) return;
   openDrill(plan.drills[i].id); }
 function runToggle(){ if(!run) return; try{ audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended') audioCtx.resume(); }catch(e){}
@@ -1382,9 +1385,23 @@ function makeGroups(n,shuffle){ const here=rosterAll().filter(r=>r.team==='A'&&i
   if(shuffle) for(let i=list.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [list[i],list[j]]=[list[j],list[i]]; }
   const g=[...Array(n)].map(()=>[]); list.forEach((id,i)=>g[i%n].push(id)); plan.groups=g; touch(); save(); openAttend(); }
 
+/* ================= plan templates ================= */
+const BUILTIN_TPL=[
+  {id:'b60',name:'60 min team practice',drills:[['Warm-up skate',8,'Edges, crossovers, stops and starts.'],['Passing and receiving',10,'Tape-to-tape, give-and-go.'],['Skill station',12,'Shooting or puck control.'],['Rush drill',12,'2-on-1 or 3-on-2, both ends.'],['Small-area game',12,'Battles, quick decisions.'],['Scrimmage or cool-down',6,'']]},
+  {id:'b45',name:'45 min Mite stations',drills:[['Warm-up and fun skate',7,'Tag, follow the leader.'],['Stations (rotate every 8 min)',24,'Three stations: skating, puck control, shooting.'],['Small-area game',10,'Cross-ice, 3-on-3.'],['Wrap-up',4,'Water, high fives.']]},
+  {id:'b75',name:'75 min with goalies',drills:[['Warm-up with goalie shots',10,''],['Skating and edges',10,''],['Breakouts',15,'D to D, wing on the wall.'],['Rushes',15,''],['Special teams',13,'Power play / penalty kill.'],['Game situations',12,'']]}];
+function tplToPlan(t){ const p=newPlan(t.name); p.drills=t.drills.map(d=>{ if(Array.isArray(d)){ const n=newDrill(d[0]); n.minutes=d[1]; n.notes=d[2]; return n; } const c=clone(d); c.id=uid(); delete c.libId; return normDrill(c); }); return p; }
+function openNewPlan(){ const mine=db.templates||[];
+  openModal(`<h3>＋ New plan</h3><div class="plist"><button class="btn" data-act="newFromTpl" data-id=""><b>Blank plan</b><span>One empty drill</span></button>
+   ${mine.map(t=>`<div style="display:flex;gap:6px"><button class="btn" style="flex:1" data-act="newFromTpl" data-id="${t.id}"><b>${esc(t.name)}</b><span>Your template · ${t.drills.length} drills · ${t.drills.reduce((a,d)=>a+(+d.minutes||0),0)} min</span></button><button class="btn danger" data-act="delTpl" data-id="${t.id}" aria-label="Delete template">🗑</button></div>`).join('')}
+   ${BUILTIN_TPL.map(t=>`<button class="btn" data-act="newFromTpl" data-id="${t.id}"><b>${esc(t.name)}</b><span>Outline · ${t.drills.length} drills · ${t.drills.reduce((a,d)=>a+d[1],0)} min</span></button>`).join('')}</div>
+   <p class="note">Save any plan as your own template with <b>Save as template</b> in the Plans panel.</p><div class="row"><button class="btn" data-act="closeModal">Cancel</button></div>`); }
+function newFromTpl(id){ const t=(db.templates||[]).find(x=>x.id===id)||BUILTIN_TPL.find(x=>x.id===id); const p=t?tplToPlan(t):newPlan(); db.plans.push(p); plan=p; drill=p.drills[0]; resetEditor(); saveNow(); closeModal(); renderAll(); openDrawer(); setTimeout(()=>{ $('#pName').focus(); $('#pName').select(); },60); }
+function saveTemplate(){ const name=prompt('Template name',plan.name); if(name===null) return; const t={id:uid(),name:name.trim()||plan.name,saved:Date.now(),drills:plan.drills.map(d=>{ const c=clone(d); delete c.libId; return c; })}; db.templates=[...(db.templates||[]),t]; saveNow(); toast('Saved as a template. Use ＋ New plan to start from it.'); }
+
 /* ================= drill library ================= */
 const TAG_PRESETS=['Warm-up','Skating','Passing','Shooting','Puck control','Breakouts','Rushes','D-zone','Battles','Small-area games','Goalies','Power play','Penalty kill','Conditioning','Fun','Full ice','Half ice','Stations','U8','U10','U12','U14','U16+'];
-let libQuery='', libTags=[];
+let libQuery='', libTags=[], libSort='name';
 const libAllTags=()=>[...new Set([...(db.library||[]).flatMap(x=>x.tags)])].sort((a,b)=>a.localeCompare(b));
 function libDrillCopy(d){ const c=clone(d); delete c.libId; c.objects.forEach(o=>o.id=o.id||uid()); return c; }
 function openLibSave(){
@@ -1406,18 +1423,19 @@ function libSaveGo(update){
   drill.libId=e.id; touch(); saveNow(); closeModal(); toast(update?'Library copy updated':'Saved to the library'); }
 function openLibrary(){
   openModal(`<div class="shead" style="margin-bottom:8px"><h3>📚 Drill library</h3><button class="btn" data-act="closeModal">Close</button></div>
-   <div class="libtop"><input id="libQ" type="search" placeholder="Search drills and notes" value="${esc(libQuery)}"></div>
+   <div class="libtop"><input id="libQ" type="search" placeholder="Search drills and notes" value="${esc(libQuery)}"><select id="libSort" class="csel" aria-label="Sort"><option value="name">A–Z</option><option value="old">Least recently run</option></select></div>
    <div class="tagrow" id="libTagRow"></div><div id="libList"></div>`);
   modal.querySelector('.mcard').classList.add('wide');
   $('#libQ').addEventListener('input',e=>{ libQuery=e.target.value; renderLibList(); });
+  $('#libSort').value=libSort; $('#libSort').addEventListener('change',e=>{ libSort=e.target.value; renderLibList(); });
   renderLibList(); }
 function renderLibList(){ const box=$('#libList'); if(!box) return;
   const all=libAllTags(); libTags=libTags.filter(t=>all.includes(t));
   $('#libTagRow').innerHTML=all.map(t=>`<button class="tag ${libTags.includes(t)?'on':''}" data-act="libFilter" data-v="${esc(t)}">${esc(t)}</button>`).join('');
   const q=libQuery.trim().toLowerCase();
-  const items=(db.library||[]).filter(x=>libTags.every(t=>x.tags.includes(t))&&(!q||(x.drill.name+' '+x.drill.notes+' '+x.tags.join(' ')).toLowerCase().includes(q))).sort((a,b)=>a.drill.name.localeCompare(b.drill.name));
+  const items=(db.library||[]).filter(x=>libTags.every(t=>x.tags.includes(t))&&(!q||(x.drill.name+' '+x.drill.notes+' '+x.tags.join(' ')).toLowerCase().includes(q))).sort(libSort==='old'?(a,b)=>(a.lastUsed||0)-(b.lastUsed||0)||a.drill.name.localeCompare(b.drill.name):(a,b)=>a.drill.name.localeCompare(b.drill.name));
   if(!(db.library||[]).length){ box.innerHTML=`<p class="note">Your library is empty. Open a drill, then tap <b>📚 Save to library</b> in the Plans panel (☰ → This drill).</p>`; return; }
-  box.innerHTML=items.length?items.map((x,i)=>`<div class="libitem">${drillSVG(x.drill,'lib'+i,0)}<div class="li"><b>${esc(x.drill.name)}</b><small>${+x.drill.minutes||0} min · ${({full:'Full ice',half:'Half ice',zone:'Zone',halfL:'Half ice',zoneL:'Zone'})[x.drill.view]||''}</small><div class="tagrow" style="margin:4px 0 0">${x.tags.map(t=>`<span class="tag s">${esc(t)}</span>`).join('')}</div></div><div class="la"><button class="btn pri" data-act="libAdd" data-id="${x.id}">＋ Add to plan</button><button class="btn danger" data-act="libDel" data-id="${x.id}">Delete</button></div></div>`).join(''):`<p class="note">No drills match.</p>`; }
+  box.innerHTML=items.length?items.map((x,i)=>`<div class="libitem">${drillSVG(x.drill,'lib'+i,0)}<div class="li"><b>${esc(x.drill.name)}</b><small>${x.lastUsed?`Last run ${fmtDate(new Date(x.lastUsed).toISOString().slice(0,10))} · ${x.uses}× · `:'Never run · '}${+x.drill.minutes||0} min · ${({full:'Full ice',half:'Half ice',zone:'Zone',halfL:'Half ice',zoneL:'Zone'})[x.drill.view]||''}</small><div class="tagrow" style="margin:4px 0 0">${x.tags.map(t=>`<span class="tag s">${esc(t)}</span>`).join('')}</div></div><div class="la"><button class="btn pri" data-act="libAdd" data-id="${x.id}">＋ Add to plan</button><button class="btn danger" data-act="libDel" data-id="${x.id}">Delete</button></div></div>`).join(''):`<p class="note">No drills match.</p>`; }
 function libAdd(id){ const x=db.library.find(e=>e.id===id); if(!x) return; const d=clone(x.drill); d.id=uid(); d.libId=x.id; d.objects.forEach(o=>o.id=uid());
   // keep line actors pointing at the copied objects
   const map={}; x.drill.objects.forEach((o,i)=>map[o.id]=d.objects[i].id); d.lines.forEach(l=>{ l.id=uid(); if(l.actor) l.actor=map[l.actor]||null; });
@@ -1692,6 +1710,8 @@ const ACT={
   attToggle:b=>{ const id=b.dataset.id; plan.absent=plan.absent.includes(id)?plan.absent.filter(x=>x!==id):[...plan.absent,id]; touch(); save(); openAttend(); },
   attAll:()=>{ plan.absent=[]; touch(); save(); openAttend(); },
   mkGroups:b=>makeGroups(+b.dataset.v,!!b.dataset.shuffle), clrGroups:()=>{ plan.groups=[]; touch(); save(); openAttend(); },
+  newPlanMenu:openNewPlan, newFromTpl:b=>newFromTpl(b.dataset.id), saveTpl:saveTemplate,
+  delTpl:b=>{ const t=db.templates.find(x=>x.id===b.dataset.id); if(!t||!confirm(`Delete the template “${t.name}”? Plans made from it are not affected.`)) return; db.templates=db.templates.filter(x=>x!==t); saveNow(); openNewPlan(); },
   backupLater:()=>{ db.snooze=Date.now()+3*864e5; saveNow(); renderNotice(); },
   reloadApp:()=>{ saveNow().then(()=>location.reload()); },
   importPlans:()=>$('#fileIn').click(),
