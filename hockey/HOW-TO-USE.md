@@ -105,12 +105,14 @@ Half and Zone show the **right-hand end**, so build half-ice and zone drills in 
 The rink is drawn to official NHL measurements: blue lines, center red line, goal lines, five faceoff circles with hash marks, faceoff dots, goal creases, the goalie trapezoids, and the referee crease.
 
 ### Rink styles
-Choose the look in **⋯ → Settings → 🏒 Rink** tab by tapping a picture. The rink changes right away.
+Choose the look in **⋯ → Settings → 🏒 Rink** tab by tapping a picture. The rink changes right away. The two bench styles add a little space above and below the rink for the benches, so the rink is slightly smaller on screen.
 
 | Style | Looks like |
 |---|---|
 | **Classic** | Clean white ice with standard red and blue lines |
 | **Arena ice** | Shaded ice, white boards with a yellow kickplate, a checkered center red line, blue team benches, and red penalty boxes |
+| **Arena + benches** | Arena ice with full-size player benches (24 ft) and penalty boxes. The benches show your Team A and Team B names and colors, with an officials box between the penalty boxes. |
+| **Arena + detailed benches** | Like Arena + benches, with seats, players sitting on the bench, doors to the ice, and a scorer and timer box |
 | **Whiteboard** | Softer marker-colored lines inside a dry-erase board frame |
 | **Light gray** | Very faint lines so your drawings stand out. Uses the least ink when printing. |
 
@@ -322,7 +324,7 @@ Details:
 | Setting | What it does |
 |---|---|
 | **Team A / Team B** | Team names and colors |
-| **Rink style** | Tap a picture: **Classic**, **Arena ice**, **Whiteboard**, or **Light gray**. See [Rink styles](#rink-styles). |
+| **Rink style** | Tap a picture: **Classic**, **Arena ice**, **Arena + benches**, **Arena + detailed benches**, **Whiteboard**, or **Light gray**. See [Rink styles](#rink-styles). |
 | **Print style** | Dropdown: the rink style used when printing or saving a PDF. **Same as rink style**, or pick one, for example plan in Arena ice but print in Light gray to save ink. |
 | **Center ice** | Tap a picture: **None**, **Round crest**, **Shield**, **Star badge**, **Sticks & ribbon**, or **My image** (upload your own logo), with your own colors. See [Center ice](#center-ice). |
 | **Item size** | Small / Medium / Large players, pucks, cones, and lines. Large is easier to read on an iPhone. |

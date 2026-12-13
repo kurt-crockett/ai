@@ -8,7 +8,7 @@
 ## Features
 
 - NHL rink drawn to official measurements, with Full, Half, and Zone views
-- Four rink styles (Classic, Arena ice, Whiteboard, Light gray), chosen by picture, plus a separate print style
+- Six rink styles (Classic, Arena ice, Arena + benches, Arena + detailed benches, Whiteboard, Light gray), chosen by picture, plus a separate print style. The bench styles use your team names and colors.
 - Custom center ice: round crest, shield, star badge, or sticks & ribbon with your team name or initials and your own colors (color palette or full color picker), or your own uploaded logo
 - Players (F, W, C, D, G) on two team colors with automatic numbering (F1, F2…), plus coaches, pucks, puck piles, cones, nets, and an ice resurfacer (three looks) that can drive around the rink during animation, leaving a wet-ice trail
 - Standard line symbols: skate, backward, with puck, pass, shot, and stop, in six colors
