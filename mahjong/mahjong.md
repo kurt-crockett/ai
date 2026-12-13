@@ -13,9 +13,67 @@
 ### TinyURL (FREE)
 - https://tinyurl.com
 
+# Mahjong Hand Finder – Features
+
+## Entering tiles
+
+- **Tap tiles to add them.** The switch above the tiles decides where a tap goes:
+  - **My rack** – your own tiles (up to 14). Tap a rack tile to take it back.
+  - **Dead tiles** – tiles other players have discarded or exposed. The last one you tap is treated as the current discard.
+  - **Their jokers** – when another player exposes a group with a joker, tap the tile that joker stands for.
+- **Undo** steps back one change (tiles, dead tiles or jokers). **Clear** empties your rack.
+- **New game** clears your rack, dead tiles, their jokers and your pinned hand in one tap. Undo brings the game back.
+- **Deal a practice hand** deals 14 random tiles, for practicing hand choice and Charleston passes.
+- **AA** (top right of the header) switches to bigger tiles and text. The picker shows 5 tiles per row instead of 9. The setting is remembered.
+
+## Results
+
+- **Best hands to go for** – every hand on the card, ranked. Hands that need tiles that are nearly gone, or more jokers than are left, rank lower than hands the same number of tiles away.
+- **N away / Mahjong! / Dead** – how many tiles a hand still needs. **Dead** means a pair or single it needs can no longer be made (all copies are gone, and jokers can't fill pairs or singles). Dead hands move to the bottom.
+- Under each hand: faded tiles are ones you still need; a purple **J** means one of your jokers fills that spot.
+- **Still need** – the exact tiles missing, like "3 Crak ×3". A red ring means none are left for a pair or single; an amber ring means only one is left.
+- **Pin** – keeps your target hand at the top. **Unpin** lets the list re-rank. The pass suggestions favor the pinned hand.
+- **Hide concealed (C) hands** – for after you've exposed tiles.
+- **Card** menu – shown when there is more than one card (for example 2026 and 2027). Pick the one you're playing.
+- **View** – shows the whole card with your top 3 hands highlighted (gold 1, silver 2, bronze 3). Swipe or tap Next for other pages; tap a hand for its description; **Show all rows** removes the blur.
+
+## Helpers
+
+- **Best 3 to pass** – for the Charleston. The app tries taking out each tile and suggests the 3 that hurt your top hands least. It never suggests a joker and prefers to keep tiles in pairs and singles.
+- **Safe to pass or discard** – tiles none of your top 3 hands use.
+- **Last discard** (call helper) – after you tap a discard in Dead tiles mode, a box says:
+  - **Call it** – it completes a group of 3 or more for one of your top exposed (X) hands. **I called it** moves the tile to your rack.
+  - **Call it for Mahjong!** – it finishes a hand.
+  - **Don't call it** – with the reason: it's only needed for a pair or single, or the hand is concealed (C), so it can only be called for Mahjong.
+  - With 14 tiles on your rack, it reminds you to take your own discard off first.
+- **Joker swap** – if a joker on another rack stands for a tile you hold, a box tells you to swap it on your turn. It warns you if your top hand needs that tile in a pair or single. **I swapped it** puts the joker on your rack and marks your tile dead.
+
+## Other
+
+- **Works without internet** once the app has been opened once.
+- **Updates itself** – when a new version of the app or the card is published, the app picks it up the next time it opens. If it's already open, a bar says **A new version is ready** with an **Update** button.
+- **Mahjong Guru** – double-tap the Guru on the lock screen to hear "Maaahhh-jooong".
+- **Admin mode** – tap the title 5 times. See `mahjong_updating_hands.md` for editing and publishing the card.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `mahjong.html` | The app |
+| `index.html` | Short link; opens `mahjong.html` |
+| `mahjong_hands.json` | The card (locked with the card password) |
+| `mahjong_hands_YEAR.json` | Another year's card, if you start one |
+| `mahjong_cards.json` | The list of cards and which one is the default (only once there is more than one card) |
+| `backups/` | Copies of the card made before each publish or restore (newest 20 per card) |
+| `sw.js` | Lets the app open without internet |
+| `installapp.html`, `howtouseapp.html` and their `.mp4` videos | The two help videos |
+| `mahjong_icon.png`, `mahjong_guru_*`, `mahjong_guru_voice.mp3` | Icon, Mahjong Guru pictures and sound |
+| `tests/` | Automatic checks GitHub runs on every change |
+| `mahjong_updating_hands.md` | How to edit, publish, back up and restore the card |
+
 # Mahjong Hand Finder – Pattern Format
 
-The pattern format can now handle every rule I listed. I tested each one with made-up hands: the patterns read correctly, the scoring added up, and they displayed correctly on the card view. A test pattern with the wrong number of tiles got a clear error.
+How to write card hands for the app. The easiest way is the **Hand builder** in admin mode, which writes the pattern for you. This section is for typing patterns by hand in **Edit hands**. A pattern without exactly 14 tiles shows a clear error.
 
 ## Card rules
 
@@ -36,11 +94,7 @@ On the card view, these show the way the card prints them. For example, `369p` w
 
 ## More information
 
-The full list is in **"How to write a hand"** in the app. The updated `mahjong.html` is in your MahjongHandFinder folder and on the published page.
-
-## Next step
-
-When you've typed your card's hands into **Edit hands**, or into a text file, send them to me. I'll check every line, fix anything that won't load, and build `mahjong_hands.json` with the rows, pages and section order filled in.
+The full list is also in **"How to write a hand"** in the app (admin mode, under Edit hands).
 
 ## How to write a hand
 

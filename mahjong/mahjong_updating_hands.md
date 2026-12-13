@@ -36,6 +36,8 @@ https://kurt-crockett.github.io/ai/mahjong/mahjong_hands.json
 
 They only see your changes after that file is replaced with your new version.
 
+If there is more than one card, `mahjong_cards.json` lists them and says which is the default. Players get the default card unless they pick another from the **Card** menu.
+
 Every time the app opens, it checks this file. If it has changed, the app switches to the new card (players type the card password once to open a new locked card). If there's no internet, the app uses the copy saved on the phone.
 
 If you have **unpublished edits** on a device, that device keeps them when a newer file appears, and shows a note. Publish your edits, or tap **Reload mahjong_hands.json** to throw them away and use the GitHub version.
@@ -92,7 +94,7 @@ If the password doesn't match the file on GitHub, the app stops and asks you to 
 
 **Rename a section:** in the **Hand builder**, pick the section, tap **Rename section**, type the new name and tap **Save name**. Then publish.
 
-**Restore a backup:** **Edit hands** → **GitHub** → **Show backups** → pick a date → tap **Restore** twice. The current file is backed up first, so a restore can be undone the same way.
+**Restore a backup:** **Edit hands** → **GitHub** → **Show backups** → pick a date → tap **Restore** twice. The current file is backed up first, so a restore can be undone the same way. With more than one card, each backup is labeled with its card (for example "2027 card"), and it's restored to that card.
 
 **Reload mahjong_hands.json** reads the file straight from GitHub, so you see a publish right away. Players get it within about a minute.
 
@@ -126,14 +128,21 @@ There are two passwords:
 
 ### Change the app (card) password
 
-There's no change-password button. You make a new locked file with the new password:
+**Easiest – with Publish to GitHub:**
 
 1. Open the app and unlock it with the **current** password, so your hands are loaded.
 2. Tap the title **5 times** to sign in to admin mode.
-3. Open **Edit hands** and tap **Lock with password**.
-4. Type the **new** password twice (**Lock** turns on when they match), then tap **Lock**.
-5. Tap **Copy locked JSON** or **Download file**.
-6. Publish it as the new `mahjong_hands.json` (see section 4).
+3. Open **Edit hands → GitHub** and type the **new** password in **Card password**. Tap **Publish to GitHub**.
+4. The app says it isn't the password of the file on GitHub. Type the new password again in the box that appears and tap **Publish to GitHub**, then **Confirm publish**.
+
+**Without the Publish button:**
+
+1. Unlock the app and sign in to admin mode as above.
+2. Open **Edit hands** and tap **Lock with password**.
+3. Type the **new** password twice (**Lock** turns on when they match), then tap **Lock**.
+4. Tap **Copy locked JSON** or **Download file**, and publish it as the new `mahjong_hands.json` (section 4, options B–D).
+
+With more than one card, each card file has its own password. Change it on each card you want to update.
 
 After a minute or two, the app asks for the new password. Anyone who already unlocked it keeps going until they close the app; next time they'll need the new one. **Tell your players the new password.**
 
@@ -141,11 +150,11 @@ After a minute or two, the app asks for the new password. Anyone who already unl
 
 1. Sign in to admin mode with your current admin password.
 2. Tap **Change admin password** in the Admin mode bar and type the new one twice.
-3. Publish it the same way: **Lock with password**, then publish the file (section 4).
+3. Publish the card (**Publish to GitHub**, section 4). With more than one card, publish each card that should use the new admin password.
 
 The admin password is stored inside the card file, so it changes everywhere once the file is updated.
 
-> **Changing both?** Change the admin password first. Then one **Lock with password** and one publish update both together.
+> **Changing both?** Change the admin password first. Then one publish with the new card password updates both together.
 
 ---
 
