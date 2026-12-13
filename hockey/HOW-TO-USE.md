@@ -264,6 +264,9 @@ Movement is roughly lifelike. Backward skating is slowest, then carrying the puc
 | **Step ▸** | Play just the next step, then stop. Good for explaining a drill one part at a time. |
 | **0.5× – 2×** | Playback speed |
 | **⟲ Loop** | Repeat the whole drill continuously |
+| **🏟 Flat / Long side / Short side** | Camera view. **Flat** is the normal top-down view for drawing. **Long side** tilts the rink as if you're watching from the side boards at center ice, like a TV broadcast. **Short side** shows it from behind the right-hand net, looking up the ice, so a rush comes toward you. |
+
+**Camera views** are for watching and showing a drill. Press Play in Long side or Short side to see the animation from that angle. Editing is turned off in the tilted views; switch back to **Flat** to draw or move things. Printing and saved images always use the flat view.
 
 While animating, lines in the current step are bold and the others are faded. The label shows **Step x of y**. Touching the rink to edit automatically resets the animation.
 

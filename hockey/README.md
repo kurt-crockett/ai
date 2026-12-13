@@ -13,6 +13,7 @@
 - Players (F, W, C, D, G) on two team colors with automatic numbering (F1, F2…), plus coaches, pucks, puck piles, cones, nets, and an ice resurfacer (three looks) that can drive around the rink during animation, leaving a wet-ice trail
 - Standard line symbols: skate, backward, with puck, pass, shot, and stop, in six colors
 - Step-by-step animation with play, pause, single step, speed control, and loop
+- Camera views for playback: flat, long side (TV broadcast angle), or short side (from behind the net)
 - Practice plans made of drills, each with its own minutes and notes
 - Automatic saving, undo/redo, and export/import to move plans between devices
 - Print or save a PDF of the whole plan, or save a drill as an image
