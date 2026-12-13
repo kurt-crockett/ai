@@ -11,14 +11,19 @@
 - Six rink styles (Classic, Arena ice, Arena + benches, Arena + detailed benches, Whiteboard, Light gray), chosen by picture, plus a separate print style. The bench styles use your team names and colors.
 - Custom center ice: round crest, shield, star badge, or sticks & ribbon with your team name or initials and your own colors (color palette or full color picker), or your own uploaded logo
 - Players (F, C, LW, RW, W, D, LD, RD, G) on two team colors with automatic numbering (F1, F2…), optional roster names and jersey numbers, plus coaches, pucks, puck piles, cones, nets, and an ice resurfacer (three looks) that can drive around the rink during animation, leaving a wet-ice trail
-- Standard line symbols: skate, backward, with puck, pass, shot, and stop, in six colors
+- Standard line symbols: skate, backward, with puck, pass, board pass, shot, with stop, pivot, or screen ends, in six colors; per-line start delay and speed for timed routes
+- Gear: tires, sticks, and bumpers
 - Text labels on the rink, numbered markers (0–9), a Color tool to repaint any line or object with a tap, and a Transform tool to move, rotate, scale, or change line width, and copy/paste for any item
 - Nets facing up, down, left, or right, plus mini nets
 - Step-by-step animation with play, pause, single step, speed control, and loop
 - Camera views for playback: flat, long side (TV broadcast angle), or short side (from behind the net)
 - Practice plans made of drills, each with its own minutes and notes, plus a start time that gives each drill its clock time
-- **Run practice** mode for the bench: drill countdown with an alarm, next drill, notes, and the screen kept awake
-- **Drill library** with tags and search, to reuse drills in any plan
+- **Run practice** mode for the bench: drill countdown with an alarm, next drill, notes, attendance and groups, station rotation timer, and the screen kept awake
+- **Stations:** split the ice into 2–4 labeled stations with rotations
+- **Step captions** shown during playback and on snapshots, prints, and video
+- **Plan templates** (built-in outlines and your own) and **version history** for each plan
+- Three print layouts: full plan, one-page practice sheet, and large-type bench card
+- **Drill library** with tags, search, and run history, to reuse drills in any plan
 - **Share a drill by link** (no file needed), and open links other coaches send
 - **Video** of a drill's animation (MP4) to send to players
 - Automatic saving, undo/redo (kept per drill), and export/import to move plans between devices, with a reminder to back up and a clear choice when an imported plan is already on the device
@@ -58,10 +63,13 @@ If you added it before the new icon, delete the old icon and add it again to see
 - **Drill links.** The drill is packed into short JSON, compressed with `CompressionStream('deflate-raw')`, and base64url-encoded after `#drill=` in the address, so it never reaches a server. Roster names are left out.
 - **Video.** Each frame is drawn to a canvas (the rink and lines are drawn once per step) and recorded with `MediaRecorder`: MP4 (H.264) in Safari and recent Chrome, WebM in browsers that can't record MP4.
 - **Run mode** uses the Screen Wake Lock API where the browser has it.
+- **Version history** lives in IndexedDB records `hist:<planId>`: a snapshot is added in the same transaction as a plan write, at most every 10 minutes (or on demand), skipping identical content, capped at 30.
+- **Templates** live in the `templates` record; built-in outlines are in the code.
+- **CI:** `.github/workflows/hockey-tests.yml` runs the smoke tests in Chromium and WebKit on every PR that touches `hockey/`.
 
 ## Tests
 
-Smoke tests drive the real app in Chromium at iPhone, iPad, and Mac sizes: drawing, animation, saving, export and import, drill links, run mode, library, roster, pinch zoom, two windows at once, offline, and video.
+Smoke tests drive the real app at iPhone, iPad, and Mac sizes: drawing, animation, saving, export and import, drill links, run mode, library, roster, captions, timing, stations, print layouts, attendance, templates, version history, pinch zoom, two windows at once, offline, and video. GitHub Actions runs them in Chromium and WebKit (Safari's engine) on every pull request; set `BROWSER=webkit` to run WebKit locally.
 
 ```
 cd hockey/tests

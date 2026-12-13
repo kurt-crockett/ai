@@ -196,6 +196,40 @@ for (const dev of DEVICES) {
     await page.screenshot({ path: path.join(out, `${D}-left-half.png`) });
   });
 
+  await test(D, 'captions, line timing and stations', async () => {
+    await page.evaluate(() => { openDrill(plan.drills[1].id); drill.captions = { 1: 'Wide lane', 2: 'Backdoor pass' }; const l = drill.lines.find(x => x.kind === 'pass'); l.delay = 1; l.speed = 1.5; drill.stations.n = 3; refresh(); renderRink(); });
+    await page.click('[data-act=animNext]');
+    await page.waitForFunction(() => document.querySelector('#capView').textContent.includes('Wide lane'));
+    const t = await page.evaluate(() => A.steps[1].tracks.map(x => x.delay));
+    ok(t.includes(1), 'delay ' + t);
+    ok(await page.evaluate(() => drillSVG(drill, 'tt', 0).includes('Station 2')), 'station labels');
+    await page.evaluate(() => { animReset(); drill.stations.n = 0; renderRink(); });
+  });
+
+  await test(D, 'print layouts render', async () => {
+    await page.evaluate(() => { window.print = () => {}; });
+    for (const m of ['full', 'sheet', 'bench']) {
+      await page.evaluate(m => doPrint(m), m);
+      ok(await page.evaluate(() => document.querySelector('#printArea').innerHTML.length > 500), m);
+    }
+  });
+
+  await test(D, 'attendance, groups and templates', async () => {
+    await page.evaluate(() => { plan.absent = [settings.roster.A[1].id]; makeGroups(2); closeModal(); });
+    ok(await page.evaluate(() => plan.groups.length === 2 && !plan.groups.flat().includes(plan.absent[0])), 'groups');
+    const n = await page.evaluate(() => db.plans.length);
+    await page.evaluate(() => newFromTpl('b60'));
+    ok(await page.evaluate(n => db.plans.length === n + 1 && sumMin(plan) === 60, n), 'template');
+  });
+
+  await test(D, 'plan version history restores', async () => {
+    await page.evaluate(async () => { drill.name = 'Before'; touch(); forceHist.add(plan.id); await saveNow(); drill.name = 'After'; touch(); forceHist.add(plan.id); await saveNow(); });
+    const h = await page.evaluate(() => store.get('hist:' + plan.id).then(h => h.map(v => v.t)));
+    ok(h.length >= 2, 'versions ' + h.length);
+    await page.evaluate(t => histPick(t, false), h[h.length - 2]);
+    ok(await page.evaluate(() => drill.name) === 'Before');
+  });
+
   await test(D, 'no script errors', async () => { ok(!page.errors.length, page.errors.join('; ')); });
   await ctx.close();
 }

@@ -76,12 +76,16 @@ A **plan** is one practice. Each plan holds a list of **drills**. Each drill has
 Open the **Plans panel** (☰) to manage them.
 
 ### Plans
-- **＋ New plan** creates an empty practice with one drill.
+- **＋ New plan** starts a blank plan, one of your own templates, or a ready-made outline (60 min team practice, 45 min Mite stations, 75 min with goalies).
 - Tap a plan in the list to open it. The newest-edited plans are at the top, and each one shows its date, drill count, and total minutes.
 - **Name** and **Date** fields rename and date the current plan.
 - **Start time** (optional), such as 6:00 PM. Each drill then shows its clock time in the drill list (6:00, 6:08, 6:20…), and the plan shows when it ends. Clock times also appear in Run practice mode, prints, and snapshots.
 - **▶︎ Run practice** opens the bench view (see [Run practice mode](#10-run-practice-mode)).
 - **Duplicate plan** copies the whole practice. This is handy for building next week's practice from this week's.
+- **Save as template** keeps the plan's drills as a starting point for new plans. Delete a template with 🗑 in the ＋ New plan list.
+- **🕘 Versions** lists earlier versions of the plan (one kept at most every 10 minutes while you edit, the last 30). **Restore** puts an old version back (the current one stays in the list), and **Open as copy** opens it as a separate plan.
+- **👥 Attendance & groups**: see [Attendance and groups](#attendance-and-groups).
+- A plan you finished in Run practice mode shows **✓ run** in the list.
 - **Delete plan** permanently removes it. You'll be asked to confirm.
 
 ### Drills
@@ -97,6 +101,8 @@ Open the **Plans panel** (☰) to manage them.
 - **Name:** the drill's title.
 - **Minutes:** how long the drill runs. These add up to the plan total.
 - **Nets in normal position:** shows or hides the two standard nets on the goal lines. Turn it off if you're moving the nets and placing your own.
+- **Stations:** None, 2, 3, or 4. The rink is split with dashed purple lines (2: halves, 3: the three zones, 4: quarters) and each station gets a label. Name each station and set **Rotate every** (minutes). The drill's minutes grow to fit all rotations. In Run practice mode the app counts down to each rotation, beeps, and shows which group goes where.
+- **Step captions:** one line per animation step, for example "F1 hits F2 backdoor". Captions show at the bottom of the rink while the drill plays, and appear on snapshots, prints, videos, and drill links.
 - **Notes:** setup, coaching points, progressions. Notes are included when you print.
 - **👥 Assign roster names** puts names from your roster on the players in this drill (see [Players, teams, and numbers](#6-players-teams-and-numbers)).
 - **📚 Save to library** keeps a copy of the drill to reuse.
@@ -162,7 +168,7 @@ Put a team mark in the center faceoff circle with **⋯ → Settings → ⭐ Cen
 
 ## 5. Placing objects
 
-1. Tap an object in the toolbar: **Player, Coach, Puck, Cone, Net, Resurfacer, Text,** or **Number**. For **Puck**, choose **Single puck** or **Pucks** (a pile) in the options bar.
+1. Tap an object in the toolbar: **Player, Coach, Puck, Cone, Gear, Net, Resurfacer, Text,** or **Number**. For **Puck**, choose **Single puck** or **Pucks** (a pile) in the options bar.
 2. Tap the rink to place it. Keep holding and drag to fine-tune where it lands.
 3. The tool stays selected, so you can keep tapping to place more (for example, a row of cones).
 4. Tap **Select** when you're done placing.
@@ -173,6 +179,7 @@ Put a team mark in the center faceoff circle with **⋯ → Settings → ⭐ Cen
 | **Coach** | Dark square labeled **CO** | A second coach is CO2, and so on. |
 | **Puck → Single puck** | Small black dot | A pass or shot moves the puck when animated. |
 | **Puck → Pucks** | Cluster of pucks | A puck pile for drill setup. It doesn't move. |
+| **Gear** | Tire, stick, or bumper | Pick which in the options bar. Turn or resize it with Transform. |
 | **Cone** | Orange cone | |
 | **Net** | Goal net | Tap a net picture to choose which way the opening faces: **Auto** (two nets: toward center ice), up, left, right, or down. Tap **Mini** for a small net. Change both later by selecting the net. |
 | **Number** | Circled number 0–9 | Pick a starting number, then tap the rink. Each tap places the next number (3, 4, 5…). Great for stations or order of play. Select a number to change it. |
@@ -220,12 +227,15 @@ Renaming a player in the roster updates them everywhere. Names are kept on this 
 | **Backward** | Zigzag line with arrow | Skate backward |
 | **With puck** | Wavy line with arrow | Skate carrying the puck |
 | **Pass** | Dashed line with arrow | Pass |
+| **Board pass** | Dash-dot line with a small ring where it hits the boards | Pass off the boards. Tap a point on the boards between the start and end. |
 | **Shot** | Double line with arrow | Shot |
-| **Stop** (option) | Two short bars across the end | Stop. Can be added to any line type in place of the arrow. |
+| **End: Stop** | Two short bars across the end | Stop |
+| **End: Pivot** | Small loop before the arrow | Pivot or tight turn |
+| **End: Screen** | One thick bar across the end | Skate there and hold position (screen) |
 
 ### How to draw
 1. Pick a line tool in the toolbar.
-2. In the options bar, pick a **color**, a **step number** (see [Animation](#9-animation)), and whether to add **Stop at end**.
+2. In the options bar, pick a **color**, a **step number** (see [Animation](#9-animation)), and the **End**: arrow, stop, pivot, or screen.
 3. Draw the line in one of two ways:
    - **Drag:** press and drag a curve with your finger, Pencil, or mouse. The line finishes when you let go and is smoothed automatically.
    - **Tap points:** tap where the line starts, then tap each point along the path. Tap **✓ Finish line**, or tap the last point again, to finish. The app draws a smooth curve through the points. Use **✕ Cancel** to throw the line away.
@@ -244,7 +254,9 @@ Choose **Select** in the toolbar, then tap an item. It gets a dashed orange outl
 ### Selected line
 - **Drag the white dots** to reshape the line.
 - **Drag the line itself** to move the whole line.
-- Change its **type** (Skate, Backward, With puck, Pass, Shot), **color**, **step**, or **Stop at end**.
+- Change its **type** (Skate, Backward, With puck, Pass, Board pass, Shot), **color**, **step**, or **End**.
+- **Start +0s:** wait before this line starts moving within its step (half-second steps, up to 10 s). Use it for timed routes, such as a player who leaves after a pass.
+- **Slow / Normal / Fast:** how quickly the player or puck travels along this line.
 - **Moves:** choose who travels along the line during animation. **Auto** (the default) picks the nearest player for skating lines, or the nearest puck for passes and shots. You can pick a specific player or puck instead.
 - **Duplicate** or **Delete**.
 
@@ -320,8 +332,11 @@ Set the step for **new lines** with the **Step − / +** control in the options 
 - If no player or puck is at the start of a line, a "ghost" marker travels along it instead: a dashed circle for skating, a small puck for passes and shots.
 - To choose exactly who moves, select the line and use **Moves:**.
 
-### Speeds
-Movement is roughly lifelike. Backward skating is slowest, then carrying the puck, then forward skating; passes are much faster and shots are fastest. Each step lasts as long as its slowest line.
+### Speeds and timing
+Movement is roughly lifelike. Backward skating is slowest, then carrying the puck, then forward skating; passes are much faster and shots are fastest. Each step lasts as long as its slowest line, including any **Start +** delay. Select a line to give it a delay or make it slower or faster.
+
+### Captions
+If the drill has step captions (Plans panel → This drill), the caption for the current step shows at the bottom of the rink while the drill plays.
 
 ### Animation controls
 
@@ -357,7 +372,8 @@ Use this on the bench during practice. It shows one drill at a time with a count
 | **✕** | Leave run mode |
 | **◀︎** | Back to the previous drill |
 | **▶︎ Start / ⏸ Pause / ▶︎ Resume** | Start or pause the drill clock |
-| **📝 Notes** | Show or hide the drill notes over the rink |
+| **📝 Notes** | Show or hide the drill notes over the rink, with step captions, groups, and the station rotation |
+| **👥** | Attendance and groups |
 | **Next ▶︎ / Finish 🏁** | Go to the next drill, or end the practice |
 
 - The bar shows the drill number, name, minutes, the next drill, and its clock times if the plan has a start time.
@@ -366,6 +382,14 @@ Use this on the bench during practice. It shows one drill at a time with a count
 - If the app is closed or the phone restarts, opening it again returns to run mode with the clock where it was (for up to 6 hours).
 - The beep needs the sound on (and the ringer switch on, on an iPhone).
 - On a Mac, the ← and → keys move between drills and Space plays the animation.
+- **Station drills** show **Rotate in m:ss** next to the clock. At each rotation the app beeps and says **Rotate stations**; 📝 Notes shows which group goes to which station.
+
+### Attendance and groups
+Tap **👥** in run mode, or **👥 Attendance & groups** in the Plans panel. It needs a roster (⋯ → Settings → Teams).
+- Tap a name to mark that player absent. **Everyone here** resets it.
+- **Split into 2, 3, or 4** makes balanced groups from the players who are here (Team A, in roster order). **🔀 Shuffle** mixes them up. Groups show in run mode (📝 Notes) and on the bench card, and are used for station rotations.
+- **Assign roster names** skips absent players.
+- Attendance is saved with the plan. **Duplicate plan** clears it for the new practice.
 
 ---
 
@@ -385,9 +409,11 @@ If the drill came from the library, you can **Update library copy** or **Save as
 2. Search by words, or tap tags to narrow the list. Each drill shows a small picture.
 3. Tap **＋ Add to plan**. The drill is copied into the current plan just after the drill you're on, and opens.
 
+Each drill shows when it was last run and how many times (counted when you move past it in Run practice mode). Sort by **Least recently run** to find drills you haven't used in a while.
+
 Changing a drill in a plan doesn't change the library copy, and the other way around. **Delete** removes a drill from the library only.
 
-The library is included in **Export all plans**, so it moves to other devices with your backup.
+The library and your plan templates are included in **Export all plans**, so they move to other devices with your backup.
 
 ---
 
@@ -438,18 +464,23 @@ The bar just above the animation controls holds:
 **Snapshots at different stages:** download a PNG or PDF, keep drawing, and download again. You can also pause the animation partway through (or use **Step ▸**): the snapshot shows the players where they are at that moment and adds "Step 2 of 3" by the title, and the file name ends in -step2.
 
 ### Print / save as PDF (whole plan)
-**⋯ → Print / save PDF** prints every drill in the plan:
+**⋯ → Print / save PDF** asks which layout you want:
+- **Full plan:** each drill with a large rink and all notes (below).
+- **One-page sheet:** every drill in a two-column grid with small rinks and short notes, about 6 drills per page. Good for the clipboard.
+- **Bench card:** large type, no rinks: each drill's clock time (or number), name, minutes, and key points (captions, or the first lines of the notes), plus groups and who's absent.
+
+The full plan prints:
 - Plan name, date, drill count, and total minutes
 - A key to the line symbols
 - The rink in your **Print style** (see Settings)
-- Each drill's number, name, minutes, rink drawing, and notes
+- Each drill's number, name, clock time, minutes, rink drawing, stations, notes, and step captions
 
 To get a PDF instead of paper:
 - **Mac:** use the **PDF** button in the print dialog.
 - **iPhone / iPad:** use the Share button in the print preview, then Save to Files.
 
 ### Video of the animation
-**🎬 Video** in the snapshot bar (or **⋯ → Download animation video**) records the drill's animation, step by step, with the drill name and "Step x of y" across the top.
+**🎬 Video** in the snapshot bar (or **⋯ → Download animation video**) records the drill's animation, step by step, with the drill name and "Step x of y" across the top, and each step's caption across the bottom.
 - It plays the drill once in real time at the speed chosen in the animation bar, so a 10-second drill takes about 10 seconds to record. Keep the screen open while it records; **Cancel** stops it.
 - The result is an **MP4** in Safari and Chrome. Some browsers (such as Firefox) can only make **WebM**; the app tells you when that happens.
 - On iPhone/iPad the Share sheet opens: choose **Save Video** to put it in Photos, or send it in Messages.
