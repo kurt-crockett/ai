@@ -101,7 +101,7 @@ Half and Third show the **right-hand end**, so build half-field and finishing dr
 The field is drawn to standard full-size measurements: touchlines, goal lines, halfway line, center circle and spot, penalty areas, goal areas, penalty spots and arcs, corner arcs, and full-size goals.
 
 ### Center logo
-Put a team mark in the center circle with **⋯ → Settings → Center of the field**:
+Put a team mark in the center circle with **⋯ → Settings → ⭐ Center logo** tab. Shortcut: with **Select** chosen, **double-tap (or double-click) the center circle** on the field to open it straight away.
 
 | Choice | What shows |
 |---|---|
@@ -289,14 +289,23 @@ To get a PDF instead of paper:
 
 ## 12. Settings
 
-**⋯ → Settings**
+**⋯ → Settings** has four tabs. It reopens on the last tab you used.
+
+| Tab | What's in it |
+|---|---|
+| **👥 Teams** | Team A and Team B names and colors |
+| **⚽ Field** | Field style pictures, item size, print style, field direction, step numbers |
+| **⭐ Center logo** | Center logo choice, team name or initials, your own image |
+| **🔒 Lock** | Password lock |
+
+Details:
 
 | Setting | What it does |
 |---|---|
 | **Team A / Team B** | Team names and colors |
 | **Item size** | Small / Medium / Large players, balls, cones, and lines. Large is easier to read on an iPhone. |
 | **Field style** | Tap a picture to choose one of five looks for the field (a ✓ marks the current one): **Striped grass** (default), **Stadium checkerboard**, **Horizontal stripes**, **Classic coaching board** (flat green), and **Whiteboard** (white with green lines). On the Whiteboard style, use a dark line color rather than white. |
-| **Center of the field** | Tap a picture: **None**, **Round crest**, **Shield**, or **My image** (upload your own logo). See [Center logo](#center-logo). |
+| **Center logo** | Tap a picture: **None**, **Round crest**, **Shield**, or **My image** (upload your own logo). See [Center logo](#center-logo). |
 | **Print style** | Dropdown: the field style used when printing or saving a PDF. **Same as field style**, or pick one, for example plan on Striped grass but print on Whiteboard to save ink. |
 | **Field direction** | **Auto** (turn to fit the screen), **Always sideways**, or **Always up and down** |
 | **Show step numbers on lines** | Turns the circled step numbers on or off |
@@ -310,7 +319,7 @@ Settings, including field style and an uploaded center logo, are saved on each d
 
 Use this when you hand your iPad to an assistant or a player and don't want plans changed.
 
-- **Set it:** **⋯ → Settings → Password lock**, then enter the password twice and tap **Set password**.
+- **Set it:** **⋯ → Settings → 🔒 Lock** tab, then enter the password twice and tap **Set password**.
 - When a password is set, the app **opens view-only**. You can browse plans, play animations, print, export, and import, but the editing tools are hidden.
 - **Unlock editing:** tap the **title** (⚽ at the top, or in the Plans panel) **5 times quickly**, then enter the password. You can also use **⋯ → Unlock editing**.
 - **Lock again:** **⋯ → Lock editing**, or tap the title 5 times while unlocked.
