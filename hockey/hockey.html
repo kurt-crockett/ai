@@ -229,7 +229,7 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
     <label class="fld">Minutes<input id="dMin" type="number" min="0" max="180" inputmode="numeric"></label>
     <label class="chk"><input id="dNets" type="checkbox"> Nets in normal position</label>
     <label class="fld">Notes<textarea id="dNotes" rows="6" placeholder="Setup, coaching points, progressions…"></textarea></label>
-    <div class="row edit-only"><button class="sm" data-act="libSave">📚 Save to library</button><button class="sm" data-act="dupDrill">Duplicate drill</button><button class="sm danger" data-act="delDrill">Delete drill</button></div>
+    <div class="row edit-only"><button class="sm" data-act="assignRoster">👥 Assign roster names</button><button class="sm" data-act="libSave">📚 Save to library</button><button class="sm" data-act="dupDrill">Duplicate drill</button><button class="sm danger" data-act="delDrill">Delete drill</button></div>
    </div>
   </div>
  </aside>
@@ -300,7 +300,7 @@ const NET_DIRS=[['up','↑ Up',270],['left','← Left',180],['right','→ Right'
 const netDirOf=o=>{ const r=((o.rot||0)%360+360)%360; const d=NET_DIRS.find(x=>x[2]===r); return d?d[0]:''; };
 const RES_STYLES=[['classic','Classic'],['stripe','Team stripe'],['trail','Wet-ice trail']];
 const isMover=o=>o.type==='player'||o.type==='coach'||o.type==='resurfacer';
-const DEF_SETTINGS={teams:{A:{name:'Team A',color:'#1d4ed8'},B:{name:'Team B',color:'#dc2626'}},size:1,orient:'auto',showSteps:true,pwHash:null,rinkStyle:'classic',printStyle:'same',center:{type:'none',text:'',initials:'',image:null}};
+const DEF_SETTINGS={teams:{A:{name:'Team A',color:'#1d4ed8'},B:{name:'Team B',color:'#dc2626'}},size:1,orient:'auto',showSteps:true,pwHash:null,rinkStyle:'classic',printStyle:'same',center:{type:'none',text:'',initials:'',image:null},roster:{A:[],B:[]},labelMode:'role'};
 
 /* ================= helpers ================= */
 const $=s=>document.querySelector(s);
@@ -348,7 +348,7 @@ function normDrill(d){ d=d||{}; d.id=d.id||uid(); d.name=d.name||'Drill'; d.minu
   return d; }
 function normLib(x){ if(!x||!x.drill) return null; return {id:x.id||uid(),tags:Array.isArray(x.tags)?x.tags.map(String).filter(Boolean):[],saved:+x.saved||Date.now(),drill:normDrill(x.drill)}; }
 function normPlan(p){ p=p||{}; p.id=p.id||uid(); p.name=p.name||'Practice'; p.date=p.date||today(); p.startTime=/^\d{1,2}:\d{2}$/.test(p.startTime||'')?p.startTime:''; p.updated=p.updated||Date.now(); p.drills=(p.drills||[]).map(normDrill); if(!p.drills.length) p.drills=[newDrill('Drill 1')]; return p; }
-function loadSettings(){ try{ const s=JSON.parse(localStorage.getItem(SSTORE)); if(s) return {...clone(DEF_SETTINGS),...s,teams:{A:{...DEF_SETTINGS.teams.A,...(s.teams&&s.teams.A)},B:{...DEF_SETTINGS.teams.B,...(s.teams&&s.teams.B)}}}; }catch(e){} return clone(DEF_SETTINGS); }
+function loadSettings(){ try{ const s=JSON.parse(localStorage.getItem(SSTORE)); if(s) return {...clone(DEF_SETTINGS),...s,roster:{A:[],B:[],...(s.roster||{})},teams:{A:{...DEF_SETTINGS.teams.A,...(s.teams&&s.teams.A)},B:{...DEF_SETTINGS.teams.B,...(s.teams&&s.teams.B)}}}; }catch(e){} return clone(DEF_SETTINGS); }
 function saveSettings(){ try{ localStorage.setItem(SSTORE,JSON.stringify(settings)); return true; }catch(e){ toast('Could not save settings — storage may be full'); return false; } }
 /* ---- storage: IndexedDB (one record per plan) with a localStorage fallback ---- */
 const TAB_ID=uid();
@@ -461,12 +461,15 @@ const objById=id=>drill.objects.find(o=>o.id===id);
 const lineById=id=>drill.lines.find(l=>l.id===id);
 const teamColor=t=>(settings.teams[t]||settings.teams.A).color;
 const playerLabel=o=>o.type==='coach'?('CO'+((o.num||1)>1?o.num:'')):(o.role||'F')+(o.num?o.num:'');
+function rosterOf(o){ if(!o||o.type!=='player') return null; const r=o.rid&&((settings.roster||{})[o.team]||[]).find(x=>x.id===o.rid); if(r) return r; return o.pname||o.jersey?{name:o.pname||'',num:o.jersey||''}:null; }
+const firstName=n=>{ const w=String(n||'').trim().split(/\s+/)[0]||''; return w.length>10?w.slice(0,9)+'…':w; };
+function innerLabel(o){ const r=rosterOf(o), m=settings.labelMode; return r&&r.num&&(m==='jersey'||m==='jerseyName')?String(r.num):playerLabel(o); }
 const maxStep=()=>Math.max(1,...drill.lines.map(l=>l.step||1));
 const inMulti=(k,id)=>selection&&selection.kind==='multi'&&selection[k].includes(id);
 function getSel(){ if(!selection) return null;
   if(selection.kind==='multi'){ const objs=selection.objs.map(objById).filter(Boolean), lines=selection.lines.map(lineById).filter(Boolean); return objs.length+lines.length?{kind:'multi',objs,lines}:null; }
   if(selection.kind==='obj'){ const o=objById(selection.id); return o?{kind:'obj',o}:null; } const l=lineById(selection.id); return l?{kind:'line',l}:null; }
-function objName(o){ if(o.type==='player') return playerLabel(o)+' · '+(settings.teams[o.team]||settings.teams.A).name; if(o.type==='coach') return 'Coach '+playerLabel(o); if(o.type==='puck'){ const i=drill.objects.filter(x=>x.type==='puck').indexOf(o); return 'Puck '+(i+1); } if(o.type==='resurfacer') return 'Resurfacer'; if(o.type==='text') return 'Text: '+(o.text||''); if(o.type==='number') return 'Number '+(o.n??''); return OBJ_NAMES[o.type]; }
+function objName(o){ if(o.type==='player'){ const r=rosterOf(o); return playerLabel(o)+(r&&r.name?' '+r.name:'')+' · '+(settings.teams[o.team]||settings.teams.A).name; } if(o.type==='coach') return 'Coach '+playerLabel(o); if(o.type==='puck'){ const i=drill.objects.filter(x=>x.type==='puck').indexOf(o); return 'Puck '+(i+1); } if(o.type==='resurfacer') return 'Resurfacer'; if(o.type==='text') return 'Text: '+(o.text||''); if(o.type==='number') return 'Number '+(o.n??''); return OBJ_NAMES[o.type]; }
 
 /* ================= geometry ================= */
 function densePts(pts){
@@ -631,8 +634,8 @@ function objMarkup(o,x,y,opt={}){
     return `<g${id} transform="translate(${R1(x)} ${R1(y)}) rotate(${o.rot||0})${o.scale&&o.scale!==1?` scale(${R1(o.scale)})`:''}">${s}</g>`;
   }
   let s='', rr=3*k;
-  if(o.type==='player'){ const c=o.color||teamColor(o.team), lab=playerLabel(o);
-    s=`<circle r="${R1(rr)}" fill="${c}" stroke="#fff" stroke-width="${R1(.45*k)}"/><circle r="${R1(rr+.3*k)}" fill="none" stroke="#0f172a" stroke-opacity=".5" stroke-width="${R1(.2*k)}"/><text${cr} ${FONT} font-size="${R1((lab.length>3?1.65:lab.length>2?2.05:2.6)*k)}" fill="${textOn(c)}">${esc(lab)}</text>`+ring(rr+1.2*k); }
+  if(o.type==='player'){ const c=o.color||teamColor(o.team), lab=innerLabel(o), rs=rosterOf(o), nm=rs&&rs.name&&(settings.labelMode==='name'||settings.labelMode==='jerseyName')?firstName(rs.name):'';
+    s=`<circle r="${R1(rr)}" fill="${c}" stroke="#fff" stroke-width="${R1(.45*k)}"/><circle r="${R1(rr+.3*k)}" fill="none" stroke="#0f172a" stroke-opacity=".5" stroke-width="${R1(.2*k)}"/><text${cr} ${FONT} font-size="${R1((lab.length>3?1.65:lab.length>2?2.05:2.6)*k)}" fill="${textOn(c)}">${esc(lab)}</text>`+ring(rr+1.2*k)+(nm?`<g${cr}><text y="${R1(rr+2.4*k)}" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="700" text-anchor="middle" font-size="${R1(2*k)}" fill="#0f172a" stroke="#fff" stroke-width="${R1(.55*k)}" paint-order="stroke" stroke-linejoin="round">${esc(nm)}</text></g>`:''); }
   else if(o.type==='coach'){ const lab=playerLabel(o);
     s=`<rect x="${R1(-rr)}" y="${R1(-rr)}" width="${R1(2*rr)}" height="${R1(2*rr)}" rx="${R1(.9*k)}" fill="${o.color||'#334155'}" stroke="#fff" stroke-width="${R1(.45*k)}"/><text${cr} ${FONT} font-size="${R1((lab.length>2?1.8:2.1)*k)}" fill="${textOn(o.color||'#334155')}">${esc(lab)}</text>`+ring(rr*1.42+.8*k); }
   else if(o.type==='puck'){ rr=1.1*k; s=`<circle r="${R1(rr)}" fill="${o.color||(opt.noTheme?'#111':inkFix('#111'))}" stroke="#64748b" stroke-width="${R1(.2*k)}"/>`+ring(rr+1.1*k); }
@@ -762,7 +765,8 @@ function renderCtx(){
   if(sel&&sel.kind==='multi'){ const n=sel.objs.length+sel.lines.length; ctxEl.innerHTML=`<span class="clab">${n} selected</span><span class="hint">Drag any of them to move the group</span><button class="btn danger" data-act="del">🗑 Delete ${n}</button><button class="btn" data-act="clearSel">Clear selection</button>`; return; }
   if(drawing) h=`<span class="clab">${KIND[drawing.kind].label}</span><span class="hint">Tap to add points</span><button class="btn pri" data-act="finish" ${drawing.points.length<2?'disabled':''}>✓ Finish line</button><button class="btn" data-act="cancelDraw">✕ Cancel</button>`;
   else if(sel&&sel.kind==='obj'){ const o=sel.o; h=`<span class="clab">${OBJ_NAMES[o.type]}</span>`;
-    if(o.type==='player') h+=segH(ROLES.map(r=>[r,r]),o.role,'role')+teamH(o.team)+`<div class="stepper"><button data-act="numDec">−</button><span>#${o.num||'–'}</span><button data-act="numInc">+</button></div>`;
+    if(o.type==='player'){ h+=segH(ROLES.map(r=>[r,r]),o.role,'role')+teamH(o.team)+`<div class="stepper"><button data-act="numDec" aria-label="Lower number">−</button><span>#${o.num||'–'}</span><button data-act="numInc" aria-label="Higher number">+</button></div>`;
+      const ros=(settings.roster||{})[o.team]||[]; h+=`<select class="csel" data-act="rid" title="Name from the roster"><option value="">${ros.length?'Name: none':'Name: add a roster in Settings → Teams'}</option>${ros.map(r=>`<option value="${r.id}"${o.rid===r.id?' selected':''}>${r.num?'#'+esc(r.num)+' ':''}${esc(r.name)}</option>`).join('')}</select>`; }
     if(o.type==='resurfacer') h+=segH(RES_STYLES,o.style||'classic','resStyle');
     if(o.type==='number') h+=segH([...Array(10)].map((_,i)=>[String(i),String(i)]),String(o.n??0),'numDigit');
     if(o.type!=='text') h+=objColorsH(o);
@@ -864,13 +868,13 @@ function copySel(){ const s=getSel(); if(!s){ toast('Select something to copy');
 function pasteAt(p){ if(!clip) return; pushUndo();
   if(clip.kind==='obj'){ const o={...clone(clip.data),id:uid()};
     if(p){ o.x=R1(p.x); o.y=R1(p.y); } else { o.x=R1(o.x+5); o.y=R1(o.y+5); }
-    if(o.type==='player') o.num=nextNum(o.team,o.role); if(o.type==='coach') o.num=nextNum(null,'CO');
+    if(o.type==='player'){ o.num=nextNum(o.team,o.role); setRoster(o,''); } if(o.type==='coach') o.num=nextNum(null,'CO');
     drill.objects.push(o); if(!p) selection={kind:'obj',id:o.id}; }
   else { const l={...clone(clip.data),id:uid(),actor:null}; let cx=0,cy=0; l.points.forEach(q=>{cx+=q.x;cy+=q.y;}); cx/=l.points.length; cy/=l.points.length;
     const dx=p?p.x-cx:5, dy=p?p.y-cy:5; l.points=l.points.map(q=>({x:R1(q.x+dx),y:R1(q.y+dy)})); drill.lines.push(l); if(!p) selection={kind:'line',id:l.id}; }
   commit(); }
 function dupSel(){ const s=getSel(); if(!s||s.kind==='multi') return; pushUndo();
-  if(s.kind==='obj'){ const o={...clone(s.o),id:uid(),x:s.o.x+5,y:s.o.y+5}; if(o.type==='player') o.num=nextNum(o.team,o.role); if(o.type==='coach') o.num=nextNum(null,'CO'); drill.objects.push(o); selection={kind:'obj',id:o.id}; }
+  if(s.kind==='obj'){ const o={...clone(s.o),id:uid(),x:s.o.x+5,y:s.o.y+5}; if(o.type==='player'){ o.num=nextNum(o.team,o.role); setRoster(o,''); } if(o.type==='coach') o.num=nextNum(null,'CO'); drill.objects.push(o); selection={kind:'obj',id:o.id}; }
   else { const l={...clone(s.l),id:uid(),actor:null}; l.points=l.points.map(q=>({x:q.x+5,y:q.y+5})); drill.lines.push(l); selection={kind:'line',id:l.id}; }
   commit(); }
 
@@ -1170,6 +1174,24 @@ function runResume(){ try{ const r=JSON.parse(localStorage.getItem(RUNKEY)); if(
   if(!p||Date.now()-r.start>6*3600e3){ localStorage.removeItem(RUNKEY); return; }
   plan=p; drill=p.drills.find(d=>d.id===r.drillId)||p.drills[0]; resetEditor(); run=r; runStart(true); }catch(e){} }
 
+/* ================= roster ================= */
+function setRoster(o,rid){ const r=rid&&((settings.roster||{})[o.team]||[]).find(x=>x.id===rid); if(r){ o.rid=r.id; o.pname=r.name; o.jersey=r.num; } else { delete o.rid; delete o.pname; delete o.jersey; } }
+function rosterText(t){ return ((settings.roster||{})[t]||[]).map(r=>(r.num?r.num+' ':'')+r.name).join('\n'); }
+function parseRoster(t,text){ const old=(settings.roster||{})[t]||[], used=new Set(), out=[];
+  for(const line of String(text||'').split('\n')){ const m=/^\s*#?(\d{1,3})?\s*[-–.:]?\s*(.*?)\s*$/.exec(line); if(!m) continue; const num=m[1]||'', name=(m[2]||'').slice(0,40); if(!name&&!num) continue;
+    let r=old.find(x=>!used.has(x.id)&&name&&x.name.toLowerCase()===name.toLowerCase())||old.find(x=>!used.has(x.id)&&num&&x.num===num&&!name);
+    r=r?{...r,num,name}:{id:uid(),num,name}; used.add(r.id); out.push(r); }
+  return out; }
+function syncRosterNames(){ // keep the copy of each name on players in sync with the roster
+  for(const p of db.plans){ let ch=false; for(const d of p.drills) for(const o of d.objects){ if(o.type!=='player'||!o.rid) continue; const r=((settings.roster||{})[o.team]||[]).find(x=>x.id===o.rid);
+    if(r){ if(o.pname!==r.name||o.jersey!==r.num){ o.pname=r.name; o.jersey=r.num; ch=true; } } else { delete o.rid; ch=true; } } if(ch) save(); } }
+function assignRoster(){ let n=0; pushUndo();
+  for(const t of ['A','B']){ const ros=(settings.roster||{})[t]||[]; const taken=new Set(drill.objects.filter(o=>o.type==='player'&&o.team===t&&o.rid).map(o=>o.rid));
+    const free=ros.filter(r=>!taken.has(r.id));
+    for(const o of drill.objects){ if(o.type!=='player'||o.team!==t||o.rid||!free.length) continue; setRoster(o,free.shift().id); n++; } }
+  if(!n){ undoStack.pop(); toast(((settings.roster||{}).A||[]).length||((settings.roster||{}).B||[]).length?'Every player already has a name':'Add your roster in ⋯ → Settings → Teams first'); return; }
+  commit(); toast(`Named ${n} player${n>1?'s':''} from the roster`); }
+
 /* ================= drill library ================= */
 const TAG_PRESETS=['Warm-up','Skating','Passing','Shooting','Puck control','Breakouts','Rushes','D-zone','Battles','Small-area games','Goalies','Power play','Penalty kill','Conditioning','Fun','Full ice','Half ice','Stations','U8','U10','U12','U14','U16+'];
 let libQuery='', libTags=[];
@@ -1219,7 +1241,7 @@ async function pipeBytes(u8,stream){ return new Uint8Array(await new Response(ne
 function packDrill(d){ // short keys keep the link small; ids are rebuilt on open
   const ix={}; d.objects.forEach((o,i)=>ix[o.id]=i);
   return {n:d.name,m:+d.minutes||0,t:d.notes||'',v:d.view,k:d.nets!==false?1:0,
-    o:d.objects.map(o=>{ const q={...o}; delete q.id; return q; }),
+    o:d.objects.map(o=>{ const q={...o}; delete q.id; delete q.rid; delete q.pname; delete q.jersey; return q; }),
     l:d.lines.map(l=>{ const q={k:l.kind,c:l.color,s:l.step,p:l.points.map(p=>[R1(p.x),R1(p.y)])}; if(l.stop) q.x=1; if(l.width&&l.width!==1) q.w=l.width; if(l.actor&&ix[l.actor]!=null) q.a=ix[l.actor]; return q; })}; }
 function unpackDrill(p){ const d=newDrill(p.n||'Shared drill'); d.minutes=+p.m||0; d.notes=p.t||''; d.view=p.v||'full'; d.nets=p.k!==0;
   d.objects=(p.o||[]).map(o=>({...o,id:uid()}));
@@ -1314,7 +1336,10 @@ function openSettings(tab){
   <div class="pane" data-tab="teams"><p class="note" style="margin-top:0">Team colors are used for players. Team A's color is also the default center ice color.</p><div class="mgrid">
    <span>Team A</span><input type="text" id="sAn" value="${esc(t.A.name)}" maxlength="20"><input type="color" id="sAc" value="${t.A.color}">
    <span>Team B</span><input type="text" id="sBn" value="${esc(t.B.name)}" maxlength="20"><input type="color" id="sBc" value="${t.B.color}">
-  </div></div>
+  </div>
+  <h4>Roster</h4><p class="note" style="margin-top:0">One player per line, jersey number first, for example <b>17 Jake Smith</b>. Then select a player on the rink and pick a name, or use <b>Assign roster names</b> in the Plans panel. Names stay on this device; drill links never include them.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><label class="fld" style="flex:1 1 180px">${esc(t.A.name)}<textarea id="rosA" rows="7" style="min-height:120px" placeholder="17 Jake Smith&#10;4 Ava Lee">${esc(rosterText('A'))}</textarea></label><label class="fld" style="flex:1 1 180px">${esc(t.B.name)}<textarea id="rosB" rows="7" style="min-height:120px">${esc(rosterText('B'))}</textarea></label></div>
+  <div class="mgrid" style="grid-template-columns:auto 1fr"><span>Player labels</span><select id="sLab"><option value="role">Position (F1, D2)</option><option value="jersey">Jersey number (17)</option><option value="name">Position + first name below</option><option value="jerseyName">Jersey number + first name below</option></select></div></div>
   <div class="pane" data-tab="rink"><div class="mlab">Rink style</div><div class="rgrid" id="rinkTiles">${rinkTilesH()}</div><div class="mgrid" style="grid-template-columns:auto 1fr">
    <span>Item size</span><select id="sSize"><option value="0.8">Small</option><option value="1">Medium</option><option value="1.3">Large</option></select>
    <span>Print style</span><select id="sPStyle"><option value="same">Same as rink style</option>${Object.entries(RINK_STYLES).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('')}</select>
@@ -1326,6 +1351,9 @@ function openSettings(tab){
   <div class="pane" data-tab="lock"><div id="pwBox"></div></div>
   </div><div class="row sfoot"><button class="btn pri" data-act="closeModal">Done</button></div>`);
   modal.querySelector('.mcard').classList.add('settings'); setTab(lastTab);
+  $('#sLab').value=settings.labelMode||'role';
+  $('#sLab').addEventListener('change',()=>{ settings.labelMode=$('#sLab').value; saveSettings(); refresh(); });
+  for(const tm of ['A','B']){ const ta=$('#ros'+tm); ta.addEventListener('change',()=>{ settings.roster=settings.roster||{A:[],B:[]}; settings.roster[tm]=parseRoster(tm,ta.value); saveSettings(); syncRosterNames(); refresh(); }); }
   $('#sSize').value=String(settings.size); $('#sOr').value=settings.orient; $('#sPStyle').value=settings.printStyle||'same';
   const upd=()=>{ t.A.name=$('#sAn').value||'Team A'; t.A.color=$('#sAc').value; t.B.name=$('#sBn').value||'Team B'; t.B.color=$('#sBc').value;
     settings.size=parseFloat($('#sSize').value)||1; settings.orient=$('#sOr').value; settings.showSteps=$('#sSteps').checked; settings.printStyle=$('#sPStyle').value; saveSettings(); applyView(); renderRink(); refresh(); };
@@ -1396,7 +1424,7 @@ const selLine=()=>{ const s=getSel(); return s&&s.kind==='line'?s.l:null; };
 const ACT={
   tool:b=>{ tool=b.dataset.v; drawing=null; if(tool!=='select'&&tool!=='xform') selection=null; refresh(); },
   role:b=>{ const o=selPlayer(); if(o){ pushUndo(); o.role=b.dataset.v; o.num=nextNum(o.team,o.role,o.id); commit(); } else { playerRole=b.dataset.v; renderTools(); renderCtx(); } },
-  team:b=>{ const o=selPlayer(); if(o){ pushUndo(); o.team=b.dataset.v; o.num=nextNum(o.team,o.role,o.id); commit(); } else { team=b.dataset.v; renderTools(); renderCtx(); } },
+  team:b=>{ const o=selPlayer(); if(o){ pushUndo(); if(o.team!==b.dataset.v) setRoster(o,''); o.team=b.dataset.v; o.num=nextNum(o.team,o.role,o.id); commit(); } else { team=b.dataset.v; renderTools(); renderCtx(); } },
   numInc:()=>{ const o=selPlayer(); if(o){ pushUndo(); o.num=Math.min(99,(o.num||0)+1); commit(); } },
   numDec:()=>{ const o=selPlayer(); if(o){ pushUndo(); o.num=Math.max(0,(o.num||0)-1); commit(); } },
   color:b=>{ const l=selLine(); if(l){ pushUndo(); l.color=b.dataset.v; commit(); } else { lineColor=b.dataset.v; if(drawing) drawing.color=lineColor; renderCtx(); renderUI(); } },
@@ -1456,6 +1484,7 @@ const ACT={
   copyShare:async()=>{ const t=$('#shareUrl'); try{ await navigator.clipboard.writeText(t.value); toast('Link copied'); }catch(e){ t.select(); document.execCommand&&document.execCommand('copy'); toast('Link copied'); } },
   pasteGo:async()=>{ try{ const d=await readDrillCode($('#pasteUrl').value); if(!d){ toast('That is not a drill link'); return; } showSharedDrill(d); }catch(e){ toast('That drill link is damaged or incomplete'); } },
   sharedAdd:()=>sharedInto('cur'), sharedPlan:()=>sharedInto('plan'), sharedLib:()=>sharedInto('lib'),
+  assignRoster,
   backupLater:()=>{ db.snooze=Date.now()+3*864e5; saveNow(); renderNotice(); },
   reloadApp:()=>{ saveNow().then(()=>location.reload()); },
   importPlans:()=>$('#fileIn').click(),
@@ -1476,7 +1505,8 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]'); if(!b||b.tagName==='SELECT'||b.disabled) return;
   const f=ACT[b.dataset.act]; if(f){ e.preventDefault(); f(b,e); }
 });
-ctxEl.addEventListener('change',e=>{ if(e.target.dataset.act==='actor'){ const l=selLine(); if(l){ pushUndo(); l.actor=e.target.value||null; commit(); } } });
+ctxEl.addEventListener('change',e=>{ if(e.target.dataset.act==='rid'){ const o=selPlayer(); if(o){ pushUndo(); setRoster(o,e.target.value); commit(); } return; }
+  if(e.target.dataset.act==='actor'){ const l=selLine(); if(l){ pushUndo(); l.actor=e.target.value||null; commit(); } } });
 $('#drillSel').addEventListener('change',e=>openDrill(e.target.value));
 $('#speedSel').addEventListener('change',e=>{ speedMul=parseFloat(e.target.value)||1; });
 $('#pName').addEventListener('input',e=>{ plan.name=e.target.value; touch(); save(); renderPlanList(); renderHeader(); });
