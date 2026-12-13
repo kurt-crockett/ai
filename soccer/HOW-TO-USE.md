@@ -11,7 +11,7 @@ Draw, save, and animate soccer practice plans on a full-size field. Works on Mac
 1. [Install on iPhone / iPad](#1-install-on-iphone--ipad)
 2. [Screen layout](#2-screen-layout)
 3. [Plans and drills](#3-plans-and-drills)
-4. [Field views](#4-field-views)
+4. [Field views and center logo](#4-field-views-and-center-logo)
 5. [Placing objects](#5-placing-objects)
 6. [Players, teams, and numbers](#6-players-teams-and-numbers)
 7. [Drawing lines](#7-drawing-lines)
@@ -86,7 +86,7 @@ Open the **Plans panel** (☰) to manage them.
 
 ---
 
-## 4. Field views
+## 4. Field views and center logo
 
 Use **Full / Half / Third** at the top. The choice is saved with each drill.
 
@@ -99,6 +99,21 @@ Use **Full / Half / Third** at the top. The choice is saved with each drill.
 Half and Third show the **right-hand end**, so build half-field and finishing drills attacking that goal. When you print or save an image, only the chosen area is shown.
 
 The field is drawn to standard full-size measurements: touchlines, goal lines, halfway line, center circle and spot, penalty areas, goal areas, penalty spots and arcs, corner arcs, and full-size goals.
+
+### Center logo
+Put a team mark in the center circle with **⋯ → Settings → Center of the field**:
+
+| Choice | What shows |
+|---|---|
+| **None** | Plain center circle |
+| **Round crest** | Your team name curved over a soccer ball. Type the name in **Name on crest** (up to 18 letters). |
+| **Shield** | Up to 3 initials on a shield. Type them in **Initials**. |
+| **My image** | A logo you upload |
+
+- Round crest and Shield use **Team A's color**, set under **Teams** in Settings.
+- **Uploading a logo:** tap **My image** (or **Choose image…**), then pick a picture from Photos or Files. A PNG with a clear background looks best. The image is shrunk to a small size and **saved on that device**, so it stays after you close the app. Use **Change image…** or **Remove** anytime.
+- The logo stays upright when the field turns sideways, and it appears on prints and saved images.
+- Uploaded logos are never sent to GitHub. Only use a logo you have permission to use, such as your own team's or club's.
 
 ---
 
@@ -281,12 +296,13 @@ To get a PDF instead of paper:
 | **Team A / Team B** | Team names and colors |
 | **Item size** | Small / Medium / Large players, balls, cones, and lines. Large is easier to read on an iPhone. |
 | **Field style** | Tap a picture to choose one of five looks for the field (a ✓ marks the current one): **Striped grass** (default), **Stadium checkerboard**, **Horizontal stripes**, **Classic coaching board** (flat green), and **Whiteboard** (white with green lines). On the Whiteboard style, use a dark line color rather than white. |
+| **Center of the field** | Tap a picture: **None**, **Round crest**, **Shield**, or **My image** (upload your own logo). See [Center logo](#center-logo). |
 | **Print style** | Dropdown: the field style used when printing or saving a PDF. **Same as field style**, or pick one, for example plan on Striped grass but print on Whiteboard to save ink. |
 | **Field direction** | **Auto** (turn to fit the screen), **Always sideways**, or **Always up and down** |
 | **Show step numbers on lines** | Turns the circled step numbers on or off |
 | **Password lock** | See below |
 
-Settings are saved on each device.
+Settings, including field style and an uploaded center logo, are saved on each device. Set them on every device you use.
 
 ---
 

@@ -119,6 +119,7 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
 .rtile{border:2px solid #e2e8f0;border-radius:12px;padding:6px;background:#fff;text-align:center;font-size:12.5px;font-weight:600;color:#334155;position:relative}
 .rtile svg{width:100%;height:auto;display:block;border-radius:8px;margin-bottom:5px}
 .rtile.on{border-color:#2563eb;box-shadow:0 0 0 3px #bfdbfe}
+.cgrid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
 .rtile.on::after{content:'✓';position:absolute;top:4px;right:6px;background:#2563eb;color:#fff;width:20px;height:20px;border-radius:50%;font-size:12px;line-height:20px}
 .note{font-size:12.5px;color:var(--muted)}
 .mcard input[type=password]{display:block;width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;margin:6px 0}
@@ -201,6 +202,7 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
 <div id="toast"></div>
 <div id="printArea"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
+<input type="file" id="logoIn" accept="image/*" hidden>
 
 <script>
 'use strict';
@@ -220,7 +222,7 @@ const OBJ_NAMES={player:'Player',coach:'Coach',puck:'Ball',pucks:'Balls',cone:'C
 const GOAL={net:{h:6.97,d:3.8},minigoal:{h:3,d:2.2}};
 const isGoal=t=>t==='net'||t==='minigoal';
 const ORDER={net:0,minigoal:0,disc:1,cone:1,pole:1,pucks:2,player:3,coach:3,puck:4};
-const DEF_SETTINGS={teams:{A:{name:'Team A',color:'#1d4ed8'},B:{name:'Team B',color:'#dc2626'}},size:1,orient:'auto',showSteps:true,field:'stripes',printStyle:'same',pwHash:null};
+const DEF_SETTINGS={teams:{A:{name:'Team A',color:'#1d4ed8'},B:{name:'Team B',color:'#dc2626'}},size:1,orient:'auto',showSteps:true,field:'stripes',printStyle:'same',pwHash:null,center:{type:'none',text:'',initials:'',image:null}};
 const FIELDS={stripes:{label:'Striped grass',bg:'#5aa85a',st:{c:'#64b464',dir:'v',n:14},ln:'#fff'},checker:{label:'Stadium checkerboard',bg:'#3f9a46',st:{c:'#48a650',dir:'chk',n:12},ln:'#fff'},bands:{label:'Horizontal stripes',bg:'#4f9d55',st:{c:'#5aab60',dir:'h',n:8},ln:'#fff'},flat:{label:'Classic coaching board',bg:'#2f8f46',st:null,ln:'#fff'},white:{label:'Whiteboard (white with green lines)',bg:'#ffffff',st:null,ln:'#16a34a'}};
 
 /* ================= helpers ================= */
@@ -267,7 +269,7 @@ function normDrill(d){ d=d||{}; d.id=d.id||uid(); d.name=d.name||'Drill'; d.minu
   return d; }
 function normPlan(p){ p=p||{}; p.id=p.id||uid(); p.name=p.name||'Practice'; p.date=p.date||today(); p.updated=p.updated||Date.now(); p.drills=(p.drills||[]).map(normDrill); if(!p.drills.length) p.drills=[newDrill('Drill 1')]; return p; }
 function loadSettings(){ try{ const s=JSON.parse(localStorage.getItem(SSTORE)); if(s) return {...clone(DEF_SETTINGS),...s,teams:{A:{...DEF_SETTINGS.teams.A,...(s.teams&&s.teams.A)},B:{...DEF_SETTINGS.teams.B,...(s.teams&&s.teams.B)}}}; }catch(e){} return clone(DEF_SETTINGS); }
-function saveSettings(){ try{ localStorage.setItem(SSTORE,JSON.stringify(settings)); }catch(e){} }
+function saveSettings(){ try{ localStorage.setItem(SSTORE,JSON.stringify(settings)); return true; }catch(e){ toast('Could not save settings — storage may be full'); return false; } }
 function loadDB(){ try{ const d=JSON.parse(localStorage.getItem(STORE)); if(d&&Array.isArray(d.plans)&&d.plans.length){ d.plans=d.plans.map(normPlan); return d; } }catch(e){} const p=samplePlan(); return {plans:[p],cur:p.id,curDrill:p.drills[0].id}; }
 let saveT=0;
 function save(){ clearTimeout(saveT); saveT=setTimeout(saveNow,250); }
@@ -276,6 +278,7 @@ function touch(){ plan.updated=Date.now(); }
 
 /* ================= state ================= */
 let settings=loadSettings();
+settings.center={type:'none',text:'',initials:'',image:null,...(settings.center||{})};
 if(settings.printWhite){ settings.printStyle='white'; } delete settings.printWhite;
 if(settings.printStyle!=='same'&&!FIELDS[settings.printStyle]) settings.printStyle='same';
 let db=loadDB();
@@ -346,7 +349,21 @@ function goalInner(t){ const g=GOAL[t]||GOAL.net, h=g.h, d=g.d; let m='';
   for(let y=-h+2;y<h;y+=2) m+=`M0 ${R1(y)}H${-d}`;
   return `<path d="M0 ${-h}H${-d}V${h}H0" fill="#fff" fill-opacity=".45" stroke="#64748b" stroke-width=".3"/><path d="${m}" stroke="#94a3b8" stroke-width=".1"/><line x1="0" y1="${-h}" x2="0" y2="${h}" stroke="#334155" stroke-width="1.05"/><line x1="0" y1="${-h}" x2="0" y2="${h}" stroke="#fff" stroke-width=".65"/><circle cy="${-h}" r=".55" fill="#fff" stroke="#334155" stroke-width=".18"/><circle cy="${h}" r=".55" fill="#fff" stroke="#334155" stroke-width=".18"/>`; }
 function netInner(){ return goalInner('net'); }
-function rinkMarkup(sfx,nets,fs){
+function centerInner(type,sfx){
+  const c=settings.center||{}, c1=teamColor('A'), c2='#0f172a', fg=textOn(c1);
+  if(type==='crest'){ const name=esc((c.text||settings.teams.A.name||'TEAM').toUpperCase().slice(0,18)); const fs=name.length>13?1.55:name.length>9?1.85:2.2;
+    return `<circle r="11" fill="#fff" stroke="${c2}" stroke-width=".9"/><circle r="9.3" fill="${c1}"/><path id="ca${sfx}" d="M-7.1 0A7.1 7.1 0 0 1 7.1 0" fill="none"/><text font-family="Helvetica,Arial,sans-serif" font-weight="800" font-size="${fs}" fill="${fg}" letter-spacing=".2"><textPath href="#ca${sfx}" startOffset="50%" text-anchor="middle">${name}</textPath></text>${ballMarkup(0,3.4,3.1)}`; }
+  if(type==='shield'){ const ini=esc((c.initials||(settings.teams.A.name||'T').split(/\s+/).map(w=>w[0]).join('')).toUpperCase().slice(0,3)); const fs=ini.length>2?5:ini.length>1?6.6:8;
+    return `<path d="M0 -10.5L8.5 -7V1Q8.5 7.5 0 11Q-8.5 7.5 -8.5 1V-7Z" fill="${c2}" stroke="#fff" stroke-width=".7"/><path d="M0 -8.8L6.9 -6V1Q6.9 6.2 0 9.2Q-6.9 6.2 -6.9 1V-6Z" fill="${c1}"/><text y="${R1(fs*0.36)}" font-family="Helvetica,Arial,sans-serif" font-weight="900" font-size="${fs}" fill="${fg}" text-anchor="middle">${ini}</text>`; }
+  if(type==='image'&&c.image) return `<image href="${c.image}" x="-11.5" y="-11.5" width="23" height="23" preserveAspectRatio="xMidYMid meet"/>`;
+  return '';
+}
+function centerMark(sfx,r){
+  const c=settings.center||{}; if(!c.type||c.type==='none') return '';
+  const g=centerInner(c.type,sfx); if(!g) return '';
+  return `<g transform="translate(100 ${R1(CY)})${r?` rotate(${-r})`:''} scale(1.35)" opacity=".92">${g}</g>`;
+}
+function rinkMarkup(sfx,nets,fs,r=0){
   const F=FIELDS[fs||settings.field]||FIELDS.stripes, LC=F.ln;
   const m=v=>R1(v*MU), w=.3, ln=`fill="none" stroke="${LC}" stroke-width="${w}"`;
   let s=`<rect x="-10" y="-10" width="${FL+20}" height="${R1(FW+20)}" fill="${F.bg}"/>`;
@@ -361,6 +378,7 @@ function rinkMarkup(sfx,nets,fs){
   half+=`<circle cx="${sp}" cy="${R1(CY)}" r=".6" fill="${LC}"/><path d="M${pd} ${R1(CY-ay)}A${ar} ${ar} 0 0 1 ${pd} ${R1(CY+ay)}" ${ln}/>`;
   half+=`<path d="M${c} 0A${c} ${c} 0 0 1 0 ${c}M0 ${R1(FW-c)}A${c} ${c} 0 0 1 ${c} ${R1(FW)}" ${ln}/>`;
   s+=half+`<g transform="translate(${FL} 0) scale(-1 1)">${half}</g>`;
+  s+=centerMark(sfx,r);
   if(nets) s+=`<g transform="translate(0 ${R1(CY)})">${goalInner('net')}</g><g transform="translate(${FL} ${R1(CY)}) rotate(180)">${goalInner('net')}</g>`;
   return s;
 }
@@ -449,7 +467,7 @@ function applyView(){
   if(rot) world.setAttribute('transform','rotate(-90)'); else world.removeAttribute('transform');
   const cr=$('#viewClipR'); cr.setAttribute('x',b.x); cr.setAttribute('y',b.y); cr.setAttribute('width',b.w); cr.setAttribute('height',b.h);
 }
-function renderRink(){ rinkLayer.innerHTML=rinkMarkup('m',drill.nets!==false); }
+function renderRink(){ rinkLayer.innerHTML=rinkMarkup('m',drill.nets!==false,null,rot); }
 function renderLines(){
   const show=settings.showSteps&&maxStep()>1, cur=A?A.si+1:0; let s='';
   for(const l of drill.lines){ s+=lineMarkup(l,{hit:true,rot,showSteps:show,sel:selection&&selection.kind==='line'&&selection.id===l.id,op:A?(l.step===cur?1:.22):1}); }
@@ -714,6 +732,18 @@ $('#fileIn').addEventListener('change',async e=>{
     plan=first; drill=first.drills[0]; resetEditor(); saveNow(); renderAll(); toast(`Imported ${list.length} plan${list.length>1?'s':''}`);
   }catch(err){ toast('That file is not a practice plan'); }
 });
+$('#logoIn').addEventListener('change',async e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  const url=URL.createObjectURL(f), img=new Image(); img.src=url;
+  try{ await img.decode(); }catch(err){ URL.revokeObjectURL(url); toast("Couldn't read that image"); return; }
+  const M=400, sc=Math.min(1,M/Math.max(img.naturalWidth,img.naturalHeight));
+  const cv=document.createElement('canvas'); cv.width=Math.max(1,Math.round(img.naturalWidth*sc)); cv.height=Math.max(1,Math.round(img.naturalHeight*sc));
+  cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height); URL.revokeObjectURL(url);
+  let data=cv.toDataURL('image/png'); if(data.length>500000) data=cv.toDataURL('image/jpeg',.85);
+  const old=settings.center.image; settings.center.image=data; settings.center.type='image';
+  if(!saveSettings()){ settings.center.image=old; return; }
+  renderRink(); if($('#centerTiles')){ $('#centerTiles').innerHTML=centerTilesH(); renderCenterBox(); } toast('Center logo saved');
+});
 async function saveImage(){
   const d=drill, b=VIEWS[d.view]||VIEWS.full, px=12, head=72;
   const img=new Image(); img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(drillSVG(d,'img',px));
@@ -769,6 +799,7 @@ function openSettings(){
    <span>Field direction</span><select id="sOr"><option value="auto">Auto (fit the screen)</option><option value="h">Always sideways</option><option value="v">Always up and down</option></select>
   </div>
   <label class="chk"><input type="checkbox" id="sSteps"${settings.showSteps?' checked':''}> Show step numbers on lines</label>
+  <h4>Center of the field</h4><div class="rgrid cgrid" id="centerTiles">${centerTilesH()}</div><div id="centerBox"></div>
   <h4>Password lock</h4>
   <div id="pwBox"></div>
   <div class="row"><button class="btn pri" data-act="closeModal">Done</button></div>`);
@@ -776,11 +807,25 @@ function openSettings(){
   const upd=()=>{ t.A.name=$('#sAn').value||'Team A'; t.A.color=$('#sAc').value; t.B.name=$('#sBn').value||'Team B'; t.B.color=$('#sBc').value;
     settings.size=parseFloat($('#sSize').value)||1; settings.orient=$('#sOr').value; settings.showSteps=$('#sSteps').checked; settings.printStyle=$('#sPStyle').value; saveSettings(); applyView(); renderRink(); refresh(); };
   ['#sAn','#sAc','#sBn','#sBc','#sSize','#sOr','#sSteps','#sPStyle'].forEach(id=>{ $(id).addEventListener('input',upd); $(id).addEventListener('change',upd); });
-  renderPwBox();
+  renderPwBox(); renderCenterBox();
 }
 function fieldTilesH(){ const cur=FIELDS[settings.field]?settings.field:'stripes'; let h='';
   for(const [k,f] of Object.entries(FIELDS)) h+=`<button class="rtile ${k===cur?'on':''}" data-act="fieldStyle" data-v="${k}"><svg viewBox="-6 -6 212 ${R1(FW+12)}">${rinkMarkup('t'+k,true,k)}</svg>${esc(f.label.replace(' (white with green lines)',''))}</button>`;
   return h; }
+function centerTilesH(){ const cur=settings.center.type||'none';
+  const items=[['none','None'],['crest','Round crest'],['shield','Shield'],['image','My image']];
+  return items.map(([k,l])=>{ let g=k==='none'?'':`<g transform="scale(1.2)">${centerInner(k,'tile'+k)}</g>`; if(k==='image'&&!settings.center.image) g='<text y="3" font-size="10" text-anchor="middle" fill="#fff" font-family="Helvetica">＋</text>';
+    return `<button class="rtile ${k===cur?'on':''}" data-act="centerType" data-v="${k}"><svg viewBox="-16 -16 32 32" style="background:#5aa85a"><circle r="14.5" fill="none" stroke="#fff" stroke-width=".5"/><line x1="0" y1="-16" x2="0" y2="16" stroke="#fff" stroke-width=".5"/><circle r=".8" fill="#fff"/>${g}</svg>${l}</button>`; }).join(''); }
+function renderCenterBox(){ const box=$('#centerBox'); if(!box) return; const c=settings.center; let h='';
+  if(c.type==='crest') h=`<label class="fld">Name on crest<input id="cText" maxlength="18" placeholder="${esc(settings.teams.A.name)}" value="${esc(c.text)}"></label>`;
+  else if(c.type==='shield') h=`<label class="fld">Initials (up to 3)<input id="cInit" maxlength="3" placeholder="${esc((settings.teams.A.name||'').split(/\s+/).map(w=>w[0]).join('').toUpperCase().slice(0,3))}" value="${esc(c.initials)}"></label>`;
+  else if(c.type==='image') h=`<div class="row" style="justify-content:flex-start;align-items:center">${c.image?`<img src="${c.image}" alt="" style="width:64px;height:64px;object-fit:contain;border:1px solid #e2e8f0;border-radius:10px;background:#f8fbff">`:''}<button class="btn" data-act="pickLogo">${c.image?'Change image…':'Choose image…'}</button>${c.image?'<button class="btn danger" data-act="removeLogo">Remove</button>':''}</div><p class="note">PNG with a clear background looks best. The image is resized and saved on this device only. Use a logo you have permission to use.</p>`;
+  if(c.type==='crest'||c.type==='shield') h+=`<p class="note">Uses Team A's color.</p>`;
+  box.innerHTML=h;
+  const upd=()=>{ $('#centerTiles').innerHTML=centerTilesH(); saveSettings(); renderRink(); };
+  const t=$('#cText'); if(t) t.addEventListener('input',()=>{ c.text=t.value; upd(); });
+  const i=$('#cInit'); if(i) i.addEventListener('input',()=>{ c.initials=i.value; upd(); });
+}
 function renderPwBox(){
   const box=$('#pwBox'); if(!box) return;
   box.innerHTML=(settings.pwHash?`<p class="note">A password is set. The app opens view-only on this device; tap the title 5 times to unlock editing.</p>`:`<p class="note">With a password, the app opens view-only (play, print, export). Tap the title 5 times to unlock editing. It is stored only on this device and stops casual edits; it is not strong security.</p>`)+
@@ -818,7 +863,7 @@ const ACT={
   rotR:()=>{ const s=getSel(); if(s&&s.o&&isGoal(s.o.type)){ pushUndo(); s.o.rot=((s.o.rot||0)+45)%360; commit(); } },
   finish:()=>finishDrawing(false), cancelDraw:()=>{ drawing=null; refresh(); },
   undo, redo,
-  view:b=>{ if(drill.view===b.dataset.v) return; if(editMode) pushUndo(); drill.view=b.dataset.v; animReset(true); touch(); save(); applyView(); renderHeader(); refresh(); },
+  view:b=>{ if(drill.view===b.dataset.v) return; if(editMode) pushUndo(); drill.view=b.dataset.v; animReset(true); touch(); save(); applyView(); renderRink(); renderHeader(); refresh(); },
   menu:()=>{ menu.classList.contains('show')?closeMenu():openMenu(); },
   drawerOpen:openDrawer, drawerClose:closeDrawer,
   openPlan:b=>openPlan(b.dataset.id),
@@ -838,6 +883,9 @@ const ACT={
   exportAll:()=>exportPlans(db.plans,'soccer-plans-all.json'),
   importPlans:()=>$('#fileIn').click(),
   clearDrill:()=>{ if(!drill.objects.length&&!drill.lines.length) return; if(!confirm('Remove everything from this drill? (You can undo.)')) return; pushUndo(); drill.objects=[]; drill.lines=[]; selection=null; animReset(true); commit(); },
+  centerType:b=>{ settings.center.type=b.dataset.v; saveSettings(); renderRink(); $('#centerTiles').innerHTML=centerTilesH(); renderCenterBox(); if(b.dataset.v==='image'&&!settings.center.image) $('#logoIn').click(); },
+  pickLogo:()=>$('#logoIn').click(),
+  removeLogo:()=>{ settings.center.image=null; saveSettings(); renderRink(); $('#centerTiles').innerHTML=centerTilesH(); renderCenterBox(); },
   fieldStyle:b=>{ settings.field=b.dataset.v; saveSettings(); renderRink(); refresh(); const t=$('#fieldTiles'); if(t) t.innerHTML=fieldTilesH(); },
   settings:openSettings, help:openHelp, closeModal,
   lock:lockNow, unlock:askPassword,
@@ -871,7 +919,7 @@ document.addEventListener('keydown',e=>{
 });
 addEventListener('pagehide',saveNow);
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) saveNow(); });
-new ResizeObserver(()=>{ const old=rot; applyView(); if(rot!==old){ renderLines(); renderObjects(); renderUI(); } }).observe(stage);
+new ResizeObserver(()=>{ const old=rot; applyView(); if(rot!==old){ renderRink(); renderLines(); renderObjects(); renderUI(); } }).observe(stage);
 
 renderAll();
 </script>
