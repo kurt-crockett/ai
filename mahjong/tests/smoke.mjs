@@ -157,11 +157,11 @@ await test('practice deal gives 14 tiles and New game clears them (Undo restores
 });
 
 await test('bigger tiles setting is remembered', async () => {
-  await page.click('#setbtn'); await page.click('.sw:has(input[data-f="big"])'); await page.click('#setclose');
+  await page.click('#setbtn'); await page.click('.stab:has-text("Display")'); await page.click('.sw:has(input[data-f="big"])'); await page.click('#setclose');
   await page.reload(); await page.waitForTimeout(800);
   ok(await page.evaluate(() => document.body.classList.contains('big')), 'big mode not kept');
   await page.screenshot({ path: path.join(out, `big-${browserName}.png`) });
-  await page.click('#setbtn'); await page.click('.sw:has(input[data-f="big"])'); await page.click('#setclose');
+  await page.click('#setbtn'); await page.click('.stab:has-text("Display")'); await page.click('.sw:has(input[data-f="big"])'); await page.click('#setclose');
 });
 
 await test('Settings: Simple hides the helpers and still ranks hands', async () => {
@@ -178,6 +178,8 @@ await test('Settings: Simple hides the helpers and still ranks hands', async () 
 
 await test('Settings: Everything brings them back, and the call helper needs Dead tiles', async () => {
   await page.click('#setbtn'); await page.click('#pall');
+  await page.click('.stab:has-text("During play")');
+  ok((await page.locator('#spanel .sw').count()) === 6, 'During play tab should show 6 switches');
   await page.click('.sw:has(input[data-f="dead"])');
   ok(!(await page.isChecked('input[data-f="call"]')), 'call helper left on without dead tiles');
   await page.click('.sw:has(input[data-f="call"])');

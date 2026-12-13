@@ -31,7 +31,7 @@ Tap the **gear** in the header to choose which features you want. Settings are s
 
 - **Simple** – just your rack, the ranked hands and **Still need**. Hides the other helpers and the Dead tiles / Their jokers switch.
 - **Everything** – all helpers on.
-- Or turn features on and off one at a time:
+- Or turn features on and off one at a time. The switches are on four tabs (**Display**, **Charleston**, **During play**, **Extras**); the number under each tab shows how many of its features are on, like 6/6:
 
 | Group | Setting |
 |---|---|

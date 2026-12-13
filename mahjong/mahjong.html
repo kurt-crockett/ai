@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-build" content="20261213-1149">
+<meta name="app-build" content="20261213-1204">
 <meta name="theme-color" content="#0f5a3c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -394,6 +394,10 @@ body:not(.admin) .admin-only{display:none!important}
 .setnote{font-size:14px;color:var(--mut);margin:4px 0 10px}
 .presets{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.presets button{flex-direction:column;align-items:flex-start;text-align:left;padding:10px 12px;min-height:72px;gap:2px}
 .presets small{font-weight:400;font-size:13px;color:var(--mut);line-height:1.25}.presets button[aria-pressed=true]{border:2px solid #0f5a3c;background:light-dark(#eaf6ef,#16301f)}
+.stabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:light-dark(#e7e1d2,#2a2a26);padding:4px;border-radius:12px;margin:8px 0 6px}
+.stab{min-height:52px;flex-direction:column;gap:1px;padding:4px 2px;border:0;border-radius:9px;background:transparent;font-size:13px;font-weight:700;line-height:1.1;text-align:center;color:var(--ink)}
+.stab .cnt{font-size:11px;font-weight:600;color:var(--mut)}.stab[aria-selected=true]{background:var(--card);box-shadow:0 1px 3px #0003;color:#0f5a3c}.stab[aria-selected=true] .cnt{color:#0f5a3c}
+#spanel{min-height:270px}
 .setgrp{margin:14px 0 4px;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
 .sw{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line);cursor:pointer}.sw span{flex:1}.sw b{display:block;font-size:16px}.sw small{display:block;color:var(--mut);font-size:13px;line-height:1.3}
 .sw input{appearance:none;-webkit-appearance:none;width:50px;height:30px;border-radius:15px;background:#c9c3b3;position:relative;flex:none;cursor:pointer;transition:background .15s;margin:0}
@@ -811,12 +815,19 @@ function setF(next,changed){Object.entries(NEEDS).forEach(([k,need])=>{if(next[k
   if(FKEYS.some(k=>k!=='big'&&mine[k]!==b[k]))store.set('mj.settings',JSON.stringify(mine));else try{localStorage.removeItem('mj.settings')}catch(e){}
   applyF();drawSet()}
 const same=(a,b)=>FKEYS.every(k=>k==='big'||!!a[k]===!!b[k]);
+let setTab=0;
 function drawSet(){const c=curSet();
-  $('setlist').innerHTML=FEATS.map(([g,fs])=>`<div class="setgrp">${g}</div>`+fs.map(([k,t,d])=>`<label class="sw"><span><b>${t}</b><small>${d}</small></span><input type="checkbox" role="switch" data-f="${k}" ${c[k]?'checked':''}></label>`).join('')).join('');
+  const on=g=>g[1].filter(([k])=>c[k]).length;
+  $('setlist').innerHTML=`<div class="stabs" role="tablist" aria-label="Setting groups">${FEATS.map((g,i)=>`<button type="button" role="tab" id="stab${i}" class="stab" aria-selected="${i===setTab}" aria-controls="spanel" tabindex="${i===setTab?0:-1}" data-i="${i}">${g[0]}<span class="cnt">${on(g)}/${g[1].length}</span></button>`).join('')}</div>`
+    +`<div role="tabpanel" id="spanel" aria-labelledby="stab${setTab}">`+FEATS[setTab][1].map(([k,t,d])=>`<label class="sw"><span><b>${t}</b><small>${d}</small></span><input type="checkbox" role="switch" data-f="${k}" ${c[k]?'checked':''}></label>`).join('')+'</div>';
   $('psimple').setAttribute('aria-pressed',String(same(c,SIMPLE)));$('pall').setAttribute('aria-pressed',String(same(c,ALL)));
   const own=!!ownSet();$('setreset').hidden=!own;
   $('setsrc').textContent=own?'You changed these on this phone.':defSet?'These are the starting settings from the card.':'Everything is on (the standard setup).';
   $('setdef').textContent=defSet?'Players start with: '+(same(defSet,SIMPLE)?'Simple':same({...ALL,...defSet},ALL)?'Everything':'a custom set')+'.':'Players start with Everything (no starting settings saved in the card yet).'}
+$('setlist').addEventListener('click',e=>{const t=e.target.closest('.stab');if(!t)return;setTab=+t.dataset.i;drawSet();$('stab'+setTab).focus()});
+$('setlist').addEventListener('keydown',e=>{if(!e.target.closest('.stab'))return;const n=FEATS.length;let i=setTab;
+  if(e.key==='ArrowRight')i=(i+1)%n;else if(e.key==='ArrowLeft')i=(i+n-1)%n;else if(e.key==='Home')i=0;else if(e.key==='End')i=n-1;else return;
+  e.preventDefault();setTab=i;drawSet();$('stab'+i).focus()});
 $('setlist').addEventListener('change',e=>{const i=e.target.closest('input[data-f]');if(!i)return;setF({...curSet(),[i.dataset.f]:i.checked},i.dataset.f)});
 $('psimple').onclick=()=>setF({...SIMPLE,big:F.big});$('pall').onclick=()=>setF({...ALL,big:F.big});
 $('setreset').onclick=()=>{try{localStorage.removeItem('mj.settings')}catch(e){}applyF();drawSet()};

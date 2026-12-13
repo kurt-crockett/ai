@@ -92,7 +92,7 @@ If the password doesn't match the file on GitHub, the app stops and asks you to 
 
 **More than one card (for example 2026 and 2027):** in **Edit hands → GitHub → Cards**, type the card password above, type the new year and tap **Start new card**. It starts as a copy of the hands open now, and the app switches to it so you can edit and publish it. Players keep the current card and can pick either one from the **Card** menu above their results. When the new card should be what everyone sees first, open it and tap **Make this the players' default card**. The list of cards is kept in `mahjong_cards.json`. Each card has its own backups.
 
-**Starting settings for players:** tap the **gear**, set up the features you want new players to start with (for example **Simple**), and tap **Use my settings for players** (admin mode only). Then publish the card. The publish review lists "players' starting settings changed". Players who already changed their own settings keep theirs. With more than one card, each card has its own starting settings.
+**Starting settings for players:** tap the **gear**, set up the features you want new players to start with (for example **Simple**, or switches on each tab), and tap **Use my settings for players** (admin mode only). Then publish the card. The publish review lists "players' starting settings changed". Players who already changed their own settings keep theirs. With more than one card, each card has its own starting settings.
 
 **Rename a section:** in the **Hand builder**, pick the section, tap **Rename section**, type the new name and tap **Save name**. Then publish.
 
