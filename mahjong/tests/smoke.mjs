@@ -157,16 +157,53 @@ await test('practice deal gives 14 tiles and New game clears them (Undo restores
 });
 
 await test('bigger tiles setting is remembered', async () => {
-  await page.click('#sizebtn');
+  await page.click('#setbtn'); await page.click('.sw:has(input[data-f="big"])'); await page.click('#setclose');
   await page.reload(); await page.waitForTimeout(800);
   ok(await page.evaluate(() => document.body.classList.contains('big')), 'big mode not kept');
   await page.screenshot({ path: path.join(out, `big-${browserName}.png`) });
-  await page.click('#sizebtn');
+  await page.click('#setbtn'); await page.click('.sw:has(input[data-f="big"])'); await page.click('#setclose');
+});
+
+await test('Settings: Simple hides the helpers and still ranks hands', async () => {
+  await page.click('#newgame');
+  await add(page, ['F', 'F', '2B', '2B', '2B', '4B', '4B', '4B', '4B', '6B', '6B', '6B', 'N']);
+  await page.click('#setbtn'); await page.click('#psimple'); await page.click('#setclose');
+  ok(!(await page.isVisible('.mode')), 'mode switch still shown');
+  ok(!(await page.isVisible('#deal')), 'deal still shown');
+  ok((await page.locator('.pass').count()) === 0, 'pass box still shown');
+  ok((await page.locator('#results .hand').count()) > 0, 'no hands ranked');
+  ok((await page.locator('#results .need').count()) > 0, 'still need missing');
+  await page.screenshot({ path: path.join(out, `simple-${browserName}.png`) });
+});
+
+await test('Settings: Everything brings them back, and the call helper needs Dead tiles', async () => {
+  await page.click('#setbtn'); await page.click('#pall');
+  await page.click('.sw:has(input[data-f="dead"])');
+  ok(!(await page.isChecked('input[data-f="call"]')), 'call helper left on without dead tiles');
+  await page.click('.sw:has(input[data-f="call"])');
+  ok(await page.isChecked('input[data-f="dead"]'), 'dead tiles not turned back on');
+  await page.click('#setclose');
+  ok(await page.isVisible('.mode'), 'mode switch missing');
+  ok((await page.locator('.pass').count()) === 1, 'pass box missing');
 });
 
 await test('no page errors', async () => { ok(!page.errors.length, page.errors.join(' | ')); });
 await page.screenshot({ path: path.join(out, `app-${browserName}.png`), fullPage: true });
 await ctx.close();
+
+await test('starting settings in the card file reach a new player', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  const page = await ctx.newPage(); page.errors = []; page.on('pageerror', e => page.errors.push(e.message));
+  const card = JSON.parse(FIXTURE); card.settings = { need: true, conc: true, guru: true, pass3: false, safe: false, chance: false, pin: false, dead: false, call: false, jx: false, deal: false };
+  await page.route('**/mahjong_hands.json', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(card) }));
+  await page.route('**/fonts.g*/**', r => r.abort());
+  await page.goto(APP); await page.waitForTimeout(1200);
+  ok(!(await page.isVisible('.mode')), 'did not follow the card settings');
+  await page.click('#setbtn');
+  ok((await page.getAttribute('#psimple', 'aria-pressed')) === 'true', 'Simple not shown as chosen');
+  ok(!page.errors.length, page.errors.join(' | '));
+  await ctx.close();
+});
 
 if (browserName === 'chromium') {
   await test('opens offline after one visit', async () => {

@@ -24,7 +24,25 @@
 - **Undo** steps back one change (tiles, dead tiles or jokers). **Clear** empties your rack.
 - **New game** clears your rack, dead tiles, their jokers and your pinned hand in one tap. Undo brings the game back.
 - **Deal a practice hand** deals 14 random tiles, for practicing hand choice and Charleston passes.
-- **AA** (top right of the header) switches to bigger tiles and text. The picker shows 5 tiles per row instead of 9. The setting is remembered.
+
+## Settings
+
+Tap the **gear** in the header to choose which features you want. Settings are saved on each phone.
+
+- **Simple** – just your rack, the ranked hands and **Still need**. Hides the other helpers and the Dead tiles / Their jokers switch.
+- **Everything** – all helpers on.
+- Or turn features on and off one at a time:
+
+| Group | Setting |
+|---|---|
+| Display | Bigger tiles and text (5 tiles per row in the picker), Hide concealed (C) hands option |
+| Charleston | Best 3 to pass, Safe to pass or discard |
+| During play | Still need, Rank by real chances, Pin a target hand, Dead tiles, Call helper, Their jokers and joker swap |
+| Extras | Deal a practice hand, Mahjong Guru sound |
+
+The **Call helper** needs **Dead tiles**: turning the call helper on also turns Dead tiles on, and turning Dead tiles off also turns the call helper off.
+
+**Starting settings:** the card can include starting settings chosen by the admin. A player who hasn't changed anything follows them, and changing **Bigger tiles** alone doesn't count as a change. Once a player changes a setting, their own choices stay; **Use the card's starting settings** goes back. Without starting settings in the card, everything is on.
 
 ## Results
 
@@ -53,7 +71,7 @@
 - **Works without internet** once the app has been opened once.
 - **Updates itself** – when a new version of the app or the card is published, the app picks it up the next time it opens. If it's already open, a bar says **A new version is ready** with an **Update** button.
 - **Mahjong Guru** – double-tap the Guru on the lock screen to hear "Maaahhh-jooong".
-- **Admin mode** – tap the title 5 times. See `mahjong_updating_hands.md` for editing and publishing the card.
+- **Admin mode** – tap the title 5 times. In admin mode, Settings also has **Use my settings for players**. See `mahjong_updating_hands.md` for editing and publishing the card.
 
 ## Files
 
