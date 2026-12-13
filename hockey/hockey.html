@@ -337,10 +337,8 @@ function rdp(pts,eps){ if(pts.length<3) return pts; let dm=0, idx=0; const a=pts
 function netInner(){ return `<path d="M0 -3H-2.4Q-3.4 -3 -3.4 -2V2Q-3.4 3 -2.4 3H0" fill="#e2e8f0" stroke="${RED}" stroke-width=".35"/><path d="M-.85 -2.9V2.9M-1.7 -2.9V2.9M-2.55 -2.9V2.9M-.1 -1.5H-3.3M-.1 0H-3.3M-.1 1.5H-3.3" stroke="#94a3b8" stroke-width=".08"/><circle cy="-3" r=".3" fill="${RED}"/><circle cy="3" r=".3" fill="${RED}"/>`; }
 const RINK_STYLES={
  classic:{name:'Classic',bg:'#dfe6ee',ice:'#fbfdff',board:'#334155',bw:.7,red:'#c8102e',blue:'#0033a0',th:.17,crease:'#a9d8f5'},
- arena:{name:'Arena ice',bg:'#1f2937',ice:'grad',board:'#e5e7eb',bw:1.6,kick:'#f2c94c',red:'#d1112b',blue:'#0a3fb0',th:.22,crease:'#8fcdf3',arena:true},
+ arena:{name:'Arena ice',bg:'#ffffff',ice:'grad',board:'#cbd5e1',bw:1.6,kick:'#f2c94c',red:'#d1112b',blue:'#0a3fb0',th:.22,crease:'#8fcdf3',arena:true},
  whiteboard:{name:'Whiteboard',bg:'#cbd5e1',ice:'#ffffff',board:'#94a3b8',bw:.9,red:'#e06b7a',blue:'#6f8fd6',th:.28,crease:'#dbeafe',frame:true},
- night:{name:'Night mode',bg:'#020617',ice:'#0b1530',board:'#38bdf8',bw:.6,red:'#fb7185',blue:'#60a5fa',th:.25,crease:'#1e3a5f',dark:true,ink:'#f1f5f9'},
- chalk:{name:'Chalkboard',bg:'#3f2a1a',ice:'#23412f',board:'#e7e5e4',bw:.8,red:'#fca5a5',blue:'#bfdbfe',th:.3,crease:'#2f5a42',dark:true,ink:'#f5f5f4',chalk:true},
  print:{name:'Light gray (print-friendly)',bg:'#e5e7eb',ice:'#ffffff',board:'#9ca3af',bw:.6,red:'#d1d5db',blue:'#cbd5e1',th:.17,crease:'#f3f4f6',thick:'#d1d5db'}
 };
 let themeOverride=null;
@@ -350,7 +348,7 @@ function rinkMarkup(sfx,nets){
   const T=TH(), th=T.th, R=T.red, B=T.blue, L=(x1,y1,x2,y2,c=R)=>`<line x1="${R1(x1)}" y1="${R1(y1)}" x2="${R1(x2)}" y2="${R1(y2)}" stroke="${c}" stroke-width="${th}"/>`;
   let s=`<defs><clipPath id="rc${sfx}"><rect x="0" y="0" width="200" height="85" rx="28" ry="28"/></clipPath><radialGradient id="ig${sfx}" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#eef6fb"/><stop offset="1" stop-color="#dbe9f3"/></radialGradient><filter id="cf${sfx}"><feTurbulence baseFrequency="2" numOctaves="1" seed="3"/><feDisplacementMap in="SourceGraphic" scale=".35"/></filter></defs>`;
   if(T.frame) s+=`<rect x="-3" y="-3" width="206" height="91" rx="2" fill="#f8fafc" stroke="#a1a1aa" stroke-width="1.4"/>`;
-  if(T.arena){ s+=`<rect x="-4" y="-4" width="208" height="93" rx="31" fill="#374151"/><rect x="66" y="-2.6" width="22" height="2.2" rx=".4" fill="#1e3a8a"/><rect x="112" y="-2.6" width="22" height="2.2" rx=".4" fill="#1e3a8a"/><rect x="90" y="85.4" width="8" height="2.2" rx=".4" fill="#7f1d1d"/><rect x="102" y="85.4" width="8" height="2.2" rx=".4" fill="#7f1d1d"/>`; }
+  if(T.arena){ s+=`<rect x="-4" y="-4" width="208" height="93" rx="31" fill="#ffffff"/><rect x="66" y="-2.6" width="22" height="2.2" rx=".4" fill="#1e3a8a"/><rect x="112" y="-2.6" width="22" height="2.2" rx=".4" fill="#1e3a8a"/><rect x="90" y="85.4" width="8" height="2.2" rx=".4" fill="#7f1d1d"/><rect x="102" y="85.4" width="8" height="2.2" rx=".4" fill="#7f1d1d"/>`; }
   s+=`<rect x="0" y="0" width="200" height="85" rx="28" ry="28" fill="${T.ice==='grad'?`url(#ig${sfx})`:T.ice}"/><g clip-path="url(#rc${sfx})"${T.chalk?` filter="url(#cf${sfx})"`:''}>`;
   s+=L(11,31.5,0,28.5)+L(11,53.5,0,56.5)+L(189,31.5,200,28.5)+L(189,53.5,200,56.5);
   s+=L(11,0,11,85)+L(189,0,189,85);
@@ -878,6 +876,8 @@ addEventListener('pagehide',saveNow);
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) saveNow(); });
 new ResizeObserver(()=>{ const old=rot; applyView(); if(rot!==old){ renderLines(); renderObjects(); renderUI(); } }).observe(stage);
 
+if(!RINK_STYLES[settings.rinkStyle]) settings.rinkStyle='classic';
+if(settings.printStyle!=='same'&&!RINK_STYLES[settings.printStyle]) settings.printStyle='same';
 renderAll();
 </script>
 </body>
