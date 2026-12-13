@@ -8,7 +8,7 @@
 ## Features
 
 - Full-size 105 × 68 m field with standard markings, and Full, Half, and Third views
-- Six field styles (striped grass, checkerboard, horizontal stripes, flat coaching board, whiteboard, night tactics board), with an option to print on a white field
+- Five field styles (striped grass, checkerboard, horizontal stripes, flat coaching board, whiteboard), with an option to print on a white field
 - Players (F, W, M, D, G) on two team colors with automatic numbering (F1, F2…), plus coaches, balls, ball piles, cones, markers, poles, goals, and mini goals
 - Standard coaching-diagram lines: run (dashed), backpedal, dribble, pass (solid), shot, and stop, in six colors
 - Step-by-step animation with play, pause, single step, speed control, and loop
