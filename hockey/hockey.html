@@ -104,6 +104,11 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
 .fld input,.fld textarea{display:block;width:100%;margin-top:4px;border:1px solid #cbd5e1;border-radius:8px;padding:7px 9px;color:var(--ink);background:#fff}
 .fld input:disabled,.fld textarea:disabled{background:#f8fafc;color:#334155}
 .fld textarea{resize:vertical;min-height:110px}
+.capr{display:flex;align-items:center;gap:6px;margin:4px 0}
+.capr span{width:20px;height:20px;border-radius:50%;border:1.5px solid #334155;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.capr input{flex:1;min-width:0;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;font-size:15px}
+#capView{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;max-width:min(92%,760px);background:rgba(15,23,42,.88);color:#fff;padding:8px 14px;border-radius:10px;font-size:16px;font-weight:600;z-index:4;text-align:center;pointer-events:none}
+#capView[hidden]{display:none}
 .chk{display:flex;gap:8px;align-items:center;font-size:14px;margin:8px 0}
 #scrim{display:none;position:fixed;inset:0;background:rgba(15,23,42,.35);z-index:39}
 @media (max-width:1099px){
@@ -203,6 +208,7 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
  #printArea .pd{break-inside:avoid;page-break-inside:avoid;margin:0 0 12pt;border-top:1px solid #ccc;padding-top:6pt}
  #printArea h2{font-size:13pt;margin:0 0 4pt;display:flex;justify-content:space-between}
  #printArea .pd svg{width:100%;height:auto;max-height:115mm;display:block}
+ #printArea .pcap{margin:4pt 0 0 14pt;padding:0;font-size:10.5pt}
  #printArea .pn{white-space:pre-wrap;margin-top:4pt;font-size:10.5pt}
 }
 </style>
@@ -230,6 +236,7 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
     <label class="fld">Name<input id="dName" maxlength="80"></label>
     <label class="fld">Minutes<input id="dMin" type="number" min="0" max="180" inputmode="numeric"></label>
     <label class="chk"><input id="dNets" type="checkbox"> Nets in normal position</label>
+    <div id="capBox"></div>
     <label class="fld">Notes<textarea id="dNotes" rows="6" placeholder="Setup, coaching points, progressions…"></textarea></label>
     <div class="row edit-only"><button class="sm" data-act="assignRoster">👥 Assign roster names</button><button class="sm" data-act="libSave">📚 Save to library</button><button class="sm" data-act="dupDrill">Duplicate drill</button><button class="sm danger" data-act="delDrill">Delete drill</button></div>
    </div>
@@ -250,6 +257,7 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
   <div id="stage">
    <div id="runNotes" hidden></div>
    <button id="zoomBtn" data-act="zoomReset" hidden></button>
+   <div id="capView" aria-live="polite" hidden></div>
    <svg id="board" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Rink">
     <defs><clipPath id="viewClip"><rect id="viewClipR"/></clipPath></defs><g id="world"><g clip-path="url(#viewClip)"><g id="rinkLayer"></g><g id="linesLayer"></g><g id="objLayer"></g><g id="uiLayer"></g></g></g>
    </svg>
@@ -324,7 +332,7 @@ const offsetMin=(p,i)=>p.drills.slice(0,i).reduce((a,d)=>a+(+d.minutes||0),0);
 const drillClock=(p,i)=>clockAt(p.startTime,offsetMin(p,i));
 
 /* ================= data ================= */
-function newDrill(name='New drill'){ return {id:uid(),name,minutes:10,notes:'',view:'full',nets:true,objects:[],lines:[]}; }
+function newDrill(name='New drill'){ return {id:uid(),name,minutes:10,notes:'',view:'full',nets:true,captions:{},objects:[],lines:[]}; }
 function newPlan(name='New practice'){ return {id:uid(),name,date:today(),updated:Date.now(),drills:[newDrill('Drill 1')]}; }
 function samplePlan(){
   const p=newPlan('Sample practice'); p.drills=[];
@@ -347,9 +355,9 @@ function samplePlan(){
     L('shot',[[166,60],[188.5,44.5]],'#111827',3)];
   p.drills=[w,r]; return p;
 }
-function normDrill(d){ d=d||{}; d.id=d.id||uid(); d.name=d.name||'Drill'; d.minutes=+d.minutes||0; d.notes=d.notes||''; if(!VIEWS[d.view]) d.view='full'; if(d.nets===undefined) d.nets=true; if(d.libId&&typeof d.libId!=='string') delete d.libId;
+function normDrill(d){ d=d||{}; d.id=d.id||uid(); d.name=d.name||'Drill'; d.minutes=+d.minutes||0; d.notes=d.notes||''; if(!VIEWS[d.view]) d.view='full'; if(d.nets===undefined) d.nets=true; const cp={}; if(d.captions&&typeof d.captions==='object') for(const [k,v] of Object.entries(d.captions)) if(+k>=1&&String(v||'').trim()) cp[+k]=String(v).slice(0,140); d.captions=cp; if(d.libId&&typeof d.libId!=='string') delete d.libId;
   d.objects=(d.objects||[]).filter(o=>o&&OBJ_NAMES[o.type]).map(o=>({...o,id:o.id||uid(),x:+o.x||0,y:+o.y||0}));
-  d.lines=(d.lines||[]).filter(l=>l&&KIND[l.kind]&&Array.isArray(l.points)&&l.points.length>=2).map(l=>({id:l.id||uid(),kind:l.kind,color:l.color||'#111827',step:Math.max(1,+l.step||1),stop:!!l.stop,actor:l.actor||null,width:+l.width||1,points:l.points.map(q=>({x:+q.x||0,y:+q.y||0}))}));
+  d.lines=(d.lines||[]).filter(l=>l&&KIND[l.kind]&&Array.isArray(l.points)&&l.points.length>=2).map(l=>({id:l.id||uid(),kind:l.kind,color:l.color||'#111827',step:Math.max(1,+l.step||1),stop:!!l.stop,actor:l.actor||null,width:+l.width||1,delay:Math.min(10,Math.max(0,+l.delay||0)),speed:Math.min(2,Math.max(.4,+l.speed||1)),points:l.points.map(q=>({x:+q.x||0,y:+q.y||0}))}));
   return d; }
 function normLib(x){ if(!x||!x.drill) return null; return {id:x.id||uid(),tags:Array.isArray(x.tags)?x.tags.map(String).filter(Boolean):[],saved:+x.saved||Date.now(),drill:normDrill(x.drill)}; }
 function normPlan(p){ p=p||{}; p.id=p.id||uid(); p.name=p.name||'Practice'; p.date=p.date||today(); p.startTime=/^\d{1,2}:\d{2}$/.test(p.startTime||'')?p.startTime:''; p.updated=p.updated||Date.now(); p.drills=(p.drills||[]).map(normDrill); if(!p.drills.length) p.drills=[newDrill('Drill 1')]; return p; }
@@ -752,6 +760,8 @@ function renderTools(){
 const segH=(items,cur,act)=>`<div class="cseg">${items.map(([v,lab,title])=>`<button class="${v===cur?'on':''}" data-act="${act}" data-v="${v}"${title?` title="${esc(title)}" aria-label="${esc(title)}"`:''} aria-pressed="${v===cur}">${lab}</button>`).join('')}</div>`;
 const colorsH=cur=>`<div class="swatches">${COLORS.map(c=>`<button class="sw ${c===cur?'on':''}" data-act="color" data-v="${c}" style="background:${c}" aria-label="${cname(c)}"></button>`).join('')}</div>`;
 const stepH=n=>`<div class="stepper"><button data-act="stepDec" aria-label="Earlier step">−</button><span>Step ${n}</span><button data-act="stepInc" aria-label="Later step">+</button></div>`;
+const SPEEDS=[[0.6,'Slow'],[1,'Normal'],[1.5,'Fast']];
+const timingH=l=>`<div class="stepper" title="Wait this long after the step starts"><button data-act="delayDec" aria-label="Start sooner">−</button><span>Start +${(+l.delay||0).toFixed(1).replace(/\.0$/,'')}s</span><button data-act="delayInc" aria-label="Start later">+</button></div>`+segH(SPEEDS.map(([v,t])=>[String(v),t,t+' speed']),String((SPEEDS.find(x=>Math.abs(x[0]-(l.speed||1))<.01)||[1])[0]),'lspeed');
 const stopH=on=>`<button class="chip ${on?'on':''}" data-act="stopToggle">⊥ Stop at end</button>`;
 const teamH=cur=>segH(['A','B'].map(t=>[t,`<i class="dot" style="background:${teamColor(t)}"></i>${esc(settings.teams[t].name)}`]),cur,'team');
 function actorH(l){ const sk=isSkate(l.kind); const list=drill.objects.filter(o=>sk?isMover(o):o.type==='puck');
@@ -785,7 +795,7 @@ function renderCtx(){
     if(o.type==='resurfacer') h+=`<button class="btn" data-act="rotL">⟲ Rotate</button><button class="btn" data-act="rotR">⟳ Rotate</button>`;
     h+=`<button class="btn" data-act="copy">Copy</button><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del">Delete</button>`; }
   else if(sel&&sel.kind==='line'){ const l=sel.l;
-    h=`<span class="clab">Line</span>`+segH(LINE_KINDS.map(k=>[k,lineIcon(k,k===l.kind?'#fff':'#334155'),KIND[k].label]),l.kind,'kind')+colorsH(l.color)+stepH(l.step)+stopH(l.stop)+actorH(l)+`<button class="btn" data-act="copy">Copy</button><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del">Delete</button>`; }
+    h=`<span class="clab">Line</span>`+segH(LINE_KINDS.map(k=>[k,lineIcon(k,k===l.kind?'#fff':'#334155'),KIND[k].label]),l.kind,'kind')+colorsH(l.color)+stepH(l.step)+stopH(l.stop)+actorH(l)+timingH(l)+`<button class="btn" data-act="copy">Copy</button><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del">Delete</button>`; }
   else if(tool==='resurfacer') h=`<span class="clab">Resurfacer</span>`+segH(RES_STYLES,resStyle,'resStyle')+`<span class="hint">Tap to place · draw a Skate line from it to drive it</span>`;
   else if(tool==='player') h=`<span class="clab">New player</span>`+segH(ROLES.map(r=>[r,r]),playerRole,'role')+teamH(team)+`<span class="hint">Tap the rink to place</span>`;
   else if(isLineTool(tool)) h=`<span class="clab">${KIND[tool].label}</span>`+colorsH(lineColor)+stepH(curStep)+stopH(stopEnd)+`<span class="hint">Drag to draw, or tap points then Finish</span>`;
@@ -818,13 +828,18 @@ function renderDrillList(){
   $('#drillList').innerHTML=plan.drills.map((d,i)=>`<div class="ditem ${d===drill?'on':''}" role="button" tabindex="0" aria-current="${d===drill}" data-act="openDrill" data-id="${d.id}"><span class="dn">${i+1}.</span>${plan.startTime?`<span class="dc">${drillClock(plan,i)}</span>`:''}<span class="dt">${esc(d.name||'Drill')}</span><span class="dm">${+d.minutes||0} min</span><span class="edit-only darr"><button data-act="drillUp" data-id="${d.id}" aria-label="Move up">▲</button><button data-act="drillDown" data-id="${d.id}" aria-label="Move down">▼</button></span></div>`).join('');
   $('#totalMin').textContent='· '+sumMin(plan)+' min total'+(plan.startTime?' · ends '+clockAt(plan.startTime,sumMin(plan)):'');
 }
-function renderDrawer(){
+function renderCaptions(){ const box=$('#capBox'); if(!box) return; const n=drill.lines.length?maxStep():0;
+  if(!n){ box.innerHTML=''; return; } const caps=drill.captions||{};
+  if(box.dataset.k===drill.id+':'+n+':'+canEdit()&&box.contains(document.activeElement)) return; box.dataset.k=drill.id+':'+n+':'+canEdit();
+  box.innerHTML=`<div class="fld" style="margin-bottom:2px">Step captions <span class="note">(shown while the drill plays, and on snapshots and video)</span></div>`+[...Array(n)].map((_,i)=>`<label class="capr"><span>${i+1}</span><input data-cap="${i+1}" maxlength="140" placeholder="Step ${i+1}: what to watch for" value="${esc(caps[i+1]||'')}"${canEdit()?'':' disabled'}></label>`).join(''); }
+function renderDrawer(){ renderCaptions();
   renderPlanList(); renderDrillList();
   const setV=(id,v)=>{ const el=$(id); if(document.activeElement!==el) el.value=v; el.disabled=!canEdit(); };
   setV('#pName',plan.name); setV('#pDate',plan.date||''); setV('#dName',drill.name); setV('#dMin',drill.minutes); setV('#dNotes',drill.notes);
   $('#dNets').checked=drill.nets!==false; $('#dNets').disabled=!canEdit(); $('#pStart').value=plan.startTime||''; $('#pStart').disabled=!canEdit();
 }
-function renderAnimBar(){
+function renderCapView(){ const el=$('#capView'); if(!el) return; const c=A&&drill.captions&&drill.captions[A.si+1]; el.hidden=!c; if(c) el.textContent=(A.steps.length>1?`Step ${A.si+1}: `:'')+c; }
+function renderAnimBar(){ renderCapView();
   const be=$('#btnErase'); if(be) be.style.display=(drill.lines.length||drill.objects.length)?'':'none';
   const n=A?A.steps.length:maxStep();
   $('#stepLbl').textContent=A?`Step ${A.si+1} of ${n}`:(drill.lines.length?`${n} step${n>1?'s':''}`:'No lines yet');
@@ -832,7 +847,7 @@ function renderAnimBar(){
   $('#btnLoop').classList.toggle('on',loop);
 }
 function boardLabel(){ const pl=drill.objects.filter(o=>o.type==='player').length; board.setAttribute('aria-label',`Rink: ${drill.name||'drill'}, ${pl} player${pl===1?'':'s'}, ${drill.lines.length} line${drill.lines.length===1?'':'s'}, ${maxStep()} step${maxStep()>1?'s':''}`); }
-function refresh(){ boardLabel(); renderLines(); renderObjects(); renderUI(); renderTools(); renderCtx(); renderAnimBar(); }
+function refresh(){ boardLabel(); renderCaptions(); renderLines(); renderObjects(); renderUI(); renderTools(); renderCtx(); renderAnimBar(); }
 function renderAll(){ document.body.classList.toggle('locked',!canEdit()); document.body.classList.toggle('running',!!run); renderRunBar(); applyView(); renderRink(); renderHeader(); renderDrawer(); refresh(); }
 
 /* ================= editing ================= */
@@ -1026,8 +1041,8 @@ function buildTimeline(){
       if(actor) claimed.add(actor);
       if(l.kind==='carry'){ puck=nearestId(startPos,puckF,p0,R,claimed); if(puck) claimed.add(puck); }
       const ao=actor&&objById(actor), res=ao&&ao.type==='resurfacer';
-      const dur=Math.max(0.3,S.len/(res?7:KIND[l.kind].speed));
-      tracks.push({l,S,actor,puck,dur,res,trail:res&&ao.style==='trail'});
+      const move=Math.max(0.3,S.len/((res?7:KIND[l.kind].speed)*(l.speed||1))), delay=Math.max(0,+l.delay||0), dur=delay+move;
+      tracks.push({l,S,actor,puck,dur,move,delay,res,trail:res&&ao.style==='trail'});
       const e=S.pts[S.pts.length-1];
       if(actor){ pos[actor]={x:e.x,y:e.y}; if(res){ const q=at(S,Math.max(0,S.len-1)); pos[actor].rot=Math.atan2(e.y-q.y,e.x-q.x)*180/Math.PI; } }
       if(puck) pos[puck]=carryPos(S,S.len);
@@ -1039,7 +1054,7 @@ function buildTimeline(){
 function computeFrame(){
   const st=A.steps[A.si], pos=clone(st.startPos), ghosts=[], trails=[], t=Math.max(0,A.t);
   for(let j=0;j<A.si;j++) for(const tr of A.steps[j].tracks) if(tr.trail) trails.push(tr.S.pts);
-  for(const tr of st.tracks){ const d=Math.min(1,t/tr.dur)*tr.S.len, p=at(tr.S,d);
+  for(const tr of st.tracks){ const d=Math.min(1,Math.max(0,(t-(tr.delay||0))/(tr.move||tr.dur)))*tr.S.len, p=at(tr.S,d);
     if(tr.trail&&d>0.2){ const a=tr.S.pts.filter((q,i)=>tr.S.cum[i]<d); a.push({x:p.x,y:p.y}); trails.push(a); }
     if(tr.actor) pos[tr.actor]=tr.res?{x:p.x,y:p.y,rot:Math.atan2(p.ty,p.tx)*180/Math.PI}:{x:p.x,y:p.y}; else ghosts.push({x:p.x,y:p.y,puck:!isSkate(tr.l.kind)});
     if(tr.l.kind==='carry'){ const c=carryPos(tr.S,d); if(tr.puck) pos[tr.puck]=c; else ghosts.push({...c,puck:true}); } }
@@ -1160,14 +1175,15 @@ async function snapshotCanvas(){
   const logo=await svgImg(logoSVG(false,150)); g.drawImage(logo,W-M-logo.width,90,logo.width,150);
   let y=470; g.fillStyle='#000'; g.font=`500 104px ${FONT}`; g.textBaseline='alphabetic';
   const tl=wrapText(g,d.name||'Untitled drill',CW); for(const l of tl.slice(0,2)){ g.fillText(l,M,y); y+=118; } y-=118;
-  if(A){ g.font=`500 40px ${FONT}`; g.fillStyle='#475569'; const st=`Step ${A.si+1} of ${A.steps.length}`; g.fillText(st,W-M-g.measureText(st).width,y); }
+  if(A){ g.font=`500 40px ${FONT}`; g.fillStyle='#475569'; const st=`Step ${A.si+1} of ${A.steps.length}`; g.fillText(st,W-M-g.measureText(st).width,y);
+    const cap=d.captions&&d.captions[A.si+1]; if(cap){ y+=58; g.font=`italic 500 40px ${FONT}`; g.fillStyle='#1e3a8a'; for(const l of wrapText(g,cap,CW).slice(0,2)){ g.fillText(l,M,y); y+=50; } y-=50; } }
   y+=38; g.fillStyle=NAVY; g.fillRect(M,y,CW,8); y+=60;
   const svg=drillSVG(d,'snap',8,ps,A?frame:null); const rk=await svgImg(svg); let rw=CW, rh=Math.round(CW*rk.height/rk.width); if(rh>900){ rh=900; rw=Math.round(900*rk.width/rk.height); }
   g.drawImage(rk,M+(CW-rw)/2,y,rw,rh); y+=rh+110;
   g.fillStyle='#000'; g.font=`500 80px ${FONT}`; g.fillText('Description',M,y); y+=34; g.fillStyle=NAVY; g.fillRect(M,y,CW,8); y+=96;
-  g.fillStyle='#111'; g.font=`400 46px ${FONT}`;
-  const dl=wrapText(g,d.notes||'',CW), maxLines=Math.max(1,Math.floor((H-200-y)/64)+1);
-  dl.slice(0,maxLines).forEach((l,i)=>{ g.fillText(i===maxLines-1&&dl.length>maxLines?l+' …':l,M,y); y+=64; });
+  g.fillStyle='#111'; const capTxt=Object.keys(d.captions||{}).sort((a,b)=>a-b).map(k=>`Step ${k}: ${d.captions[k]}`).join('\n'), body=[d.notes||'',capTxt].filter(Boolean).join('\n\n');
+  let fs=46, dl, maxLines; for(fs of [46,40,35,31]){ g.font=`400 ${fs}px ${FONT}`; dl=wrapText(g,body,CW); maxLines=Math.max(1,Math.floor((H-200-y)/(fs*1.4))+1); if(dl.length<=maxLines) break; }
+  dl.slice(0,maxLines).forEach((l,i)=>{ g.fillText(i===maxLines-1&&dl.length>maxLines?l+' …':l,M,y); y+=Math.round(fs*1.4); });
   g.font=`400 30px ${FONT}`; g.fillStyle='#64748b'; const di=plan.drills.indexOf(d), foot=`${plan.name||''}${plan.date?' · '+fmtDate(plan.date):''}${plan.startTime&&di>=0?' · '+drillClock(plan,di):''}${+d.minutes?' · '+d.minutes+' min':''}`; g.fillText(foot,M,H-90);
   return c;
 }
@@ -1194,7 +1210,7 @@ async function recordVideo(){
   const mime=videoMime(), probe=document.createElement('canvas');
   if(!mime||!probe.captureStream){ toast('This browser can’t record video. Try Safari or Chrome.'); return; }
   if(!drill.lines.length){ toast('Draw some lines first'); return; }
-  animReset(); const d=drill, b=getView(d.view), W=1280, RH=Math.round(W*b.h/b.w/2)*2, TOP=84, H=TOP+RH, FONTV='-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif';
+  animReset(); const d=drill, b=getView(d.view), W=1280, RH=Math.round(W*b.h/b.w/2)*2, TOP=84, CAPH=Object.keys(d.captions||{}).length?96:0, H=TOP+RH+CAPH, FONTV='-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif';
   const steps=buildTimeline(), n=steps.length, show=settings.showSteps&&n>1, HOLD0=1, GAP=.4, HOLD1=1.6, speed=speedMul||1;
   const bounds=[]; let T=HOLD0; steps.forEach((st,i)=>{ bounds.push({i,start:T,end:T+st.dur}); T+=st.dur+(i<n-1?GAP:0); }); const total=T+HOLD1;
   const at=t=>{ if(t<HOLD0) return {si:0,t:0}; for(const x of bounds){ if(t<x.start) return {si:x.i,t:0}; if(t<=x.end) return {si:x.i,t:t-x.start}; } return {si:n-1,t:steps[n-1].dur}; };
@@ -1206,7 +1222,8 @@ async function recordVideo(){
   const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d');
   const header=si=>{ g.fillStyle='#0b1f3a'; g.fillRect(0,0,W,TOP); g.fillStyle='#fff'; g.font=`700 38px ${FONTV}`; g.textBaseline='middle';
     const nm=(d.name||'Drill'); g.fillText(nm.length>48?nm.slice(0,47)+'…':nm,28,TOP/2); if(n>1){ const st=`Step ${si+1} of ${n}`; g.font=`600 30px ${FONTV}`; g.fillStyle='#bcd0ea'; g.fillText(st,W-28-g.measureText(st).width,TOP/2); } };
-  const draw=async t=>{ const p=at(t), img=await svgImg(overlay(frameAt(p.si,p.t))); g.fillStyle='#fff'; g.fillRect(0,0,W,H); header(p.si); g.drawImage(bgs[p.si],0,TOP,W,RH); g.drawImage(img,0,TOP,W,RH); };
+  const draw=async t=>{ const p=at(t), img=await svgImg(overlay(frameAt(p.si,p.t))); g.fillStyle='#fff'; g.fillRect(0,0,W,H); header(p.si); g.drawImage(bgs[p.si],0,TOP,W,RH); g.drawImage(img,0,TOP,W,RH);
+    if(CAPH){ g.fillStyle='#0b1f3a'; g.fillRect(0,TOP+RH,W,CAPH); const c=d.captions[p.si+1]; if(c){ g.fillStyle='#fff'; g.font=`600 32px ${FONTV}`; g.textBaseline='middle'; const ls=wrapText(g,c,W-56).slice(0,2); ls.forEach((l,i)=>g.fillText(l,28,TOP+RH+CAPH/2+(i-(ls.length-1)/2)*38)); } } };
   await draw(0);
   recCancel=false;
   openModal(`<h3>🎬 Making a video</h3><p>Recording “${esc(d.name)}” at ${speed}× speed. Keep this screen open.</p><div style="height:10px;background:#e2e8f0;border-radius:6px;overflow:hidden"><div id="recBar" style="height:100%;width:0;background:#16a34a"></div></div><div class="row"><button class="btn" data-act="recCancel">Cancel</button></div>`);
@@ -1224,7 +1241,7 @@ async function recordVideo(){
 function legendH(){ return LINE_KINDS.map(k=>`<span><svg viewBox="0 0 24 10" width="54" height="22">${lineMarkup({kind:k,color:'#111',points:ICONPTS},{w:.9})}</svg>${KIND[k].label}</span>`).join('')+`<span><svg viewBox="0 0 24 10" width="54" height="22">${lineMarkup({kind:'skate',color:'#111',points:ICONPTS,stop:true},{w:.9})}</svg>Stop</span>`; }
 function doPrint(){
   let h=`<h1>${esc(plan.name)}</h1><div class="meta">${esc(fmtDate(plan.date))}${plan.startTime?` · ${clockAt(plan.startTime,0)}–${clockAt(plan.startTime,sumMin(plan))}`:''} · ${plan.drills.length} drills · ${sumMin(plan)} min</div><div class="legend">${legendH()}</div>`;
-  plan.drills.forEach((d,i)=>{ h+=`<section class="pd"><h2><span>${i+1}. ${esc(d.name)}</span><span>${plan.startTime?drillClock(plan,i)+' · ':''}${+d.minutes||0} min</span></h2>${drillSVG(d,'p'+i,0,settings.printStyle==='same'?null:settings.printStyle)}${d.notes?`<div class="pn">${esc(d.notes)}</div>`:''}</section>`; });
+  plan.drills.forEach((d,i)=>{ h+=`<section class="pd"><h2><span>${i+1}. ${esc(d.name)}</span><span>${plan.startTime?drillClock(plan,i)+' · ':''}${+d.minutes||0} min</span></h2>${drillSVG(d,'p'+i,0,settings.printStyle==='same'?null:settings.printStyle)}${d.notes?`<div class="pn">${esc(d.notes)}</div>`:''}${Object.keys(d.captions||{}).length?`<ol class="pcap">${Object.keys(d.captions).sort((a,b)=>a-b).map(k=>`<li value="${k}">${esc(d.captions[k])}</li>`).join('')}</ol>`:''}</section>`; });
   $('#printArea').innerHTML=h; setTimeout(()=>window.print(),60);
 }
 
@@ -1340,12 +1357,12 @@ const b64u={ enc:u8=>{ let s=''; for(let i=0;i<u8.length;i+=0x8000) s+=String.fr
 async function pipeBytes(u8,stream){ return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(stream)).arrayBuffer()); }
 function packDrill(d){ // short keys keep the link small; ids are rebuilt on open
   const ix={}; d.objects.forEach((o,i)=>ix[o.id]=i);
-  return {n:d.name,m:+d.minutes||0,t:d.notes||'',v:d.view,k:d.nets!==false?1:0,
+  return {n:d.name,m:+d.minutes||0,t:d.notes||'',v:d.view,k:d.nets!==false?1:0,cp:d.captions&&Object.keys(d.captions).length?d.captions:undefined,
     o:d.objects.map(o=>{ const q={...o}; delete q.id; delete q.rid; delete q.pname; delete q.jersey; return q; }),
-    l:d.lines.map(l=>{ const q={k:l.kind,c:l.color,s:l.step,p:l.points.map(p=>[R1(p.x),R1(p.y)])}; if(l.stop) q.x=1; if(l.width&&l.width!==1) q.w=l.width; if(l.actor&&ix[l.actor]!=null) q.a=ix[l.actor]; return q; })}; }
-function unpackDrill(p){ const d=newDrill(p.n||'Shared drill'); d.minutes=+p.m||0; d.notes=p.t||''; d.view=p.v||'full'; d.nets=p.k!==0;
+    l:d.lines.map(l=>{ const q={k:l.kind,c:l.color,s:l.step,p:l.points.map(p=>[R1(p.x),R1(p.y)])}; if(l.stop) q.x=1; if(+l.delay) q.dl=+l.delay; if(l.speed&&l.speed!==1) q.sp=l.speed; if(l.width&&l.width!==1) q.w=l.width; if(l.actor&&ix[l.actor]!=null) q.a=ix[l.actor]; return q; })}; }
+function unpackDrill(p){ const d=newDrill(p.n||'Shared drill'); d.minutes=+p.m||0; d.notes=p.t||''; d.view=p.v||'full'; d.nets=p.k!==0; d.captions=p.cp||{};
   d.objects=(p.o||[]).map(o=>({...o,id:uid()}));
-  d.lines=(p.l||[]).map(q=>({id:uid(),kind:q.k,color:q.c,step:q.s||1,stop:!!q.x,width:q.w||1,actor:q.a!=null&&d.objects[q.a]?d.objects[q.a].id:null,points:(q.p||[]).map(([x,y])=>({x,y}))}));
+  d.lines=(p.l||[]).map(q=>({id:uid(),kind:q.k,color:q.c,step:q.s||1,stop:!!q.x,width:q.w||1,delay:q.dl||0,speed:q.sp||1,actor:q.a!=null&&d.objects[q.a]?d.objects[q.a].id:null,points:(q.p||[]).map(([x,y])=>({x,y}))}));
   return normDrill(d); }
 async function drillLink(d){
   const json=new TextEncoder().encode(JSON.stringify(packDrill(d))); let code;
@@ -1593,6 +1610,9 @@ const ACT={
   assignRoster,
   zoomReset:()=>{ zoom=null; applyView(); },
   video:recordVideo, recCancel:()=>{ recCancel=true; closeModal(); },
+  delayInc:()=>{ const l=selLine(); if(l){ pushUndo(); l.delay=Math.min(10,Math.round(((+l.delay||0)+.5)*10)/10); commit(); } },
+  delayDec:()=>{ const l=selLine(); if(l){ pushUndo(); l.delay=Math.max(0,Math.round(((+l.delay||0)-.5)*10)/10); commit(); } },
+  lspeed:b=>{ const l=selLine(); if(l){ pushUndo(); l.speed=+b.dataset.v; commit(); } },
   backupLater:()=>{ db.snooze=Date.now()+3*864e5; saveNow(); renderNotice(); },
   reloadApp:()=>{ saveNow().then(()=>location.reload()); },
   importPlans:()=>$('#fileIn').click(),
@@ -1624,6 +1644,7 @@ $('#dName').addEventListener('input',e=>{ drill.name=e.target.value; touch(); sa
 $('#dMin').addEventListener('input',e=>{ drill.minutes=Math.max(0,parseInt(e.target.value)||0); touch(); save(); renderDrillList(); renderPlanList(); });
 $('#dNets').addEventListener('change',e=>{ pushUndo(); drill.nets=e.target.checked; renderRink(); commit(); });
 $('#dNotes').addEventListener('input',e=>{ drill.notes=e.target.value; touch(); save(); });
+$('#capBox').addEventListener('input',e=>{ const k=e.target.dataset.cap; if(!k) return; drill.captions=drill.captions||{}; const v=e.target.value; if(v.trim()) drill.captions[k]=v; else delete drill.captions[k]; touch(); save(); });
 document.addEventListener('keydown',e=>{
   if((e.key==='Enter'||e.key===' ')&&e.target.getAttribute&&e.target.getAttribute('role')==='button'&&e.target.dataset.act){ e.preventDefault(); e.target.click(); return; }
   if(e.key==='Escape'&&modal.classList.contains('show')){ closeModal(); return; }
