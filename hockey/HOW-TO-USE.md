@@ -11,7 +11,7 @@ Draw, save, and animate hockey practice plans on an NHL rink. Works on Mac, iPad
 1. [Install on iPhone / iPad](#1-install-on-iphone--ipad)
 2. [Screen layout](#2-screen-layout)
 3. [Plans and drills](#3-plans-and-drills)
-4. [Rink views](#4-rink-views)
+4. [Rink views, styles, and center ice](#4-rink-views-styles-and-center-ice)
 5. [Placing objects](#5-placing-objects)
 6. [Players, teams, and numbers](#6-players-teams-and-numbers)
 7. [Drawing lines](#7-drawing-lines)
@@ -30,7 +30,9 @@ Draw, save, and animate hockey practice plans on an NHL rink. Works on Mac, iPad
 
 1. Open the link above in **Safari**.
 2. Tap **Share** (square with an up arrow) → **Add to Home Screen**.
-3. The app appears as **Hockey Plans** and opens full screen like a regular app.
+3. The app appears as **Hockey Plans**, with a rink-whiteboard icon, and opens full screen like a regular app.
+
+The short link **https://kurt-crockett.github.io/ai/hockey** and the longer `.../hockey/hockey.html` both open the same app.
 
 On a Mac, just bookmark the page in Safari or Chrome.
 
@@ -86,7 +88,9 @@ Open the **Plans panel** (☰) to manage them.
 
 ---
 
-## 4. Rink views
+## 4. Rink views, styles, and center ice
+
+### Views
 
 Use **Full / Half / Zone** at the top. The choice is saved with each drill.
 
@@ -99,6 +103,33 @@ Use **Full / Half / Zone** at the top. The choice is saved with each drill.
 Half and Zone show the **right-hand end**, so build half-ice and zone drills in that end. When you print or save an image, only the chosen area is shown.
 
 The rink is drawn to official NHL measurements: blue lines, center red line, goal lines, five faceoff circles with hash marks, faceoff dots, goal creases, the goalie trapezoids, and the referee crease.
+
+### Rink styles
+Choose the look in **⋯ → Settings → Rink style** by tapping a picture. The rink changes right away.
+
+| Style | Looks like |
+|---|---|
+| **Classic** | Clean white ice with standard red and blue lines |
+| **Arena ice** | Shaded ice, white boards with a yellow kickplate, a checkered center red line, blue team benches, and red penalty boxes |
+| **Whiteboard** | Softer marker-colored lines inside a dry-erase board frame |
+| **Light gray** | Very faint lines so your drawings stand out. Uses the least ink when printing. |
+
+**Print style** (a dropdown under the pictures) picks the style used for **Print / save PDF**. Leave it on **Same as rink style**, or plan in one style and print in another, such as Light gray to save ink.
+
+### Center ice
+Put a team mark in the center faceoff circle with **⋯ → Settings → Center ice**:
+
+| Choice | What shows |
+|---|---|
+| **None** | Plain center ice |
+| **Round crest** | Your team name curved around crossed sticks and a puck. Type the name in **Name on crest** (up to 18 letters). |
+| **Shield** | Up to 3 initials on a shield. Type them in **Initials**. |
+| **My image** | A logo you upload |
+
+- Round crest and Shield use **Team A's color**, set under **Teams** in Settings.
+- **Uploading a logo:** tap **My image** (or **Choose image…**), then pick a picture from Photos or Files. A PNG with a clear background looks best. The image is shrunk to a small size and **saved on that device**, so it stays after you close the app. Use **Change image…** or **Remove** anytime.
+- The logo stays upright when the rink turns sideways, and it appears on prints and saved images. In the Light gray style it is faded to save ink.
+- Uploaded logos are never sent to GitHub. Only use a logo you have permission to use, such as your own team's or club's. NHL team logos are trademarks and aren't included.
 
 ---
 
@@ -274,15 +305,15 @@ To get a PDF instead of paper:
 | Setting | What it does |
 |---|---|
 | **Team A / Team B** | Team names and colors |
-| **Rink style** | Tap a picture to choose how the rink looks: **Classic**, **Arena ice** (shaded ice, boards with yellow kickplate, benches), **Whiteboard**, or **Light gray** (faint lines so drawings stand out). |
+| **Rink style** | Tap a picture: **Classic**, **Arena ice**, **Whiteboard**, or **Light gray**. See [Rink styles](#rink-styles). |
 | **Print style** | Dropdown: the rink style used when printing or saving a PDF. **Same as rink style**, or pick one, for example plan in Arena ice but print in Light gray to save ink. |
-| **Center ice** | Tap a picture: **None**, **Round crest** (your team name around crossed sticks), **Shield** (your initials), or **My image** (upload your own team logo). Crest and Shield use Team A's color. An uploaded image is resized and saved on that device only. |
+| **Center ice** | Tap a picture: **None**, **Round crest**, **Shield**, or **My image** (upload your own logo). See [Center ice](#center-ice). |
 | **Item size** | Small / Medium / Large players, pucks, cones, and lines. Large is easier to read on an iPhone. |
 | **Rink direction** | **Auto** (turn to fit the screen), **Always sideways**, or **Always up and down** |
 | **Show step numbers on lines** | Turns the circled step numbers on or off |
 | **Password lock** | See below |
 
-Settings are saved on each device.
+Settings, including rink style and an uploaded center ice logo, are saved on each device. Set them on every device you use.
 
 ---
 
@@ -322,4 +353,6 @@ The password is stored only on that device. It keeps out casual edits but is not
 - **Items too small on iPhone:** turn the phone sideways, use **Half** or **Zone**, or set **Item size → Large**.
 - **Plans missing on another device:** plans don't sync on their own. Use Export → Import (see section 10).
 - **Plans disappeared:** clearing Safari's website data deletes saved plans. Keep a backup with **Export all plans**. Using the Home Screen app instead of a Safari tab also helps.
+- **New app icon not showing:** iPhones and iPads don't update an icon already on the Home Screen. Delete the Hockey Plans icon (your plans are not deleted), open the link in Safari again, and choose **Add to Home Screen**.
+- **Logo looks boxy:** use a PNG with a transparent background instead of a photo or JPG.
 - **Updated version not showing:** after a new version is posted to GitHub, close and reopen the app. If it still looks old, wait a few minutes and reopen.

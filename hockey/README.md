@@ -8,6 +8,8 @@
 ## Features
 
 - NHL rink drawn to official measurements, with Full, Half, and Zone views
+- Four rink styles (Classic, Arena ice, Whiteboard, Light gray), chosen by picture, plus a separate print style
+- Custom center ice: a round crest with your team name, a shield with your initials, or your own uploaded logo
 - Players (F, W, C, D, G) on two team colors with automatic numbering (F1, F2…), plus coaches, pucks, puck piles, cones, and nets
 - Standard line symbols: skate, backward, with puck, pass, shot, and stop, in six colors
 - Step-by-step animation with play, pause, single step, speed control, and loop
@@ -18,7 +20,9 @@
 
 ## Install on iPhone / iPad
 
-Open the app link in Safari, tap **Share → Add to Home Screen**. It appears as **Hockey Plans**.
+Open the app link in Safari, tap **Share → Add to Home Screen**. It appears as **Hockey Plans** with a rink-whiteboard icon.
+
+If you added it before the new icon, delete the old icon and add it again to see the new one. Your plans are kept.
 
 ## Files
 
@@ -26,6 +30,6 @@ Open the app link in Safari, tap **Share → Add to Home Screen**. It appears as
 |---|---|
 | `index.html` | Short link: sends `/ai/hockey` to the app |
 | `hockey.html` | The whole app in one file |
-| `HOW-TO-USE.md` | User guide |
+| `HOW-TO-USE.md` | User guide: features, animation, rink styles, center ice, printing, and more |
 | `apple-touch-icon.png` | Home Screen icon (180 × 180) |
 | `icon.png` | App icon with rounded corners (512 × 512) |
