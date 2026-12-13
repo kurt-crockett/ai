@@ -1,0 +1,39 @@
+name: Soccer smoke tests
+on:
+  pull_request:
+    paths: ['soccer/**', '.github/workflows/soccer-tests.yml']
+  push:
+    branches: [main]
+    paths: ['soccer/**']
+  workflow_dispatch:
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+        source: ['', '1']
+    name: smoke (${{ matrix.browser }}${{ matrix.source && ', src modules' || '' }})
+    defaults:
+      run:
+        working-directory: soccer/tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: soccer.html matches src/
+        run: node ../build.mjs --check
+      - run: npm install
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: node smoke.mjs
+        env:
+          BROWSER: ${{ matrix.browser }}
+          SOURCE: ${{ matrix.source }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-${{ matrix.browser }}${{ matrix.source && '-src' || '' }}
+          path: soccer/tests/out/
+          if-no-files-found: ignore
