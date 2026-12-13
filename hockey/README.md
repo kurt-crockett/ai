@@ -1,1 +1,28 @@
 # Hockey
+
+**Hockey Practice Planner:** a web app for drawing, saving, and animating hockey practice plans on an NHL rink. Works on Mac, iPad, and iPhone.
+
+- **Open the app:** https://kurt-crockett.github.io/ai/hockey/hockey.html
+- **User guide:** [HOW-TO-USE.md](HOW-TO-USE.md)
+
+## Features
+
+- NHL rink drawn to official measurements, with Full, Half, and Zone views
+- Players (F, W, C, D, G) on two team colors with automatic numbering (F1, F2…), plus coaches, pucks, puck piles, cones, and nets
+- Standard line symbols: skate, backward, with puck, pass, shot, and stop, in six colors
+- Step-by-step animation with play, pause, single step, speed control, and loop
+- Practice plans made of drills, each with its own minutes and notes
+- Automatic saving, undo/redo, and export/import to move plans between devices
+- Print or save a PDF of the whole plan, or save a drill as an image
+- Optional password lock that opens the app in view-only mode
+
+## Install on iPhone / iPad
+
+Open the app link in Safari, tap **Share → Add to Home Screen**. It appears as **Hockey Plans**.
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `hockey.html` | The whole app in one file |
+| `HOW-TO-USE.md` | User guide |
