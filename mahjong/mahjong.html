@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-build" content="20261213-1335">
+<meta name="app-build" content="20261213-1338">
 <meta name="theme-color" content="#0f5a3c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -54,10 +54,8 @@ header p{margin:6px 0 0;color:#bfe0cc;max-width:60ch;font-size:clamp(15px,4vw,17
 .rack .empty{grid-column:1/-1;color:#f1dcc2;font-size:15px;padding:0 6px;text-align:center}
 .dock .grip,.grip{background:transparent;border:0;box-shadow:none}.grip{display:flex;justify-content:center;align-items:center;width:100%;min-height:22px;margin:6px 0 -6px;padding:0;border:0;background:transparent;touch-action:none;cursor:grab}
 .grip span{width:46px;height:5px;border-radius:3px;background:#ffffff8c}.grip:active span,.grip[aria-expanded=true] span{background:#fff}
-body.peek header{position:fixed;top:0;left:0;right:0;z-index:6;box-shadow:0 6px 12px -8px #0008;animation:peekin .22s ease-out}
+body.peek header{position:fixed;top:0;left:0;right:0;z-index:6;box-shadow:0 6px 12px -8px #0008}
 body.peek .dock{top:var(--hh,0px);padding-top:8px}
-@keyframes peekin{from{transform:translateY(-100%)}to{transform:none}}
-@media(prefers-reduced-motion:reduce){body.peek header{animation:none}}
 .bar{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:8px;align-items:center}
 .bar button,.bar .btn{padding:0 8px;white-space:nowrap}
 .bar .count{font-weight:800;font-size:18px;text-align:right;padding-left:4px;white-space:nowrap}
