@@ -60,6 +60,7 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
 .btn.danger{color:#b91c1c}
 .csel{height:34px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;font-size:14px;padding:0 6px;flex:0 0 auto;max-width:200px}
 #stage{flex:1;min-height:0;position:relative;overflow:hidden}
+#stage.tilted{background:#ffffff!important}
 #board{position:absolute;inset:0;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;display:block}
 #animBar{display:flex;align-items:center;gap:6px;background:#fff;border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));flex:0 0 auto;overflow-x:auto;scrollbar-width:none}
 .ab{flex:0 0 auto;border:1px solid #cbd5e1;background:#fff;border-radius:9px;height:36px;min-width:40px;padding:0 10px;font-weight:600;font-size:14px}
@@ -302,6 +303,18 @@ let numDigit=1, netDir='auto', netMini=false, clip=null, puckKind='puck', paintC
 let selection=null, drawing=null, drag=null, lastCenterTap=null;
 let undoStack=[], redoStack=[];
 let rot=0, cam='flat';
+const CAM={long:40,short:50};
+function fitTilt(){
+  stage.classList.toggle('tilted',cam!=='flat'); board.style.transformOrigin='50% 50%';
+  if(cam==='flat'){ board.style.transform=''; return; }
+  const sr=stage.getBoundingClientRect(); if(!sr.width) return;
+  const P=Math.round(Math.max(sr.width,sr.height)*1.5), base=`perspective(${P}px) rotateX(${cam==='long'?CAM.long:CAM.short}deg)`;
+  board.style.transform=base;
+  const r=rinkLayer.getBoundingClientRect(); if(!r.width) return;
+  const sc=Math.min(sr.width*.96/r.width, sr.height*.92/r.height);
+  const ox=sr.left+sr.width/2, oy=sr.top+sr.height/2, cx=r.left+r.width/2, cy=r.top+r.height/2;
+  board.style.transform=`translate(${R1(-sc*(cx-ox))}px,${R1(-sc*(cy-oy))}px) scale(${R1(sc*1000)/1000}) ${base}`;
+}
 let A=null, frame=null, raf=0, lastTs=0, speedMul=1, loop=false;
 
 const board=$('#board'), world=$('#world'), rinkLayer=$('#rinkLayer'), linesLayer=$('#linesLayer'), objLayer=$('#objLayer'), uiLayer=$('#uiLayer');
@@ -548,12 +561,11 @@ function applyView(){
   rot=computeRot(); const b=getView(drill.view);
   board.setAttribute('viewBox',rot===-90?`${b.y} ${-(b.x+b.w)} ${b.h} ${b.w}`:rot===90?`${-(b.y+b.h)} ${b.x} ${b.h} ${b.w}`:`${b.x} ${b.y} ${b.w} ${b.h}`);
   if(rot) world.setAttribute('transform',`rotate(${rot})`); else world.removeAttribute('transform');
-  board.style.transform=cam==='flat'?'':`perspective(1300px) rotateX(${cam==='long'?54:50}deg) scale(${cam==='long'?0.94:1.12})`;
-  board.style.transformOrigin='50% 58%';
+  fitTilt();
   const cs=$('#camSel'); if(cs) cs.value=cam;
   const cr=$('#viewClipR'); cr.setAttribute('x',b.x); cr.setAttribute('y',b.y); cr.setAttribute('width',b.w); cr.setAttribute('height',b.h);
 }
-function renderRink(){ stage.style.background=TH().bg; rinkLayer.innerHTML=rinkMarkup('m',drill.nets!==false,rot); }
+function renderRink(){ stage.style.background=TH().bg; rinkLayer.innerHTML=rinkMarkup('m',drill.nets!==false,rot); if(cam!=='flat') fitTilt(); }
 function renderLines(){
   const show=settings.showSteps&&maxStep()>1, cur=A?A.si+1:0; let s='';
   for(const l of drill.lines){ s+=lineMarkup(l,{hit:true,rot,showSteps:show,sel:selection&&selection.kind==='line'&&selection.id===l.id,op:A?(l.step===cur?1:.22):1}); }
