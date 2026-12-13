@@ -138,7 +138,7 @@ Put a team mark in the center faceoff circle with **⋯ → Settings → ⭐ Cen
 
 ## 5. Placing objects
 
-1. Tap an object in the toolbar: **Player, Coach, Puck, Pucks, Cone,** or **Net**.
+1. Tap an object in the toolbar: **Player, Coach, Puck, Pucks, Cone, Net,** or **Resurfacer**.
 2. Tap the rink to place it. Keep holding and drag to fine-tune where it lands.
 3. The tool stays selected, so you can keep tapping to place more (for example, a row of cones).
 4. Tap **Select** when you're done placing.
@@ -151,6 +151,7 @@ Put a team mark in the center faceoff circle with **⋯ → Settings → ⭐ Cen
 | **Pucks** | Cluster of pucks | A puck pile for drill setup. It doesn't move. |
 | **Cone** | Orange cone | |
 | **Net** | Goal net | Placed facing center ice. Rotate it in 45° steps. |
+| **Resurfacer** | Ice resurfacer seen from above | Three looks: **Classic**, **Team stripe** (uses Team A and Team B colors), or **Wet-ice trail** (with a flooded strip behind it). Pick the look in the options bar before placing, or select it later to change it. Rotate it in 45° steps. It can drive during animation (see [Animation](#9-animation)). |
 
 To move anything, drag it. This works with Select or any object tool. Lines that start or end exactly on a player (or puck) move with it.
 
@@ -242,7 +243,8 @@ Every line has a **step number** (1, 2, 3…).
 Set the step for **new lines** with the **Step − / +** control in the options bar before you draw. To change an existing line, select it and use the same control.
 
 ### Who moves
-- **Skate / Backward / With puck** lines move the **player or coach** at the start of the line.
+- **Skate / Backward / With puck** lines move the **player, coach, or resurfacer** at the start of the line.
+- A **resurfacer** drives at a slow, realistic speed and turns to face the way it's going. The **Wet-ice trail** resurfacer paints a flooded strip of ice along its whole path as it drives. To show it cleaning the ice, place it and draw a Skate line starting on it around the rink.
 - **With puck** lines also carry the **puck** at the start of the line, keeping it just in front of the player.
 - **Pass / Shot** lines move the **puck** at the start of the line.
 - Because pucks move from step to step, a pass in step 2 picks up the puck from wherever step 1 left it. Draw the pass starting at the end of the carry line.

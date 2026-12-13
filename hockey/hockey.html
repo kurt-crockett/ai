@@ -230,8 +230,10 @@ const ROLES=['F','W','C','D','G'];
 const VIEWS={full:{x:-2.5,y:-2.5,w:205,h:90},half:{x:97,y:-2.5,w:105.5,h:90},zone:{x:121.5,y:-2.5,w:81,h:90}};
 const RED='#c8102e', BLUE='#0033a0';
 const FONT='font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="700" text-anchor="middle" dy=".36em"';
-const OBJ_NAMES={player:'Player',coach:'Coach',puck:'Puck',pucks:'Pucks',cone:'Cone',net:'Net'};
-const ORDER={net:0,cone:1,pucks:2,player:3,coach:3,puck:4};
+const OBJ_NAMES={player:'Player',coach:'Coach',puck:'Puck',pucks:'Pucks',cone:'Cone',net:'Net',resurfacer:'Resurfacer'};
+const ORDER={net:0,resurfacer:1,cone:1,pucks:2,player:3,coach:3,puck:4};
+const RES_STYLES=[['classic','Classic'],['stripe','Team stripe'],['trail','Wet-ice trail']];
+const isMover=o=>o.type==='player'||o.type==='coach'||o.type==='resurfacer';
 const DEF_SETTINGS={teams:{A:{name:'Team A',color:'#1d4ed8'},B:{name:'Team B',color:'#dc2626'}},size:1,orient:'auto',showSteps:true,pwHash:null,rinkStyle:'classic',printStyle:'same',center:{type:'none',text:'',initials:'',image:null}};
 
 /* ================= helpers ================= */
@@ -290,7 +292,7 @@ let db=loadDB();
 let plan=db.plans.find(p=>p.id===db.cur)||db.plans[0];
 let drill=plan.drills.find(d=>d.id===db.curDrill)||plan.drills[0];
 let editMode=!settings.pwHash;
-let tool='select', playerRole='F', team='A', lineColor='#111827', curStep=1, stopEnd=false;
+let resStyle='classic', tool='select', playerRole='F', team='A', lineColor='#111827', curStep=1, stopEnd=false;
 let selection=null, drawing=null, drag=null, lastCenterTap=null;
 let undoStack=[], redoStack=[];
 let rot=0;
@@ -305,7 +307,7 @@ const teamColor=t=>(settings.teams[t]||settings.teams.A).color;
 const playerLabel=o=>o.type==='coach'?('CO'+((o.num||1)>1?o.num:'')):(o.role||'F')+(o.num?o.num:'');
 const maxStep=()=>Math.max(1,...drill.lines.map(l=>l.step||1));
 function getSel(){ if(!selection) return null; if(selection.kind==='obj'){ const o=objById(selection.id); return o?{kind:'obj',o}:null; } const l=lineById(selection.id); return l?{kind:'line',l}:null; }
-function objName(o){ if(o.type==='player') return playerLabel(o)+' · '+(settings.teams[o.team]||settings.teams.A).name; if(o.type==='coach') return 'Coach '+playerLabel(o); if(o.type==='puck'){ const i=drill.objects.filter(x=>x.type==='puck').indexOf(o); return 'Puck '+(i+1); } return OBJ_NAMES[o.type]; }
+function objName(o){ if(o.type==='player') return playerLabel(o)+' · '+(settings.teams[o.team]||settings.teams.A).name; if(o.type==='coach') return 'Coach '+playerLabel(o); if(o.type==='puck'){ const i=drill.objects.filter(x=>x.type==='puck').indexOf(o); return 'Puck '+(i+1); } if(o.type==='resurfacer') return 'Resurfacer'; return OBJ_NAMES[o.type]; }
 
 /* ================= geometry ================= */
 function densePts(pts){
@@ -436,6 +438,11 @@ function objMarkup(o,x,y,opt={}){
   const k=opt.k||settings.size, cr=opt.rot?` transform="rotate(${-opt.rot})"`:'';
   const ring=r=>opt.sel?`<circle r="${R1(r)}" fill="none" stroke="#f59e0b" stroke-width="${R1(.5*k)}" stroke-dasharray="${R1(1.2*k)} ${R1(.7*k)}"/>`:'';
   const id=opt.noId?'':` data-oid="${o.id}"`;
+  if(o.type==='resurfacer'){
+    let s=resInner(o.style||'classic',!opt.anim)+`<rect x="-7.8" y="-4.3" width="15" height="8.6" fill="#000" fill-opacity="0"/>`;
+    if(opt.sel) s+=`<rect x="-8.4" y="-4.9" width="16.2" height="9.8" rx="1.4" fill="none" stroke="#f59e0b" stroke-width=".45" stroke-dasharray="1.2 .7"/>`;
+    return `<g${id} transform="translate(${R1(x)} ${R1(y)}) rotate(${R1(opt.heading??o.rot??0)})">${s}</g>`;
+  }
   if(o.type==='net'){
     let s=netInner()+`<rect x="-3.9" y="-3.7" width="4.8" height="7.4" fill="#000" fill-opacity="0"/>`;
     if(opt.sel) s+=`<rect x="-4.4" y="-4.2" width="5.8" height="8.4" rx="1" fill="none" stroke="#f59e0b" stroke-width=".45" stroke-dasharray="1.2 .7"/>`;
@@ -467,9 +474,24 @@ const SVGI={
   redo:'<svg viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/></svg>',
   trash:'<svg viewBox="0 0 24 24" fill="none" stroke="#b91c1c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>'
 };
+function resInner(st,withTrail){
+  const tyres='<g fill="#111"><rect x="3.8" y="-4.2" width="2.2" height=".7" rx=".3"/><rect x="3.8" y="3.5" width="2.2" height=".7" rx=".3"/><rect x="-4.8" y="-4.2" width="2.2" height=".7" rx=".3"/><rect x="-4.8" y="3.5" width="2.2" height=".7" rx=".3"/></g>';
+  const blade='<rect x="-7.6" y="-3.9" width="1.6" height="7.8" rx=".5" fill="#475569"/>';
+  if(st==='stripe'){ const a=teamColor('A'), b=teamColor('B');
+    return blade+`<rect x="-6.6" y="-3.6" width="13.6" height="7.2" rx="2.2" fill="#fff" stroke="#0f172a" stroke-width=".4"/><rect x="-6.6" y="-.8" width="13.6" height="1.6" fill="${a}"/><rect x="-6.6" y="-1.4" width="13.6" height=".45" fill="${b}"/><rect x="-6.6" y=".95" width="13.6" height=".45" fill="${b}"/><rect x="2.4" y="-2.6" width="3.8" height="5.2" rx="1" fill="#0f172a" opacity=".85"/><circle cx="5" r="1" fill="none" stroke="#fff" stroke-width=".35"/><path d="M4 0H6M5 -1V1" stroke="#fff" stroke-width=".2"/>`+tyres; }
+  let s='';
+  if(st==='trail'&&withTrail) s+='<rect x="-26" y="-3.9" width="18.4" height="7.8" fill="#bae6fd" opacity=".55"/><path d="M-26 -2.4H-8M-26 0H-8M-26 2.4H-8" stroke="#7dd3fc" stroke-width=".25"/>';
+  const cab=st==='trail'?'#16a34a':'#1d4ed8';
+  s+=blade+`<rect x="-6.6" y="-3.6" width="13.6" height="7.2" rx="1.6" fill="#f8fafc" stroke="#334155" stroke-width=".35"/><rect x="-5.6" y="-2.8" width="7.2" height="5.6" rx=".8" fill="#e0f2fe" stroke="#94a3b8" stroke-width=".25"/>`;
+  if(st!=='trail') s+='<g fill="#fff" opacity=".9"><circle cx="-4" cy="-1.2" r=".7"/><circle cx="-2.4" cy=".6" r=".9"/><circle cx="-.4" cy="-1" r=".8"/><circle cx=".6" cy="1.3" r=".6"/><circle cx="-4.2" cy="1.5" r=".6"/></g>';
+  s+=`<rect x="2.6" y="-2.2" width="3.4" height="4.4" rx=".7" fill="${cab}"/><circle cx="4.9" r=".9" fill="none" stroke="#fff" stroke-width=".3"/>`;
+  if(st!=='trail') s+='<rect x="2.9" y="-1.2" width="1.4" height="2.4" rx=".4" fill="#0f172a"/>';
+  return s+tyres;
+}
 function objIcon(type){
   const o={type,role:playerRole,team,num:0,rot:0};
-  const vb={player:'-3.6 -3.6 7.2 7.2',coach:'-3.6 -3.6 7.2 7.2',puck:'-2.4 -2.4 4.8 4.8',pucks:'-3 -3 6 6',cone:'-2.6 -2.6 5.2 5.2',net:'-4.6 -3.8 5.8 7.6'}[type];
+  const vb={player:'-3.6 -3.6 7.2 7.2',coach:'-3.6 -3.6 7.2 7.2',puck:'-2.4 -2.4 4.8 4.8',pucks:'-3 -3 6 6',cone:'-2.6 -2.6 5.2 5.2',net:'-4.6 -3.8 5.8 7.6',resurfacer:'-8.4 -5.5 16.6 11'}[type];
+  if(type==='resurfacer') o.style=resStyle;
   return `<svg viewBox="${vb}">${objMarkup(o,0,0,{k:1,noId:1,noTheme:1})}</svg>`;
 }
 
@@ -495,8 +517,9 @@ function renderLines(){
 }
 function renderObjects(){
   const pos=frame&&frame.pos; let s='';
-  for(const o of [...drill.objects].sort((a,b)=>ORDER[a.type]-ORDER[b.type])){ const p=(pos&&pos[o.id])||o; s+=objMarkup(o,p.x,p.y,{rot,sel:selection&&selection.kind==='obj'&&selection.id===o.id}); }
+  for(const o of [...drill.objects].sort((a,b)=>ORDER[a.type]-ORDER[b.type])){ const p=(pos&&pos[o.id])||o; s+=objMarkup(o,p.x,p.y,{rot,heading:p.rot,anim:!!frame,sel:selection&&selection.kind==='obj'&&selection.id===o.id}); }
   if(frame) for(const g of frame.ghosts) s+=ghostMarkup(g);
+  if(frame&&frame.trails.length) s=frame.trails.map(a=>`<path d="M${a.map(q=>R1(q.x)+' '+R1(q.y)).join('L')}" fill="none" stroke="#bae6fd" stroke-opacity=".6" stroke-width="7.8" stroke-linejoin="round"/>`).join('')+s;
   objLayer.innerHTML=s;
 }
 function renderUI(){
@@ -509,7 +532,7 @@ function renderUI(){
   if(sel&&sel.kind==='line'&&!A) sel.l.points.forEach((q,i)=>{ s+=`<circle data-handle="${sel.l.id}:${i}" cx="${R1(q.x)}" cy="${R1(q.y)}" r="${R1(1.5*k)}" fill="#fff" stroke="#f59e0b" stroke-width=".45"/>`; });
   uiLayer.innerHTML=s;
 }
-const TOOLS=[{id:'select',label:'Select'},{sep:1},{id:'player',label:'Player'},{id:'coach',label:'Coach'},{id:'puck',label:'Puck'},{id:'pucks',label:'Pucks'},{id:'cone',label:'Cone'},{id:'net',label:'Net'},{sep:1},...LINE_KINDS.map(k=>({id:k,label:KIND[k].label}))];
+const TOOLS=[{id:'select',label:'Select'},{sep:1},{id:'player',label:'Player'},{id:'coach',label:'Coach'},{id:'puck',label:'Puck'},{id:'pucks',label:'Pucks'},{id:'cone',label:'Cone'},{id:'net',label:'Net'},{id:'resurfacer',label:'Resurfacer'},{sep:1},...LINE_KINDS.map(k=>({id:k,label:KIND[k].label}))];
 function renderTools(){
   let h=`<button class="tool" data-act="undo" ${undoStack.length?'':'disabled'}>${SVGI.undo}<span>Undo</span></button><button class="tool" data-act="redo" ${redoStack.length?'':'disabled'}>${SVGI.redo}<span>Redo</span></button><span class="sep"></span>`;
   for(const t of TOOLS){ if(t.sep){ h+='<span class="sep"></span>'; continue; }
@@ -523,17 +546,19 @@ const colorsH=cur=>`<div class="swatches">${COLORS.map(c=>`<button class="sw ${c
 const stepH=n=>`<div class="stepper"><button data-act="stepDec">−</button><span>Step ${n}</span><button data-act="stepInc">+</button></div>`;
 const stopH=on=>`<button class="chip ${on?'on':''}" data-act="stopToggle">⊥ Stop at end</button>`;
 const teamH=cur=>segH(['A','B'].map(t=>[t,`<i class="dot" style="background:${teamColor(t)}"></i>${esc(settings.teams[t].name)}`]),cur,'team');
-function actorH(l){ const sk=isSkate(l.kind); const list=drill.objects.filter(o=>sk?(o.type==='player'||o.type==='coach'):o.type==='puck');
+function actorH(l){ const sk=isSkate(l.kind); const list=drill.objects.filter(o=>sk?isMover(o):o.type==='puck');
   return `<select class="csel" data-act="actor" title="Who moves along this line"><option value="">Moves: auto (nearest)</option>${list.map(o=>`<option value="${o.id}"${l.actor===o.id?' selected':''}>Moves: ${esc(objName(o))}</option>`).join('')}</select>`; }
 function renderCtx(){
   let h=''; const sel=getSel();
   if(drawing) h=`<span class="clab">${KIND[drawing.kind].label}</span><span class="hint">Tap to add points</span><button class="btn pri" data-act="finish" ${drawing.points.length<2?'disabled':''}>✓ Finish line</button><button class="btn" data-act="cancelDraw">✕ Cancel</button>`;
   else if(sel&&sel.kind==='obj'){ const o=sel.o; h=`<span class="clab">${OBJ_NAMES[o.type]}</span>`;
     if(o.type==='player') h+=segH(ROLES.map(r=>[r,r]),o.role,'role')+teamH(o.team)+`<div class="stepper"><button data-act="numDec">−</button><span>#${o.num||'–'}</span><button data-act="numInc">+</button></div>`;
-    if(o.type==='net') h+=`<button class="btn" data-act="rotL">⟲ Rotate</button><button class="btn" data-act="rotR">⟳ Rotate</button>`;
+    if(o.type==='resurfacer') h+=segH(RES_STYLES,o.style||'classic','resStyle');
+    if(o.type==='net'||o.type==='resurfacer') h+=`<button class="btn" data-act="rotL">⟲ Rotate</button><button class="btn" data-act="rotR">⟳ Rotate</button>`;
     h+=`<button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del">Delete</button>`; }
   else if(sel&&sel.kind==='line'){ const l=sel.l;
     h=`<span class="clab">Line</span>`+segH(LINE_KINDS.map(k=>[k,lineIcon(k,k===l.kind?'#fff':'#334155'),KIND[k].label]),l.kind,'kind')+colorsH(l.color)+stepH(l.step)+stopH(l.stop)+actorH(l)+`<button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del">Delete</button>`; }
+  else if(tool==='resurfacer') h=`<span class="clab">Resurfacer</span>`+segH(RES_STYLES,resStyle,'resStyle')+`<span class="hint">Tap to place · draw a Skate line from it to drive it</span>`;
   else if(tool==='player') h=`<span class="clab">New player</span>`+segH(ROLES.map(r=>[r,r]),playerRole,'role')+teamH(team)+`<span class="hint">Tap the rink to place</span>`;
   else if(isLineTool(tool)) h=`<span class="clab">${KIND[tool].label}</span>`+colorsH(lineColor)+stepH(curStep)+stopH(stopEnd)+`<span class="hint">Drag to draw, or tap points then Finish</span>`;
   else if(tool==='select') h=`<span class="hint">Tap an item to edit it · drag to move it · drag a line's dots to reshape it</span>`;
@@ -579,10 +604,11 @@ function makeObj(type,p){ const o={id:uid(),type,x:R1(p.x),y:R1(p.y)};
   if(type==='player'){ o.role=playerRole; o.team=team; o.num=nextNum(team,playerRole); }
   if(type==='coach') o.num=nextNum(null,'CO');
   if(type==='net') o.rot=p.x>100?180:0;
+  if(type==='resurfacer'){ o.style=resStyle; o.rot=0; }
   return o; }
 function snapPt(p,excludeLine){
   const R=3.2*settings.size; let best=null, bd=R;
-  for(const o of drill.objects){ if(!['player','coach','puck'].includes(o.type)) continue; const d=dist(p,o); if(d<bd){bd=d;best={x:o.x,y:o.y};} }
+  for(const o of drill.objects){ if(!['player','coach','puck','resurfacer'].includes(o.type)) continue; const d=dist(p,o); if(d<bd){bd=d;best={x:o.x,y:o.y};} }
   for(const l of drill.lines){ if(l.id===excludeLine) continue; for(const q of [l.points[0],l.points[l.points.length-1]]){ const d=dist(p,q); if(d<bd){bd=d;best={x:q.x,y:q.y};} } }
   return best||{x:R1(p.x),y:R1(p.y)};
 }
@@ -675,9 +701,9 @@ board.addEventListener('pointercancel',endDrag);
 function nearestId(pos,filter,p,R,claimed){ let best=null, bd=R; for(const o of drill.objects){ if(!filter(o)||claimed.has(o.id)) continue; const q=pos[o.id]; const d=Math.hypot(q.x-p.x,q.y-p.y); if(d<=bd){bd=d;best=o.id;} } return best; }
 function carryPos(S,d){ const p=at(S,d); return {x:p.x+p.tx*2,y:p.y+p.ty*2}; }
 function buildTimeline(){
-  const pos={}; drill.objects.forEach(o=>pos[o.id]={x:o.x,y:o.y});
+  const pos={}; drill.objects.forEach(o=>pos[o.id]={x:o.x,y:o.y,rot:o.type==='resurfacer'?(o.rot||0):undefined});
   const steps=[], n=maxStep(), R=5*Math.max(1,settings.size);
-  const mover=o=>o.type==='player'||o.type==='coach', puckF=o=>o.type==='puck';
+  const mover=isMover, puckF=o=>o.type==='puck';
   for(let s=1;s<=n;s++){
     const startPos=clone(pos), tracks=[], claimed=new Set();
     for(const l of drill.lines.filter(l=>l.step===s)){
@@ -686,10 +712,11 @@ function buildTimeline(){
       if(l.actor&&objById(l.actor)) actor=l.actor; else actor=nearestId(startPos,isSkate(l.kind)?mover:puckF,p0,R,claimed);
       if(actor) claimed.add(actor);
       if(l.kind==='carry'){ puck=nearestId(startPos,puckF,p0,R,claimed); if(puck) claimed.add(puck); }
-      const dur=Math.max(0.3,S.len/KIND[l.kind].speed);
-      tracks.push({l,S,actor,puck,dur});
+      const ao=actor&&objById(actor), res=ao&&ao.type==='resurfacer';
+      const dur=Math.max(0.3,S.len/(res?7:KIND[l.kind].speed));
+      tracks.push({l,S,actor,puck,dur,res,trail:res&&ao.style==='trail'});
       const e=S.pts[S.pts.length-1];
-      if(actor) pos[actor]={x:e.x,y:e.y};
+      if(actor){ pos[actor]={x:e.x,y:e.y}; if(res){ const q=at(S,Math.max(0,S.len-1)); pos[actor].rot=Math.atan2(e.y-q.y,e.x-q.x)*180/Math.PI; } }
       if(puck) pos[puck]=carryPos(S,S.len);
     }
     steps.push({tracks,startPos,dur:Math.max(0.6,...tracks.map(t=>t.dur))});
@@ -697,11 +724,13 @@ function buildTimeline(){
   return steps;
 }
 function computeFrame(){
-  const st=A.steps[A.si], pos=clone(st.startPos), ghosts=[], t=Math.max(0,A.t);
+  const st=A.steps[A.si], pos=clone(st.startPos), ghosts=[], trails=[], t=Math.max(0,A.t);
+  for(let j=0;j<A.si;j++) for(const tr of A.steps[j].tracks) if(tr.trail) trails.push(tr.S.pts);
   for(const tr of st.tracks){ const d=Math.min(1,t/tr.dur)*tr.S.len, p=at(tr.S,d);
-    if(tr.actor) pos[tr.actor]={x:p.x,y:p.y}; else ghosts.push({x:p.x,y:p.y,puck:!isSkate(tr.l.kind)});
+    if(tr.trail&&d>0.2){ const a=tr.S.pts.filter((q,i)=>tr.S.cum[i]<d); a.push({x:p.x,y:p.y}); trails.push(a); }
+    if(tr.actor) pos[tr.actor]=tr.res?{x:p.x,y:p.y,rot:Math.atan2(p.ty,p.tx)*180/Math.PI}:{x:p.x,y:p.y}; else ghosts.push({x:p.x,y:p.y,puck:!isSkate(tr.l.kind)});
     if(tr.l.kind==='carry'){ const c=carryPos(tr.S,d); if(tr.puck) pos[tr.puck]=c; else ghosts.push({...c,puck:true}); } }
-  frame={pos,ghosts};
+  frame={pos,ghosts,trails};
 }
 function animInit(){ if(A) return true; if(!drill.lines.length){ toast('Draw some lines first'); return false; } A={steps:buildTimeline(),si:0,t:0,playing:false,once:false,done:false,shownSi:-1}; return true; }
 function animReset(quiet){ cancelAnimationFrame(raf); A=null; frame=null; if(!quiet){ renderLines(); renderObjects(); renderUI(); renderAnimBar(); } }
@@ -901,8 +930,9 @@ const ACT={
   stopToggle:()=>{ const l=selLine(); if(l){ pushUndo(); l.stop=!l.stop; commit(); } else { stopEnd=!stopEnd; if(drawing) drawing.stop=stopEnd; renderCtx(); renderUI(); } },
   kind:b=>{ const l=selLine(); if(!l) return; pushUndo(); if(isSkate(b.dataset.v)!==isSkate(l.kind)) l.actor=null; l.kind=b.dataset.v; commit(); },
   dup:dupSel, del:delSel,
-  rotL:()=>{ const s=getSel(); if(s&&s.o&&s.o.type==='net'){ pushUndo(); s.o.rot=((s.o.rot||0)-45+360)%360; commit(); } },
-  rotR:()=>{ const s=getSel(); if(s&&s.o&&s.o.type==='net'){ pushUndo(); s.o.rot=((s.o.rot||0)+45)%360; commit(); } },
+  resStyle:b=>{ const s=getSel(); if(s&&s.o&&s.o.type==='resurfacer'){ pushUndo(); s.o.style=b.dataset.v; commit(); } else { resStyle=b.dataset.v; renderTools(); renderCtx(); } },
+  rotL:()=>{ const s=getSel(); if(s&&s.o&&(s.o.type==='net'||s.o.type==='resurfacer')){ pushUndo(); s.o.rot=((s.o.rot||0)-45+360)%360; commit(); } },
+  rotR:()=>{ const s=getSel(); if(s&&s.o&&(s.o.type==='net'||s.o.type==='resurfacer')){ pushUndo(); s.o.rot=((s.o.rot||0)+45)%360; commit(); } },
   finish:()=>finishDrawing(false), cancelDraw:()=>{ drawing=null; refresh(); },
   undo, redo,
   view:b=>{ if(drill.view===b.dataset.v) return; if(editMode) pushUndo(); drill.view=b.dataset.v; animReset(true); touch(); save(); applyView(); renderHeader(); refresh(); },
