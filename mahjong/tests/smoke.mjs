@@ -190,7 +190,7 @@ await test('Settings: Everything brings them back, and the call helper needs Dea
 });
 
 await test('admin tabs: Admin button, six tabs, one panel at a time', async () => {
-  for (let i = 0; i < 5; i++) await page.click('#apptitle');
+  for (let i = 0; i < 5; i++) await page.click('#setbtn');
   await page.fill('#lpw', 'admin123'); await page.fill('#lpw2', 'admin123'); await page.press('#lpw2', 'Enter');
   await page.waitForTimeout(600);
   ok(await page.isVisible('#adminjump'), 'Admin button missing');
@@ -205,6 +205,15 @@ await test('admin tabs: Admin button, six tabs, one panel at a time', async () =
   ok(!(await page.isVisible('#adminjump')), 'Admin button still shown after sign out');
 });
 
+await test('one tap on the gear opens Settings; the title does nothing', async () => {
+  for (let i = 0; i < 5; i++) await page.click('#apptitle');
+  await page.waitForTimeout(500);
+  ok(await page.isHidden('#lock'), 'title taps still open admin sign-in');
+  await page.click('#setbtn'); await page.waitForTimeout(500);
+  ok(await page.isVisible('#setdlg'), 'Settings did not open');
+  await page.click('#setclose');
+});
+
 await test('no page errors', async () => { ok(!page.errors.length, page.errors.join(' | ')); });
 await page.screenshot({ path: path.join(out, `app-${browserName}.png`), fullPage: true });
 await ctx.close();
@@ -217,7 +226,7 @@ await test('starting settings in the card file reach a new player', async () => 
   await page.route('**/fonts.g*/**', r => r.abort());
   await page.goto(APP); await page.waitForTimeout(1200);
   ok(!(await page.isVisible('.mode')), 'did not follow the card settings');
-  await page.click('#setbtn');
+  await page.click('#setbtn'); await page.waitForSelector('#setdlg:not([hidden])');
   ok((await page.getAttribute('#psimple', 'aria-pressed')) === 'true', 'Simple not shown as chosen');
   ok(!page.errors.length, page.errors.join(' | '));
   await ctx.close();
