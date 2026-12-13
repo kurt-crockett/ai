@@ -18,7 +18,9 @@
 - Camera views for playback: flat, long side (TV broadcast angle), or short side (from behind the net)
 - Practice plans made of drills, each with its own minutes and notes
 - Automatic saving, undo/redo, and export/import to move plans between devices
-- Print or save a PDF of the whole plan, or save a drill as an image
+- Print or save a PDF of the whole plan
+- Snapshot bar: title and description, then download the drill as a PNG or PDF page with the Center Line Ice logo (at any animation step), or erase the drawing
+- Center Line Ice intro screen
 - Optional password lock that opens the app in view-only mode
 
 ## Install on iPhone / iPad

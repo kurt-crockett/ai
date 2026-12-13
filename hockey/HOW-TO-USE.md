@@ -28,6 +28,9 @@ Draw, save, and animate hockey practice plans on an NHL rink. Works on Mac, iPad
 
 ## 1. Install on iPhone / iPad
 
+When the app opens, a short **Center Line Ice** intro screen shows for about two seconds. Tap it to skip.
+
+
 1. Open the link above in **Safari**.
 2. Tap **Share** (square with an up arrow) → **Add to Home Screen**.
 3. The app appears as **Hockey Plans**, with a rink-whiteboard icon, and opens full screen like a regular app.
@@ -322,6 +325,14 @@ Back up now and then with **Export all plans**, saved to iCloud Drive or your Ma
 
 ## 11. Printing and images
 
+### Snapshot bar (Title, Description, PNG, PDF, Erase)
+The bar just above the animation controls holds:
+- **Title** and **Description**: the drill's name and notes (the same ones as in the Plans panel; change either place).
+- **⬇︎ PNG** and **⬇︎ PDF**: download a letter-size page of the current drill with the **Center Line Ice** logo at the top right, the title with a navy rule, the rink drawing, and a **Description** section, plus the plan name, date, and minutes at the bottom.
+- **⌫ Erase drawing**: removes all the lines (players and objects stay). Tap **Undo** to bring them back.
+
+**Snapshots at different stages:** download a PNG or PDF, keep drawing, and download again. You can also pause the animation partway through (or use **Step ▸**): the snapshot shows the players where they are at that moment and adds "Step 2 of 3" by the title, and the file name ends in -step2.
+
 ### Print / save as PDF (whole plan)
 **⋯ → Print / save PDF** prints every drill in the plan:
 - Plan name, date, drill count, and total minutes
@@ -333,8 +344,8 @@ To get a PDF instead of paper:
 - **Mac:** use the **PDF** button in the print dialog.
 - **iPhone / iPad:** use the Share button in the print preview, then Save to Files.
 
-### Save a drill as an image
-**⋯ → Save drill as image** creates a PNG of the current drill with its title. Send it in a text or team chat, or drop it into a slide.
+### Download from the menu
+**⋯ → Download drill as PNG / PDF** does the same as the snapshot bar buttons.
 
 ---
 

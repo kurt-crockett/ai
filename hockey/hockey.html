@@ -62,6 +62,15 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
 #stage{flex:1;min-height:0;position:relative;overflow:hidden}
 #stage.tilted{background:#ffffff!important}
 #board{position:absolute;inset:0;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;display:block}
+#snapBar{display:flex;align-items:center;gap:6px;background:#f8fafc;border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right)) 6px max(8px,env(safe-area-inset-left));flex:0 0 auto;overflow-x:auto;scrollbar-width:none}
+#snapBar input,#snapBar textarea{height:36px;border:1px solid #cbd5e1;border-radius:9px;padding:7px 10px;font-size:15px;background:#fff;color:var(--ink);flex:0 0 auto;box-sizing:border-box}
+#sTitle{width:200px;font-weight:600}#sDesc{width:min(420px,45vw);resize:none;line-height:1.3;font-family:inherit}
+#snapBar input:disabled,#snapBar textarea:disabled{background:#f1f5f9}
+#splash{position:fixed;inset:0;z-index:100;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .45s;cursor:pointer;padding:24px;text-align:center}
+#splash.hide{opacity:0;pointer-events:none}
+#splash svg{max-width:80vw;height:auto}
+#splash .sub{font:600 20px -apple-system,Helvetica,Arial,sans-serif;color:#0B1F3A;letter-spacing:.06em;text-transform:uppercase}
+#splash .tap{font:14px -apple-system,Helvetica,Arial,sans-serif;color:#64748b;margin-top:18px}
 #animBar{display:flex;align-items:center;gap:6px;background:#fff;border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));flex:0 0 auto;overflow-x:auto;scrollbar-width:none}
 .ab{flex:0 0 auto;border:1px solid #cbd5e1;background:#fff;border-radius:9px;height:36px;min-width:40px;padding:0 10px;font-weight:600;font-size:14px}
 .ab.pri{background:#16a34a;border-color:#16a34a;color:#fff;min-width:96px}
@@ -204,6 +213,13 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
     <defs><clipPath id="viewClip"><rect id="viewClipR"/></clipPath></defs><g id="world"><g clip-path="url(#viewClip)"><g id="rinkLayer"></g><g id="linesLayer"></g><g id="objLayer"></g><g id="uiLayer"></g></g></g>
    </svg>
   </div>
+  <div id="snapBar">
+   <input id="sTitle" maxlength="80" placeholder="Title" aria-label="Title">
+   <textarea id="sDesc" rows="1" placeholder="Description" aria-label="Description"></textarea>
+   <button class="ab" data-act="img" title="Download PNG">⬇︎ PNG</button>
+   <button class="ab" data-act="pdf" title="Download PDF">⬇︎ PDF</button>
+   <button class="ab edit-only" data-act="eraseLines" title="Erase the drawn lines">⌫ Erase drawing</button>
+  </div>
   <footer id="animBar">
    <button class="ab" data-act="animReset" title="Back to start">⏮</button>
    <button class="ab" data-act="animBack" title="Previous step">◀︎</button>
@@ -217,6 +233,7 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
   </footer>
  </div>
 </div>
+<div id="splash" role="dialog" aria-label="Center Line Ice"><div id="splashLogo"></div><div class="sub">Hockey Practice Planner</div><div class="tap">Tap to start</div></div>
 <div id="scrim" data-act="drawerClose"></div>
 <div id="menu"></div>
 <div id="modal"></div>
@@ -509,11 +526,11 @@ function objMarkup(o,x,y,opt={}){
   return `<g${id} transform="translate(${R1(x)} ${R1(y)})${xf}">${s}</g>`;
 }
 function ghostMarkup(g){ const k=settings.size; return g.puck?`<circle cx="${R1(g.x)}" cy="${R1(g.y)}" r="${R1(1.1*k)}" fill="${inkFix('#111')}" opacity=".85"/>`:`<circle cx="${R1(g.x)}" cy="${R1(g.y)}" r="${R1(2.4*k)}" fill="none" stroke="${TH().dark?'#cbd5e1':'#475569'}" stroke-width=".4" stroke-dasharray="1 .7"/>`; }
-function drillSVG(d,sfx,px,styleKey){
+function drillSVG(d,sfx,px,styleKey,fr){
   const saveD=drill, saveT=themeOverride; drill=d; if(styleKey) themeOverride=styleKey; const b=getView(d.view);
   const show=settings.showSteps&&maxStep()>1;
   const objs=[...d.objects].sort((a,c)=>ORDER[a.type]-ORDER[c.type]);
-  const s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${b.x} ${b.y} ${b.w} ${b.h}"${px?` width="${Math.round(b.w*px)}" height="${Math.round(b.h*px)}"`:''}><defs><clipPath id="vc${sfx}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}"/></clipPath></defs><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="${TH().dark||TH().arena?TH().bg:'#fff'}"/><g clip-path="url(#vc${sfx})">${rinkMarkup(sfx,d.nets!==false)}${d.lines.map(l=>lineMarkup(l,{showSteps:show})).join('')}${objs.map(o=>objMarkup(o,o.x,o.y,{noId:1})).join('')}</g></svg>`;
+  const s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${b.x} ${b.y} ${b.w} ${b.h}"${px?` width="${Math.round(b.w*px)}" height="${Math.round(b.h*px)}"`:''}><defs><clipPath id="vc${sfx}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}"/></clipPath></defs><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="${TH().dark||TH().arena?TH().bg:'#fff'}"/><g clip-path="url(#vc${sfx})">${rinkMarkup(sfx,d.nets!==false)}${d.lines.map(l=>lineMarkup(l,{showSteps:show})).join('')}${objs.map(o=>{ const q=(fr&&fr.pos[o.id])||o; return objMarkup(o,q.x,q.y,{noId:1,heading:q.rot}); }).join('')}${fr?fr.ghosts.map(ghostMarkup).join(''):''}</g></svg>`;
   drill=saveD; themeOverride=saveT; return s;
 }
 const ICONPTS=[{x:1.5,y:5},{x:22,y:5}];
@@ -668,7 +685,7 @@ function renderDrillList(){
 function renderDrawer(){
   renderPlanList(); renderDrillList();
   const setV=(id,v)=>{ const el=$(id); if(document.activeElement!==el) el.value=v; el.disabled=!editMode; };
-  setV('#pName',plan.name); setV('#pDate',plan.date||''); setV('#dName',drill.name); setV('#dMin',drill.minutes); setV('#dNotes',drill.notes);
+  setV('#pName',plan.name); setV('#pDate',plan.date||''); setV('#dName',drill.name); setV('#dMin',drill.minutes); setV('#dNotes',drill.notes); setV('#sTitle',drill.name); setV('#sDesc',drill.notes);
   $('#dNets').checked=drill.nets!==false; $('#dNets').disabled=!editMode;
 }
 function renderAnimBar(){
@@ -918,14 +935,46 @@ $('#logoIn').addEventListener('change',async e=>{
   if(!saveSettings()){ settings.center.image=old; return; }
   renderRink(); if($('#centerTiles')){ $('#centerTiles').innerHTML=centerTilesH(); renderCenterBox(); } toast('Center ice image saved');
 });
-async function saveImage(){
-  const d=drill, b=getView(d.view), px=12, head=72;
-  const img=new Image(); img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(drillSVG(d,'img',px));
-  try{ await img.decode(); }catch(e){ await new Promise(r=>{ img.onload=r; setTimeout(r,800); }); }
-  const c=document.createElement('canvas'); c.width=Math.round(b.w*px); c.height=Math.round(b.h*px)+head; const g=c.getContext('2d');
-  g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.fillStyle='#0f172a'; g.font='bold 34px -apple-system,Helvetica,Arial,sans-serif';
-  g.fillText(`${plan.name} — ${d.name} (${+d.minutes||0} min)`,24,48); g.drawImage(img,0,head,c.width,c.height-head);
-  c.toBlob(bl=>shareOrDownload(bl,`${slug(plan.name)}-${slug(d.name)}.png`,'image/png'),'image/png');
+function logoSVG(dark,h){
+  const n=dark?'#FFFFFF':'#0B1F3A', ice=dark?'#9FD3F0':'#4FA8D8', F='font-family="Barlow Condensed,\'Arial Narrow\',\'Helvetica Neue\',Arial,sans-serif"', T=w=>`textLength="${w}" lengthAdjust="spacingAndGlyphs"`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 140" height="${h}" width="${Math.round(h*380/140)}" role="img" aria-label="Center Line Ice"><text x="176" y="78" text-anchor="end" ${T(168)} ${F} font-weight="800" font-size="74" fill="${n}">CENTER</text><rect x="186" y="8" width="9" height="78" fill="#C8102E"/><text x="205" y="78" ${T(150)} ${F} font-weight="800" font-size="74" fill="${n}">LINE</text><line x1="40" y1="104" x2="160" y2="104" stroke="${ice}" stroke-width="2"/><line x1="222" y1="104" x2="342" y2="104" stroke="${ice}" stroke-width="2"/><text x="190.5" y="114" text-anchor="middle" ${T(56)} ${F} font-size="30" font-weight="600" fill="${ice}" letter-spacing="10">ICE</text></svg>`;
+}
+async function svgImg(svg){ const img=new Image(); img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); try{ await img.decode(); }catch(e){ await new Promise(r=>{ img.onload=r; setTimeout(r,800); }); } return img; }
+function wrapText(g,text,maxW){ const out=[]; for(const para of String(text||'').split('\n')){ if(!para.trim()){ out.push(''); continue; } let line=''; for(const w of para.split(/\s+/)){ const t=line?line+' '+w:w; if(g.measureText(t).width>maxW&&line){ out.push(line); line=w; } else line=t; } out.push(line); } return out; }
+async function snapshotCanvas(){
+  const d=drill, W=1700, H=2200, M=150, CW=W-2*M, NAVY='#1e3350', ps=settings.printStyle==='same'?null:settings.printStyle;
+  const c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d');
+  g.fillStyle='#fff'; g.fillRect(0,0,W,H);
+  const FONT='-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif';
+  const logo=await svgImg(logoSVG(false,150)); g.drawImage(logo,W-M-logo.width,90,logo.width,150);
+  let y=470; g.fillStyle='#000'; g.font=`500 104px ${FONT}`; g.textBaseline='alphabetic';
+  const tl=wrapText(g,d.name||'Untitled drill',CW); for(const l of tl.slice(0,2)){ g.fillText(l,M,y); y+=118; } y-=118;
+  if(A){ g.font=`500 40px ${FONT}`; g.fillStyle='#475569'; const st=`Step ${A.si+1} of ${A.steps.length}`; g.fillText(st,W-M-g.measureText(st).width,y); }
+  y+=38; g.fillStyle=NAVY; g.fillRect(M,y,CW,8); y+=60;
+  const svg=drillSVG(d,'snap',8,ps,A?frame:null); const rk=await svgImg(svg); let rw=CW, rh=Math.round(CW*rk.height/rk.width); if(rh>900){ rh=900; rw=Math.round(900*rk.width/rk.height); }
+  g.drawImage(rk,M+(CW-rw)/2,y,rw,rh); y+=rh+110;
+  g.fillStyle='#000'; g.font=`500 80px ${FONT}`; g.fillText('Description',M,y); y+=34; g.fillStyle=NAVY; g.fillRect(M,y,CW,8); y+=96;
+  g.fillStyle='#111'; g.font=`400 46px ${FONT}`;
+  const dl=wrapText(g,d.notes||'',CW), maxLines=Math.max(1,Math.floor((H-200-y)/64)+1);
+  dl.slice(0,maxLines).forEach((l,i)=>{ g.fillText(i===maxLines-1&&dl.length>maxLines?l+' …':l,M,y); y+=64; });
+  g.font=`400 30px ${FONT}`; g.fillStyle='#64748b'; const foot=`${plan.name||''}${plan.date?' · '+fmtDate(plan.date):''}${+d.minutes?' · '+d.minutes+' min':''}`; g.fillText(foot,M,H-90);
+  return c;
+}
+function snapName(ext){ return `${slug(plan.name)}-${slug(drill.name)}${A?'-step'+(A.si+1):''}.${ext}`; }
+async function saveImage(){ try{ const c=await snapshotCanvas(); c.toBlob(bl=>shareOrDownload(bl,snapName('png'),'image/png'),'image/png'); }catch(e){ toast('Could not make the image'); } }
+async function savePDF(){
+  try{ const c=await snapshotCanvas(); const jpg=atob(c.toDataURL('image/jpeg',.92).split(',')[1]); const img=new Uint8Array(jpg.length); for(let i=0;i<jpg.length;i++) img[i]=jpg.charCodeAt(i);
+    const enc=new TextEncoder(), parts=[], offs=[]; let len=0; const add=x=>{ const u=typeof x==='string'?enc.encode(x):x; parts.push(u); len+=u.length; };
+    const obj=(n,body)=>{ offs[n]=len; add(`${n} 0 obj\n${body}\nendobj\n`); };
+    add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+    obj(1,'<</Type/Catalog/Pages 2 0 R>>'); obj(2,'<</Type/Pages/Kids[3 0 R]/Count 1>>');
+    obj(3,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Resources<</XObject<</Im0 4 0 R>>>>/Contents 5 0 R>>');
+    offs[4]=len; add(`4 0 obj\n<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${img.length}>>\nstream\n`); add(img); add('\nendstream\nendobj\n');
+    const cs='q 612 0 0 792 0 0 cm /Im0 Do Q'; obj(5,`<</Length ${cs.length}>>\nstream\n${cs}\nendstream`);
+    const xref=len; let x='xref\n0 6\n0000000000 65535 f \n'; for(let i=1;i<=5;i++) x+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+    add(x+`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`);
+    shareOrDownload(new Blob(parts,{type:'application/pdf'}),snapName('pdf'),'application/pdf');
+  }catch(e){ toast('Could not make the PDF'); }
 }
 function legendH(){ return LINE_KINDS.map(k=>`<span><svg viewBox="0 0 24 10" width="54" height="22">${lineMarkup({kind:k,color:'#111',points:ICONPTS},{w:.9})}</svg>${KIND[k].label}</span>`).join('')+`<span><svg viewBox="0 0 24 10" width="54" height="22">${lineMarkup({kind:'skate',color:'#111',points:ICONPTS,stop:true},{w:.9})}</svg>Stop</span>`; }
 function doPrint(){
@@ -937,7 +986,7 @@ function doPrint(){
 /* ================= menu, modals, lock ================= */
 function openMenu(){
   const it=(a,l)=>`<button data-act="${a}">${l}</button>`;
-  let h=it('img','🖼&nbsp; Save drill as image')+it('print','🖨&nbsp; Print / save PDF (whole plan)')+'<hr>'+it('exportPlan','⬆︎&nbsp; Export this plan')+(editMode?it('exportAll','⬆︎&nbsp; Export all plans'):'')+it('importPlans','⬇︎&nbsp; Import plans')+'<hr>';
+  let h=it('img','🖼&nbsp; Download drill as PNG')+it('pdf','📄&nbsp; Download drill as PDF')+it('print','🖨&nbsp; Print / save PDF (whole plan)')+'<hr>'+it('exportPlan','⬆︎&nbsp; Export this plan')+(editMode?it('exportAll','⬆︎&nbsp; Export all plans'):'')+it('importPlans','⬇︎&nbsp; Import plans')+'<hr>';
   if(editMode) h+=it('clearDrill','🧹&nbsp; Clear this drill')+it('settings','⚙︎&nbsp; Settings');
   if(settings.pwHash) h+=editMode?it('lock','🔒&nbsp; Lock editing'):it('unlock','🔓&nbsp; Unlock editing');
   h+=it('help','❓&nbsp; How to use');
@@ -1083,7 +1132,8 @@ const ACT={
   drillDown:b=>{ const i=plan.drills.findIndex(d=>d.id===b.dataset.id); if(i>=0&&i<plan.drills.length-1){ [plan.drills[i+1],plan.drills[i]]=[plan.drills[i],plan.drills[i+1]]; touch(); save(); renderDrillList(); renderHeader(); } },
   animReset:()=>animReset(), animBack, animPlay, animNext,
   loop:()=>{ loop=!loop; renderAnimBar(); },
-  img:saveImage, print:doPrint,
+  img:saveImage, pdf:savePDF, print:doPrint,
+  eraseLines:()=>{ if(!drill.lines.length){ toast('No lines to erase'); return; } pushUndo(); drill.lines=[]; selection=null; drawing=null; animReset(true); commit(); toast('Drawing erased — tap Undo to bring it back'); },
   exportPlan:()=>exportPlans([plan],slug(plan.name)+'.json'),
   exportAll:()=>exportPlans(db.plans,'hockey-plans-all.json'),
   importPlans:()=>$('#fileIn').click(),
@@ -1109,10 +1159,12 @@ $('#drillSel').addEventListener('change',e=>openDrill(e.target.value));
 $('#speedSel').addEventListener('change',e=>{ speedMul=parseFloat(e.target.value)||1; });
 $('#pName').addEventListener('input',e=>{ plan.name=e.target.value; touch(); save(); renderPlanList(); renderHeader(); });
 $('#pDate').addEventListener('change',e=>{ plan.date=e.target.value; touch(); save(); renderPlanList(); });
-$('#dName').addEventListener('input',e=>{ drill.name=e.target.value; touch(); save(); renderDrillList(); renderHeader(); });
+$('#dName').addEventListener('input',e=>{ drill.name=e.target.value; $('#sTitle').value=drill.name; touch(); save(); renderDrillList(); renderHeader(); });
+$('#sTitle').addEventListener('input',e=>{ drill.name=e.target.value; $('#dName').value=drill.name; touch(); save(); renderDrillList(); renderHeader(); });
+$('#sDesc').addEventListener('input',e=>{ drill.notes=e.target.value; $('#dNotes').value=drill.notes; touch(); save(); });
 $('#dMin').addEventListener('input',e=>{ drill.minutes=Math.max(0,parseInt(e.target.value)||0); touch(); save(); renderDrillList(); renderPlanList(); });
 $('#dNets').addEventListener('change',e=>{ pushUndo(); drill.nets=e.target.checked; renderRink(); commit(); });
-$('#dNotes').addEventListener('input',e=>{ drill.notes=e.target.value; touch(); save(); });
+$('#dNotes').addEventListener('input',e=>{ drill.notes=e.target.value; $('#sDesc').value=drill.notes; touch(); save(); });
 document.addEventListener('keydown',e=>{
   if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||'')||modal.classList.contains('show')) return;
   if(e.key===' '){ e.preventDefault(); animPlay(); return; }
@@ -1134,6 +1186,7 @@ settings.center={type:'none',text:'',initials:'',image:null,...(settings.center|
 if(!RINK_STYLES[settings.rinkStyle]) settings.rinkStyle='classic';
 if(settings.printStyle!=='same'&&!RINK_STYLES[settings.printStyle]) settings.printStyle='same';
 renderAll();
+(()=>{ const sp=$('#splash'); $('#splashLogo').innerHTML=logoSVG(false,Math.min(220,innerWidth*0.28)); const hide=()=>{ sp.classList.add('hide'); setTimeout(()=>sp.remove(),500); }; sp.addEventListener('click',hide); setTimeout(hide,2200); })();
 </script>
 </body>
 </html>
