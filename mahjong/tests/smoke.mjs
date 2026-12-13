@@ -91,6 +91,20 @@ await test('a complete hand shows Mahjong!', async () => {
   ok((await topHand(page)).includes('Mahjong!'), await topHand(page));
 });
 
+await test('I won saves the hand to the game log', async () => {
+  ok(await page.isVisible('.wonbtn'), 'no I won button on a Mahjong hand');
+  await page.click('.wonbtn');
+  ok((await page.textContent('#logsum')).includes('1 win'), await page.textContent('#logsum'));
+  await page.click('#gamelog summary'); await page.click('#logundo');
+  ok((await page.textContent('#logsum')).includes('no wins'), 'remove last win failed');
+});
+
+await test('VoiceOver labels use tile names', async () => {
+  ok((await page.getAttribute('#rack .t', 'aria-label')).startsWith('Remove 1 Bam'), await page.getAttribute('#rack .t', 'aria-label'));
+  ok((await page.getAttribute('#count', 'aria-label')) === '14 of 14 tiles', 'count label');
+  ok((await page.textContent('#srtop')).startsWith('Best hand:'), 'best hand not announced');
+});
+
 await test('ranking: one tile short is 1 away and lists what is still needed', async () => {
   await page.click('#rack .t >> nth=13');
   ok((await topHand(page)).includes('1 away'), await topHand(page));
@@ -239,6 +253,21 @@ await test('pull bar on the rack shows the title after scrolling down', async ()
   ok(!(await page.evaluate(() => document.body.classList.contains('peek'))), 'title not hidden again');
 });
 
+await test('Share hand link opens the same rack, and Undo brings yours back', async () => {
+  await page.click('#newgame'); await add(page, ['2B', '2B', '4B', 'N']);
+  const link = await page.evaluate(() => { navigator.share = undefined; return null; });
+  await page.evaluate(() => navigator.clipboard.writeText = async t => { window.__copied = t; });
+  await page.click('#share');
+  const url = await page.evaluate(() => window.__copied);
+  ok(url && url.includes('#hand=2B.2B.4B.N'), 'bad link ' + url);
+  await page.click('#newgame'); await add(page, ['E']);
+  await page.goto(url); await page.waitForTimeout(800);
+  ok((await page.$$eval('#rack .t', l => l.length)) === 4, 'shared rack not opened');
+  ok(!(await page.evaluate(() => location.hash)), 'link left in the address bar');
+  await page.click('#undo');
+  ok((await page.$$eval('#rack .t', l => l.length)) === 1, 'undo did not bring back own tiles');
+});
+
 await test('no page errors', async () => { ok(!page.errors.length, page.errors.join(' | ')); });
 await page.screenshot({ path: path.join(out, `app-${browserName}.png`), fullPage: true });
 await ctx.close();
@@ -246,7 +275,7 @@ await ctx.close();
 await test('starting settings in the card file reach a new player', async () => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
   const page = await ctx.newPage(); page.errors = []; page.on('pageerror', e => page.errors.push(e.message));
-  const card = JSON.parse(FIXTURE); card.settings = { need: true, conc: true, guru: true, pass3: false, safe: false, chance: false, pin: false, dead: false, call: false, jx: false, deal: false };
+  const card = JSON.parse(FIXTURE); card.settings = { preset: 'simple', need: true, conc: true, guru: true, pass3: false, safe: false, chance: false, pin: false, dead: false, call: false, jx: false, deal: false };
   await page.route('**/mahjong_hands.json', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(card) }));
   await page.route('**/fonts.g*/**', r => r.abort());
   await page.goto(APP); await page.waitForTimeout(1200);

@@ -192,4 +192,8 @@ The admin password is stored inside the card file, so it changes everywhere once
 
 ## Automatic checks
 
-Every time something in the `mahjong` folder is pushed to GitHub, GitHub runs `mahjong/tests/smoke.mjs` in Chrome and Safari engines with a made-up practice card. It checks that the card file is valid and that tile entry, ranking, Mahjong, the Charleston pick, dead tiles, calling, joker swaps, pinning, New game, the Simple and Everything settings, starting settings from the card, and offline use still work. See the results on github.com under **ai → Actions → Mahjong smoke tests**. A red ✗ means a change broke something.
+Every time something in the `mahjong` folder is pushed to GitHub, GitHub runs `mahjong/tests/smoke.mjs` in Chrome and Safari engines with a made-up practice card. It checks that the card file is valid and that tile entry, ranking, Mahjong, the Charleston pick, dead tiles, calling, joker swaps, pinning, New game, the Simple and Everything settings, starting settings from the card, sharing a hand, the game log, VoiceOver labels, the pull-down bar and offline use still work. See the results on github.com under **ai → Actions → Mahjong smoke tests**. A red ✗ means a change broke something.
+
+**If a website publish stalls:** GitHub's own publish step sometimes gets stuck copying files and gives up after 10 minutes. A small workflow (`.github/workflows/pages-retry.yml`, **Retry failed website publish** under Actions) re-runs it automatically, up to two more times. If it still fails, open **ai → Actions → pages build and deployment**, pick the failed run and tap **Re-run jobs**.
+
+After a big update, run `mahjong_iphone_checklist.md` on a real iPhone.

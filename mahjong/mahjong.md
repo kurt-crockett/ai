@@ -24,6 +24,7 @@
 - **Pull-down bar:** after you scroll down, a small bar appears under the rack. Pull it down (or tap it) to show the title, gear and Admin button above the rack without losing your place. Push it up, tap it again or keep scrolling to hide them.
 - **Undo** steps back one change (tiles, dead tiles or jokers). **Clear** empties your rack.
 - **New game** clears your rack, dead tiles, their jokers and your pinned hand in one tap. Undo brings the game back.
+- **Share hand** sends a link to your rack (and your dead tiles) by Messages, email or anything on the share sheet. Opening the link loads that rack; **Undo** brings back the tiles you had.
 - **Deal a practice hand** deals 14 random tiles, for practicing hand choice and Charleston passes.
 
 ## Settings
@@ -39,9 +40,11 @@ Tap the **gear** in the header to choose which features you want. Settings are s
 | Display | Bigger tiles and text (5 tiles per row in the picker), Hide concealed (C) hands option |
 | Charleston | Best 3 to pass, Safe to pass or discard |
 | During play | Still need, Rank by real chances, Pin a target hand, Dead tiles, Call helper, Their jokers and joker swap |
-| Extras | Deal a practice hand, Mahjong Guru sound |
+| Extras | Share hand, Game log, Deal a practice hand, Mahjong Guru sound |
 
 The **Call helper** needs **Dead tiles**: turning the call helper on also turns Dead tiles on, and turning Dead tiles off also turns the call helper off.
+
+**Simple and Everything stay in step with new features:** if a setup was chosen with Simple or Everything, features added in later updates follow that choice (off for Simple, on for Everything).
 
 **Starting settings:** the card can include starting settings chosen by the admin. A player who hasn't changed anything follows them, and changing **Bigger tiles** alone doesn't count as a change. Once a player changes a setting, their own choices stay; **Use the card's starting settings** goes back. Without starting settings in the card, everything is on.
 
@@ -68,9 +71,17 @@ The **Call helper** needs **Dead tiles**: turning the call helper on also turns 
   - With 14 tiles on your rack, it reminds you to take your own discard off first.
 - **Joker swap** – if a joker on another rack stands for a tile you hold, a box tells you to swap it on your turn. It warns you if your top hand needs that tile in a pair or single. **I swapped it** puts the joker on your rack and marks your tile dead.
 
+## Game log
+
+- When a hand shows **Mahjong!** with 14 tiles on your rack, tap **I won with this hand** to save it.
+- **Game log** (below the hands) shows your wins, total points, points per win, wins this week, the hands you make most, and your last 20 wins.
+- **Remove the last win** undoes a mistaken save; **Clear the log** (tap twice) starts over. The log is saved on each phone.
+
 ## Other
 
 - **Works without internet** once the app has been opened once.
+- **VoiceOver:** tiles are read by name ("Remove 2 Bam from your rack"), the tile count and the best hand are announced as they change, and the Settings panel keeps keyboard focus inside it while open.
+- **Fast on older phones:** tested with a 70-hand card; each tap takes under about 60 ms even on a phone several times slower than a new one.
 - **Updates itself** – when a new version of the app or the card is published, the app picks it up the next time it opens. If it's already open, a bar says **A new version is ready** with an **Update** button.
 - **Mahjong Guru** – double-tap the Guru on the lock screen to hear "Let's play… Maaahhh-jooong!".
 - **Admin mode** – tap the title or the gear 5 times quickly. A gold **Admin** button at the top jumps to the admin tabs (Builder, Hands, Publish, Cards, Backups, Help). In admin mode, Settings also has **Use my settings for players**. See `mahjong_updating_hands.md` for editing and publishing the card.
@@ -89,6 +100,7 @@ The **Call helper** needs **Dead tiles**: turning the call helper on also turns 
 | `installapp.html`, `howtouseapp.html` and their `.mp4` videos | The two help videos |
 | `mahjong_icon.png`, `mahjong_guru_*`, `mahjong_guru_voice.mp3` | Icon, Mahjong Guru pictures and sound |
 | `tests/` | Automatic checks GitHub runs on every change |
+| `mahjong_iphone_checklist.md` | A 2-minute check to run on a real iPhone after big updates |
 | `mahjong_updating_hands.md` | How to edit, publish, back up and restore the card |
 
 # Mahjong Hand Finder – Pattern Format
