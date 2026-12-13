@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-build" content="20261213-1017">
+<meta name="app-build" content="20261213-1128">
 <meta name="theme-color" content="#0f5a3c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -36,7 +36,15 @@ button:focus-visible,.btn:focus-within,textarea:focus-visible,.t:focus-visible{o
 
 <style>
 header{background:var(--felt);color:#eef6f0;padding:max(18px,env(safe-area-inset-top)) 0 6px}
-header h1{font-size:clamp(28px,8vw,44px);font-weight:800}
+header h1{font-size:clamp(28px,8vw,44px);font-weight:800}header .hwrap p{padding-right:62px}
+.hwrap{position:relative}.sizebtn{position:absolute;right:max(14px,3vw);bottom:0;min-height:44px;min-width:50px;padding:0 8px;background:#1b7650;border-color:#2c8d63;color:#fff;font-weight:800;font-size:15px;gap:1px;align-items:baseline}
+.sizebtn span{font-size:21px}.sizebtn[aria-pressed=true]{background:#e8be46;color:#3c230a;border-color:#e8be46}
+body.big{font-size:19px}body.big .t b{font-size:26px}body.big .t i{font-size:12px}
+body.big .picker .prow{grid-template-columns:repeat(5,minmax(0,1fr));max-width:520px}body.big .picker .t b{font-size:clamp(22px,7vw,32px)}body.big .picker .t i{font-size:clamp(10px,3vw,13px)}
+body.big .rack .t b{font-size:clamp(22px,6.4vw,30px)}body.big .rack .t i{font-size:clamp(9px,2.6vw,12px)}
+body.big .pat .t,body.big .pass .t,body.big .need .t,body.big .deadbox .t{width:clamp(30px,8.6vw,40px)}body.big .pat .t b,body.big .pass .t b,body.big .need .t b,body.big .deadbox .t b{font-size:clamp(17px,4.9vw,21px)}
+body.big .pat .t i,body.big .pass .t i,body.big .need .t i,body.big .deadbox .t i{font-size:clamp(8px,2.3vw,10px)}
+body.big .cl{font-size:clamp(18px,5.2vw,22px)}body.big .hint,body.big .leg,body.big .meta{font-size:16px}body.big .hand .nm{font-size:20px}
 header p{margin:6px 0 0;color:#bfe0cc;max-width:60ch;font-size:clamp(15px,4vw,17px)}
 .dock{position:sticky;top:0;z-index:5;background:var(--felt);color:#fff;padding:8px 0 10px;padding-top:max(8px,env(safe-area-inset-top));box-shadow:0 6px 12px -8px #0008}
 .rack{background:#7a4a24;border-radius:12px;padding:8px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;min-height:calc((100vw - 28px - 46px)/7*4/3 + 16px);box-shadow:inset 0 -5px 0 #5d3618;align-content:center}
@@ -50,7 +58,8 @@ header p{margin:6px 0 0;color:#bfe0cc;max-width:60ch;font-size:clamp(15px,4vw,17
 @media(min-width:700px){.rack{grid-template-columns:repeat(14,minmax(0,1fr));min-height:auto}}
 @media(max-height:560px){.dock{position:static}}
 </style>
-<header><div class="wrap">
+<header><div class="wrap hwrap">
+  <button type="button" id="sizebtn" class="sizebtn" aria-pressed="false" aria-label="Bigger tiles and text">A<span>A</span></button>
   <h1 id="apptitle">Mahjong Hand Finder</h1>
   <p>Tap in your tiles and get the hands on your card ranked by how close you are.</p>
 </div></header>
@@ -71,21 +80,25 @@ header p{margin:6px 0 0;color:#bfe0cc;max-width:60ch;font-size:clamp(15px,4vw,17
 .picker .t[disabled]{opacity:.35;cursor:default}
 .picker .t s{position:absolute;top:-5px;right:-3px;background:var(--acc);color:#fff;text-decoration:none;font-size:11px;font-weight:800;border-radius:9px;min-width:18px;height:18px;display:grid;place-items:center}
 .hint{font-size:14px;color:var(--mut);margin:0 0 12px}
-.mode{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0 0 10px}
+.gamerow{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.gamerow button{min-height:38px;font-size:15px}
+.jxbox{border-left-color:var(--jok)}.jxbox .t{filter:none;opacity:1}
+.mode button{flex:1 1 auto}.mode{display:inline-flex;max-width:100%;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0 0 10px}
 .mode button{border:0;border-radius:0;min-height:40px;padding:0 16px;font-weight:700;background:var(--card);color:var(--ink)}
-.mode button.on{background:#0f5a3c;color:#fff}.mode #mdead.on{background:#5b5f66}
+.mode button.on{background:#0f5a3c;color:#fff}.mode #mdead.on{background:#5b5f66}.mode #mjx.on{background:var(--jok)}.mode button{padding:0 12px}
 .deadbox{background:var(--card);border:1px solid var(--line);border-left:5px solid #8a8f97;border-radius:12px;padding:10px 12px;margin:0 0 14px}
-.deadbox .dtop{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.deadbox .meta{color:var(--mut);font-size:13px;flex:1}
-.deadbox #dclear{min-height:32px;padding:0 12px;font-size:14px}
+.deadbox .dtop{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap}.deadbox .dtop strong{flex:1}.deadbox .meta{color:var(--mut);font-size:13px;flex:1 1 100%;order:3}
+.deadbox #dclear,.deadbox #jclear{min-height:32px;padding:0 12px;font-size:14px}
 .deadbox .tiles{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.deadbox .t{width:clamp(23px,6.6vw,30px);cursor:pointer;filter:grayscale(.55);opacity:.8}
 .deadbox .t b{font-size:clamp(13px,3.8vw,16px)}.deadbox .t i{font-size:clamp(6.5px,1.8vw,8px);margin-top:2px}
-.pk.dead .t{filter:grayscale(.35)}.picker .t s.d{background:#5b5f66}.picker .t s.d2{left:-3px;right:auto;background:#5b5f66}
+.pk.dead .t{filter:grayscale(.35)}.picker .t s.d{background:#5b5f66}.picker .t s.d2{left:-3px;right:auto;background:#5b5f66}.picker .t s.j{background:var(--jok)}
 </style>
 <section class="wrap picker">
   <h2>Tap tiles to add them</h2>
-  <div class="mode" role="group" aria-label="Tapping a tile adds it to"><button type="button" id="mrack" class="on" aria-pressed="true">My rack</button><button type="button" id="mdead" aria-pressed="false">Dead tiles</button></div>
+  <div class="mode" role="group" aria-label="Tapping a tile adds it to"><button type="button" id="mrack" class="on" aria-pressed="true">My rack</button><button type="button" id="mdead" aria-pressed="false">Dead tiles</button><button type="button" id="mjx" aria-pressed="false">Their jokers</button></div>
+  <div class="gamerow"><button type="button" id="newgame">New game</button><button type="button" id="deal">Deal a practice hand</button></div>
   <p class="hint" id="phint">Tap a tile on the rack to take it back.</p>
   <div class="deadbox" id="deadbox" hidden><div class="dtop"><strong>Dead tiles</strong> <span class="meta">discarded or exposed by other players</span><button type="button" id="dclear">Clear</button></div><div class="tiles" id="dead"></div></div>
+  <div class="deadbox jxbox" id="jxbox" hidden><div class="dtop"><strong>Jokers on other racks</strong> <span class="meta">tap the tile each exposed joker stands for</span><button type="button" id="jclear">Clear</button></div><div class="tiles" id="jx"></div></div>
   <div id="picker" class="pk"></div>
 </section>
 
@@ -114,17 +127,27 @@ header p{margin:6px 0 0;color:#bfe0cc;max-width:60ch;font-size:clamp(15px,4vw,17
 .leg{font-size:13px;color:var(--mut);margin:0 0 12px}
 .none{color:var(--mut)}
 #more{margin-top:4px}
+.cardpick{display:flex;align-items:center;gap:8px;font-weight:700;margin:0 0 10px}.cardpick select{font:inherit;font-weight:600;min-height:40px;border-radius:10px;border:1px solid var(--line);padding:0 10px;background:var(--card);color:var(--ink)}
 .tog{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;margin:0 0 12px;flex-wrap:wrap}.tog input{width:20px;height:20px;accent-color:#0f5a3c}.tog .meta{font-weight:400;color:var(--mut);font-size:13px}
 .pass .sub{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
 .need{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:8px;font-size:14px;color:var(--mut);font-weight:700}
 .need .t{width:clamp(20px,5.6vw,26px);box-shadow:0 2px 0 #cfc3a2}.need .t b{font-size:clamp(12px,3.4vw,15px)}.need .t i{font-size:clamp(6px,1.6vw,7.5px);margin-top:1px}
 .need .x{font-weight:800;color:var(--ink);margin:0 4px 0 -2px;font-size:13px}.need .gone{outline:2px solid var(--cr);outline-offset:1px;border-radius:4px}
 .need .note{flex-basis:100%;font-weight:600;color:var(--cr);font-size:13px}
-.hand .away.dead{background:#8a8f97}.hand.isdead{opacity:.72}
+.hand .away.dead{background:#8a8f97}
+.pinb{min-height:36px;padding:0 10px;font-size:14px}.hand.pinned{border:2px solid #e8be46;box-shadow:0 0 0 3px #e8be4633}.pinb[aria-pressed=true]{background:#e8be46;border-color:#e8be46;color:#3c230a}
+.pinlab{font-size:13px;font-weight:800;color:#9a6b00;margin-top:4px}
+.need .few{outline:2px solid #e3a008;outline-offset:1px;border-radius:4px}.need .note.fewn{color:#9a6b00}
+.callbox{background:var(--card);border:1px solid var(--line);border-left:5px solid #8a8f97;border-radius:12px;padding:10px 12px;margin-bottom:12px;display:grid;gap:8px}
+.callbox.yes{border-left-color:#0f5a3c;background:light-dark(#eaf6ef,#16301f)}.callbox.swap{border-left-color:var(--jok);background:light-dark(#f3edfb,#2a2238)}
+.callbox .ctop{display:flex;gap:10px;align-items:flex-start}.callbox .ctop>span:not(.t){flex:1;font-size:15px;line-height:1.35}.callbox .t{width:34px;flex:none}
+.callbox .cx{min-height:34px;min-width:34px;padding:0;border:0;background:transparent;font-size:18px;color:var(--mut)}
+.callbox>button{justify-self:start;min-height:40px}.hand.isdead{opacity:.72}
 </style>
 <section class="wrap res">
   <h2>Best hands to go for</h2>
-  <p class="leg">Faded tiles are ones you still need. A purple J means one of your jokers fills that spot.</p>
+  <label class="cardpick" id="cardpick" hidden>Card <select id="cardsel"></select></label>
+  <p class="leg">Faded tiles are ones you still need. A purple J means one of your jokers fills that spot. Hands that need scarce tiles rank lower. Tap Pin to keep your target hand on top.</p>
   <label class="tog"><input type="checkbox" id="hidec"> Hide concealed (C) hands <span class="meta">for after you've exposed tiles</span></label>
   <div id="results"></div>
 </section>
@@ -274,6 +297,13 @@ body:not(.admin) .admin-only{display:none!important}
       <label class="bf" id="ghpw2row" hidden>New card password again<input id="ghpw2" type="password" autocomplete="off"></label>
       <div class="cbar"><button id="ghpub" type="button" class="primary">Publish to GitHub</button></div>
       <p id="ghmsg" class="bmsg" aria-live="polite"></p>
+      <h4>Cards</h4>
+      <p class="bhint" id="ghcards"></p>
+      <div class="cbar"><button id="ghdefault" type="button" hidden>Make this the players' default card</button></div>
+      <label class="bf">Start a new card for year<input id="ghyear" inputmode="numeric" maxlength="4" placeholder="2027"></label>
+      <div class="cbar"><button id="ghnew" type="button">Start new card</button></div>
+      <p class="bhint">The new card starts as a copy of the hands open now, locked with the card password above. Players keep the default card until you change it.</p>
+      <p id="ghcmsg" class="bmsg" aria-live="polite"></p>
       <h4>Restore a backup</h4>
       <label class="bf">Backups<select id="ghbk"><option value="">Tap "Show backups"</option></select></label>
       <div class="cbar"><button id="ghlist" type="button">Show backups</button><button id="ghrest" type="button" disabled>Restore</button></div>
@@ -434,7 +464,8 @@ function tile(t,cls='',attrs=''){
 
 let hand=[];try{hand=JSON.parse(store.get('mj.hand')||'[]').filter(t=>ORDER.includes(t))}catch(e){hand=[]}
 let dead=[];try{dead=JSON.parse(store.get('mj.dead')||'[]').filter(t=>ORDER.includes(t)&&t!=='J')}catch(e){dead=[]}
-let deadMode=false,history=[];
+let jx=[];try{jx=JSON.parse(store.get('mj.jx')||'[]').filter(t=>ORDER.includes(t)&&t!=='J')}catch(e){jx=[]}
+let mode='rack',history=[],lastDisc=store.get('mj.lastdisc')||'';
 const $=id=>document.getElementById(id);
 
 function sortT(a){a.sort((x,y)=>ORDER.indexOf(x)-ORDER.indexOf(y))}
@@ -446,11 +477,14 @@ function renderRack(){
   $('rack').innerHTML=hand.length?hand.map((t,i)=>tile(t,'',`role="button" tabindex="0" data-i="${i}" aria-label="Remove ${t}"`)).join(''):'<span class="empty">Your tiles will show here</span>';
   $('count').textContent=hand.length+' / 14';
   const c=counts(hand),dc=counts(dead);
-  $('picker').classList.toggle('dead',deadMode);
-  $('picker').innerHTML=ROWS.map(([lab,ts])=>`<div class="prow"><span class="lab">${lab}</span>${ts.map(t=>{const n=c[t]||0,d=dc[t]||0;const full=n+d>=maxOf(t)||(!deadMode&&hand.length>=14)||(deadMode&&t==='J');
-    const badge=deadMode?(d?`<s class="d">${d}</s>`:''):(n?`<s>${n}</s>`:'');
-    return tile(t,'',`role="button" tabindex="0" data-t="${t}" ${full?'disabled':''} aria-label="${deadMode?'Mark dead':'Add'} ${t}"`).replace('</span>',badge+'</span>')}).join('')}</div>`).join('');
-  sortT(dead);$('deadbox').hidden=!dead.length&&!deadMode;
+  const xc=counts(jx),deadMode=mode==='dead';$('picker').classList.toggle('dead',deadMode);
+  $('picker').innerHTML=ROWS.map(([lab,ts])=>`<div class="prow"><span class="lab">${lab}</span>${ts.map(t=>{const n=c[t]||0,d=dc[t]||0,x=xc[t]||0;
+    const full=mode==='rack'?(n+d>=maxOf(t)||hand.length>=14):mode==='dead'?(n+d>=maxOf(t)||t==='J'):(t==='J'||x>=maxOf(t));
+    const badge=mode==='dead'?(d?`<s class="d">${d}</s>`:''):mode==='jx'?(x?`<s class="j">${x}</s>`:''):(n?`<s>${n}</s>`:'');
+    return tile(t,'',`role="button" tabindex="0" data-t="${t}" ${full?'disabled':''} aria-label="${mode==='dead'?'Mark dead':mode==='jx'?'Joker stands for':'Add'} ${t}"`).replace('</span>',badge+'</span>')}).join('')}</div>`).join('');
+  sortT(dead);sortT(jx);$('deadbox').hidden=!dead.length&&!deadMode;$('jxbox').hidden=!jx.length&&mode!=='jx';
+  $('jx').innerHTML=jx.length?jx.map((t,i)=>tile(t,'',`role="button" tabindex="0" data-i="${i}" aria-label="Remove joker for ${t}"`)).join(''):'<span class="none">None yet. When another player exposes a group with a joker, tap the tile that joker stands for.</span>';
+  store.set('mj.jx',JSON.stringify(jx));
   $('dead').innerHTML=dead.length?dead.map((t,i)=>tile(t,'',`role="button" tabindex="0" data-i="${i}" aria-label="Remove dead ${t}"`)).join(''):'<span class="none">None yet. Tap tiles below as they are discarded or exposed.</span>';
   store.set('mj.hand',JSON.stringify(hand));store.set('mj.dead',JSON.stringify(dead));
   renderResults();
@@ -553,36 +587,70 @@ let card={hands:[],errs:[]};
 function deadCheck(groups,s,have,dc){const nat={};
   groups.forEach((g,gi)=>g.tiles.forEach((t,ti)=>{if(s.marks[gi][ti]==='no'&&!g.jok)nat[t]=(nat[t]||0)+1}));
   const short=Object.keys(nat).filter(t=>nat[t]>maxOf(t)-(have[t]||0)-(dc[t]||0));return short}
+// how hard the missing tiles are to get: few left of a tile, or few jokers left, makes a hand less likely
+function chance(groups,s,have,dc,liveJ){const nat={},jk={};
+  groups.forEach((g,gi)=>g.tiles.forEach((t,ti)=>{if(s.marks[gi][ti]==='no'){const o=g.jok?jk:nat;o[t]=(o[t]||0)+1}}));
+  let pen=0;const few=[];
+  new Set([...Object.keys(nat),...Object.keys(jk)]).forEach(t=>{const L=Math.max(0,maxOf(t)-(have[t]||0)-(dc[t]||0)),n=nat[t]||0,m=jk[t]||0,sp=L-n;
+    if(n&&sp>=0)pen+=n*(sp===0?.5:sp===1?.25:sp===2?.1:0);
+    if(m){const pool=Math.max(0,sp)+liveJ,x=pool-m;pen+=m*(x<0?1.2:x===0?.4:x<=2?.15:0)}
+    if(L<=1&&sp>=0)few.push([t,L])});
+  return{pen,few}}
+const handKey=h=>h.sec+'|'+h.pat;
 function renderResults(){
   const el=$('results');
   if(!hand.length){el.innerHTML='<p class="none">Add your tiles above to see which hands you\'re closest to.</p>';return}
   if(!card.hands.length){el.innerHTML='<p class="none">Add some hands to your card below.</p>';return}
-  const have=counts(hand),dc=counts(dead),hideC=$('hidec').checked;
-  const ranked=card.hands.filter(h=>!(hideC&&h.conc)).map(h=>{let best=null,bg=null,bs=null;for(const g of h.vars){const s=score(g,have),sh=deadCheck(g,s,have,dc);s.dead=sh.length>0;
-      if(!best||(+s.dead)-(+best.dead)<0||(s.dead===best.dead&&(s.miss<best.miss||(s.miss===best.miss&&s.ju<best.ju)))){best=s;bg=g;bs=sh}}best.short=bs;return{h,s:best,g:bg}})
-    .sort((a,b)=>(+a.s.dead)-(+b.s.dead)||a.s.miss-b.s.miss||b.h.pts-a.h.pts);
+  const have=counts(hand),dc=counts(dead),hideC=$('hidec').checked,pin=store.get('mj.pin')||'';
+  const liveJ=Math.max(0,8-(have.J||0)-jx.length);
+  const pick=(h,hv)=>{let best=null,bg=null;for(const g of h.vars){const s=score(g,hv),sh=deadCheck(g,s,hv,dc),c=chance(g,s,hv,dc,liveJ);s.dead=sh.length>0;s.short=sh;s.eff=s.miss+c.pen;s.few=c.few;
+      if(!best||(+s.dead)-(+best.dead)<0||(s.dead===best.dead&&(s.eff<best.eff-1e-9||(Math.abs(s.eff-best.eff)<1e-9&&s.ju<best.ju)))){best=s;bg=g}}return{s:best,g:bg}};
+  const ranked=card.hands.filter(h=>!(hideC&&h.conc)).map(h=>({h,...pick(h,have)}))
+    .sort((a,b)=>(+(handKey(b.h)===pin))-(+(handKey(a.h)===pin))||(+a.s.dead)-(+b.s.dead)||a.s.eff-b.s.eff||a.s.miss-b.s.miss||b.h.pts-a.h.pts);
   lastRanked=ranked;
   if(!ranked.length){el.innerHTML='<p class="none">Every hand on the card is concealed. Untick "Hide concealed (C) hands" to see them.</p>';return}
-  const live=ranked.filter(r=>!r.s.dead),top=live.slice(0,3);
+  const live=ranked.filter(r=>!r.s.dead||handKey(r.h)===pin),top=live.slice(0,3);
   const passT=hand.filter(t=>t!=='J'&&top.length&&top.every(r=>r.s.unused.includes(t)));
   const passUnique=[];const pc=counts(passT);const tc=top.map(r=>counts(r.s.unused));
   Object.keys(pc).forEach(t=>{const k=Math.min(...tc.map(c=>c[t]||0));for(let i=0;i<k;i++)passUnique.push(t)});
-  // Charleston: value each tile copy by how many of the top 5 live hands use it (best hand counts most)
   // Charleston: try taking out each tile and see how much further the top 5 live hands get; pass the 3 that hurt least
   const ch=hand.length>=9&&live.length?charleston(live.slice(0,5),have):[];sortT(ch);
   const sortedPass=passUnique.sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b));
   const passHTML=`<div class="pass">${ch.length===3?`<strong>Best 3 to pass</strong> <span class="meta">(Charleston: least useful to your top hands)</span><div class="tiles">${ch.map(t=>tile(t)).join('')}</div><div class="sub">`:'<div>'}<strong>Safe to pass or discard</strong> <span class="meta">(not used by any of your top 3 hands)</span><div class="tiles">${sortedPass.length?sortedPass.map(t=>tile(t)).join(''):'<span class="none">Every tile helps at least one of your top hands.</span>'}</div></div></div>`;
+  // call helper: should I call the last discard?
+  let callHTML='';
+  if(lastDisc&&dead.includes(lastDisc)&&hand.length>=14)callHTML=`<div class="callbox no"><div class="ctop">${tile(lastDisc)}<span><strong>Last discard</strong><br>You have 14 tiles. Take your own discard off the rack first, then the app can tell you whether to call.</span><button type="button" class="cx" id="calldone" aria-label="Dismiss">✕</button></div></div>`;
+  else if(lastDisc&&dead.includes(lastDisc)){const t=lastDisc,h2={...have,[t]:(have[t]||0)+1};let verdict=null,helpsPair=null,helpsConc=null;
+    for(const r of live.slice(0,8)){const b=pick(r.h,h2);if(b.s.miss===0){verdict={kind:'mj',r};break}
+      if(b.s.miss>=r.s.miss)continue;
+      const gi=b.g.findIndex((gr,k)=>gr.jok&&gr.tiles.includes(t)&&b.s.marks[k].every(m=>m!=='no')&&gr.tiles.some((x,ti)=>x===t&&b.s.marks[k][ti]==='ok'));
+      if(gi>=0&&!r.h.conc){if(!verdict)verdict={kind:'grp',r,b,gi}}else if(gi>=0){if(!helpsConc)helpsConc=r}else if(!helpsPair)helpsPair=r}
+    const nm=r=>esc(r.h.sec||r.h.name);
+    const msg=verdict?verdict.kind==='mj'?`<b>Call it for Mahjong!</b> It completes ${nm(verdict.r)}.`
+      :`<b>Call it.</b> It completes ${verdict.b.g[verdict.gi].tiles.length} of a kind for ${nm(verdict.r)} (then ${verdict.b.s.miss} away). You'll expose that group.`
+      :helpsConc?`<b>Don't call it.</b> It would complete a group for ${nm(helpsConc)}, but that hand is concealed (C), so you can only call for Mahjong.`:helpsPair?`<b>Don't call it.</b> It helps ${nm(helpsPair)}, but only in a pair, a single or an unfinished group, and those can't be called.`:`<b>Don't call it.</b> It doesn't complete a group for your top hands.`;
+    callHTML=`<div class="callbox ${verdict?'yes':'no'}"><div class="ctop">${tile(t)}<span><strong>Last discard</strong><br>${msg}</span><button type="button" class="cx" id="calldone" aria-label="Dismiss">✕</button></div>${verdict?`<button type="button" id="callit" class="primary">I called it</button>`:''}</div>`}
+  // joker swap: a joker on another rack stands for a tile I hold
+  const swaps=[...new Set(jx)].filter(t=>have[t]>0);
+  const nu=top[0]?natUse(top[0].h,have):{};
+  const swapHTML=swaps.map(t=>`<div class="callbox swap"><div class="ctop">${tile(t)}<span><strong>Joker swap</strong><br><b>Swap your ${tname(t)} for the joker</b> on the other rack, on your turn.${(nu[t]||0)>=have[t]?` Careful: your top hand needs this ${tname(t)} in a pair or single, where a joker can't go.`:''}</span></div><button type="button" class="swapit" data-t="${t}">I swapped it</button></div>`).join('');
   const needHTML=(r)=>{const {g,s}=r,nd={};g.forEach((gr,gi)=>gr.tiles.forEach((t,ti)=>{if(s.marks[gi][ti]==='no')nd[t]=(nd[t]||0)+1}));
     const ts=Object.keys(nd).sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b));if(!ts.length)return'';
-    const short=new Set(s.short||[]),left=t=>Math.max(0,maxOf(t)-(have[t]||0)-(dc[t]||0));
-    return`<div class="need">Still need: ${ts.map(t=>tile(t,short.has(t)?'gone':'')+(nd[t]>1?`<span class="x">×${nd[t]}</span>`:'')).join('')}${short.size?`<span class="note">Not enough left for a pair or single, which jokers can't fill: ${[...short].map(t=>`${tname(t)} (need ${(()=>{let n=0;g.forEach((gr,gi)=>gr.tiles.forEach((x,ti)=>{if(x===t&&!gr.jok&&s.marks[gi][ti]==='no')n++}));return n})()}, ${left(t)} left)`).join(', ')}</span>`:''}</div>`};
-  const cardHTML=r=>{const {h,s,g}=r;const away=s.dead?'Dead':s.miss===0?'Mahjong!':s.miss+' away';
-    return `<div class="hand ${s.dead?'isdead':''}"><div class="top"><span class="nm"></span><span class="away ${s.dead?'dead':s.miss===0?'win':''}">${away}</span><button class="view" data-i="${ranked.indexOf(r)}">View</button></div>
-    ${cardLine(h)}
+    const short=new Set(s.short||[]),fewM=new Map(s.few||[]),left=t=>Math.max(0,maxOf(t)-(have[t]||0)-(dc[t]||0));
+    const fewL=[...fewM].filter(([t])=>!short.has(t));
+    return`<div class="need">Still need: ${ts.map(t=>tile(t,short.has(t)?'gone':fewM.has(t)?'few':'')+(nd[t]>1?`<span class="x">×${nd[t]}</span>`:'')).join('')}${short.size?`<span class="note">Not enough left for a pair or single, which jokers can't fill: ${[...short].map(t=>`${tname(t)} (need ${(()=>{let n=0;g.forEach((gr,gi)=>gr.tiles.forEach((x,ti)=>{if(x===t&&!gr.jok&&s.marks[gi][ti]==='no')n++}));return n})()}, ${left(t)} left)`).join(', ')}</span>`:''}${fewL.length?`<span class="note fewn">${fewL.map(([t,L])=>`${tname(t)}: ${L?'only 1':'none'} left`).join(', ')}${fewL.some(([,L])=>!L)?' (a joker must fill it)':''}</span>`:''}</div>`};
+  const cardHTML=r=>{const {h,s,g}=r,pinned=handKey(h)===pin;const away=s.dead?'Dead':s.miss===0?'Mahjong!':s.miss+' away';
+    return `<div class="hand ${s.dead?'isdead':''} ${pinned?'pinned':''}"><div class="top"><span class="nm"></span><span class="away ${s.dead?'dead':s.miss===0?'win':''}">${away}</span><button class="pinb" data-i="${ranked.indexOf(r)}" aria-pressed="${pinned}" aria-label="${pinned?'Unpin this hand':'Pin this hand to the top'}">${pinned?'Unpin':'Pin'}</button><button class="view" data-i="${ranked.indexOf(r)}">View</button></div>
+    ${pinned?'<div class="pinlab">Pinned: your target hand</div>':''}${cardLine(h)}
     <div class="pat">${g.map((gr,gi)=>`<span class="grp">${gr.tiles.map((t,ti)=>tile(t,s.marks[gi][ti])).join('')}</span>`).join('')}</div>${needHTML(r)}</div>`};
-  const show=n=>{el.innerHTML=passHTML+ranked.slice(0,n).map(cardHTML).join('')+(ranked.length>n?`<button id="more">Show all ${ranked.length} hands</button>`:'');
+  const show=n=>{el.innerHTML=callHTML+swapHTML+passHTML+ranked.slice(0,n).map(cardHTML).join('')+(ranked.length>n?`<button id="more">Show all ${ranked.length} hands</button>`:'');
     el.querySelectorAll('.hand').forEach((d,i)=>{const h=ranked[i].h;d.querySelector('.nm').textContent=h.sec||h.name;});
     el.querySelectorAll('.view').forEach(b=>b.onclick=()=>openView(ranked[+b.dataset.i]));
+    el.querySelectorAll('.pinb').forEach(b=>b.onclick=()=>{const k=handKey(ranked[+b.dataset.i].h);store.set('mj.pin',store.get('mj.pin')===k?'':k);renderResults()});
+    const cd=$('calldone');if(cd)cd.onclick=()=>{setDisc('');renderResults()};
+    const ci=$('callit');if(ci)ci.onclick=()=>{const t=lastDisc;snap();const k=dead.lastIndexOf(t);if(k>=0)dead.splice(k,1);hand.push(t);setDisc('');renderRack();
+      $('phint').textContent=`Moved ${tname(t)} to your rack. Expose the group, then discard a tile and take it off your rack.`};
+    el.querySelectorAll('.swapit').forEach(b=>b.onclick=()=>{const t=b.dataset.t;snap();hand.splice(hand.indexOf(t),1);hand.push('J');jx.splice(jx.indexOf(t),1);dead.push(t);renderRack()});
     const mb=$('more');if(mb)mb.onclick=()=>show(ranked.length)};
   show(8);
 }
@@ -632,6 +700,11 @@ function textToJson(txt){
   return out;
 }
 let cardTitle='My card';
+/* Several cards (e.g. 2026 and 2027) are listed in mahjong_cards.json: {"default":file,"cards":[{"file","label"}]}. Without it there is one card. */
+const DEFAULT_FILE='mahjong_hands.json',REAL_DEFAULT='mahjong_'+'hands.json';
+let cardFile=DEFAULT_FILE,cardIndex=null;
+const repoName=f=>f===DEFAULT_FILE?REAL_DEFAULT:f, localName=f=>f===REAL_DEFAULT?DEFAULT_FILE:f;
+const cardLabel=f=>{const c=cardIndex&&cardIndex.cards.find(x=>x.file===repoName(f));return c?c.label+' card':''};
 async function useJson(j,src,fromRepo){
   if(fromRepo)store.set('mj.filesig',fileSig(j));
   if(j&&typeof j.admin==='string'){adminHash=j.admin;store.set('mj.adminhash',adminHash)}
@@ -648,9 +721,9 @@ function applyPlain(j,src){
   $('cardsrc').textContent=`${cardTitle} · from ${src}`;loadCard(txt);
 }
 async function loadDefault(fresh){
-  if(fresh===true||(fresh&&fresh.type==='click')){try{const j=await ghGetFile();if(j){await useJson(j.json,'mahjong_hands.json on GitHub',true);return}}catch(e){}}
-  try{const r=await fetch('mahjong_hands.json',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);await useJson(await r.json(),'mahjong_hands.json',true)}
-  catch(e){$('cardsrc').textContent=`Couldn't read mahjong_hands.json (${e.message}). Check your connection and reload the page.`}
+  if(fresh===true||(fresh&&fresh.type==='click')){try{const j=await ghGetFile();if(j){await useJson(j.json,repoName(cardFile)+' on GitHub',true);return}}catch(e){}}
+  try{const r=await fetch(cardFile,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);await useJson(await r.json(),cardFile,true)}
+  catch(e){$('cardsrc').textContent=`Couldn't read ${cardFile} (${e.message}). Check your connection and reload the page.`}
 }
 $('save').onclick=()=>{saveText($('cardtxt').value);$('cardsrc').textContent=lockedMode?`${cardTitle} · edited for this session only (locked card)`:`${cardTitle} · edited on this phone`;loadCard($('cardtxt').value)};
 $('reset').onclick=loadDefault;
@@ -662,20 +735,32 @@ $('copyjson').onclick=async()=>{const js=JSON.stringify(textToJson($('cardtxt').
 
 /* ---------- tile input ---------- */
 const act=(e,fn)=>{const t=e.target.closest('.t');if(t&&!t.hasAttribute('disabled'))fn(t)};
-const snap=()=>history.push({h:hand.slice(),d:dead.slice()});
-const addT=t=>{snap();(deadMode?dead:hand).push(t.dataset.t);renderRack()};
+const snap=()=>history.push({h:hand.slice(),d:dead.slice(),x:jx.slice(),l:lastDisc});
+function setDisc(t){lastDisc=t;store.set('mj.lastdisc',t)}
+const addT=t=>{snap();const v=t.dataset.t;if(mode==='dead'){dead.push(v);setDisc(v)}else if(mode==='jx')jx.push(v);else hand.push(v);renderRack()};
+const remX=t=>{snap();jx.splice(+t.dataset.i,1);renderRack()};
 const remT=t=>{snap();hand.splice(+t.dataset.i,1);renderRack()};
 const remD=t=>{snap();dead.splice(+t.dataset.i,1);renderRack()};
 $('picker').addEventListener('click',e=>act(e,addT));
 $('rack').addEventListener('click',e=>act(e,remT));
 $('dead').addEventListener('click',e=>act(e,remD));
-[['picker',addT],['rack',remT],['dead',remD]].forEach(([id,fn])=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act(e,fn)}}));
-$('undo').onclick=()=>{if(history.length){const x=history.pop();hand=x.h;dead=x.d;renderRack()}};
+$('jx').addEventListener('click',e=>act(e,remX));
+[['picker',addT],['rack',remT],['dead',remD],['jx',remX]].forEach(([id,fn])=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act(e,fn)}}));
+$('undo').onclick=()=>{if(history.length){const x=history.pop();hand=x.h;dead=x.d;jx=x.x||[];setDisc(x.l||'');renderRack()}};
 $('clear').onclick=()=>{if(hand.length){snap();hand=[];renderRack()}};
-$('dclear').onclick=()=>{if(dead.length){snap();dead=[];renderRack()}};
-function setMode(d){deadMode=d;$('mrack').classList.toggle('on',!d);$('mdead').classList.toggle('on',d);$('mrack').setAttribute('aria-pressed',String(!d));$('mdead').setAttribute('aria-pressed',String(d));
-  $('phint').textContent=d?'Tap tiles as other players discard or expose them. Tap a dead tile above to take it back.':'Tap a tile on the rack to take it back.';renderRack()}
-$('mrack').onclick=()=>setMode(false);$('mdead').onclick=()=>setMode(true);
+$('dclear').onclick=()=>{if(dead.length){snap();dead=[];setDisc('');renderRack()}};
+$('jclear').onclick=()=>{if(jx.length){snap();jx=[];renderRack()}};
+const HINT={rack:'Tap a tile on the rack to take it back.',dead:'Tap each tile as another player discards or exposes it. The last one you tap is treated as the current discard. Tap a dead tile above to take it back.',jx:'When another player exposes a group with a joker in it, tap the tile that joker stands for. If you hold that tile, the app tells you to swap it for the joker.'};
+function setMode(m){mode=m;[['mrack','rack'],['mdead','dead'],['mjx','jx']].forEach(([id,v])=>{$(id).classList.toggle('on',v===m);$(id).setAttribute('aria-pressed',String(v===m))});
+  $('phint').textContent=HINT[m];renderRack()}
+$('mrack').onclick=()=>setMode('rack');$('mdead').onclick=()=>setMode('dead');$('mjx').onclick=()=>setMode('jx');
+$('newgame').onclick=()=>{if(!hand.length&&!dead.length&&!jx.length&&!store.get('mj.pin'))return;snap();hand=[];dead=[];jx=[];setDisc('');store.set('mj.pin','');setMode('rack');
+  $('phint').textContent='New game started. Undo brings back the last game.'};
+const WALL=ORDER.flatMap(t=>Array(maxOf(t)).fill(t));
+$('deal').onclick=()=>{snap();const w=WALL.slice();for(let i=w.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[w[i],w[j]]=[w[j],w[i]]}
+  hand=w.slice(0,14);dead=[];jx=[];setDisc('');store.set('mj.pin','');setMode('rack');$('phint').textContent='Practice hand dealt (14 tiles, as East). Pass 3 using Best 3 to pass, or tap Deal again for a new one.'};
+function setBig(on){document.body.classList.toggle('big',on);$('sizebtn').setAttribute('aria-pressed',String(on));store.set('mj.big',on?'1':'0')}
+setBig(store.get('mj.big')==='1');$('sizebtn').onclick=()=>setBig(!document.body.classList.contains('big'));
 $('hidec').checked=store.get('mj.hidec')==='1';$('hidec').onchange=()=>{store.set('mj.hidec',$('hidec').checked?'1':'0');renderResults()};
 
 
@@ -768,7 +853,7 @@ $('ldl').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createO
 $('lockbtn').onclick=()=>lockDlg('lock');
 
 /* ---------- GitHub publish, backups and restore (admin; token kept only in this browser) ---------- */
-const GH={owner:'kurt-crockett',repo:'ai',dir:'mahjong',file:'mahjong_'+'hands.json',branch:'main'};
+const GH={owner:'kurt-crockett',repo:'ai',dir:'mahjong',get file(){return repoName(cardFile)},branch:'main'};
 const ghTok=()=>store.get('mj.ghtoken')||'';
 const ghUrl=path=>`https://api.github.com/repos/${GH.owner}/${GH.repo}/contents/${path}`;
 async function ghApi(path,opt={}){const h={Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};if(ghTok())h.Authorization='Bearer '+ghTok();
@@ -779,9 +864,11 @@ const txt64=t=>b64(new TextEncoder().encode(t)),un64=s=>new TextDecoder().decode
 async function ghGetFile(){const f=await ghApi(`${GH.dir}/${GH.file}`);return{sha:f.sha,b64:f.content.replace(/\s/g,''),json:JSON.parse(un64(f.content))}}
 const ghPut=(path,content64,msg,sha)=>ghApi(path,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg,content:content64,branch:GH.branch,...(sha?{sha}:{})})});
 const ghStamp=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return`${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`};
-async function ghBackup(cur,why){const name=`mahjong_hands_${ghStamp()}.json`;await ghPut(`${GH.dir}/backups/${name}`,cur.b64,`mahjong: backup before ${why}`);return name}
-async function ghPrune(keep=20){try{const l=(await ghApi(`${GH.dir}/backups`)).filter(f=>/^mahjong_hands_\d{8}-\d{6}\.json$/.test(f.name)).sort((a,b)=>b.name.localeCompare(a.name));
-  for(const f of l.slice(keep))await ghApi(f.path,{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:`mahjong: remove old backup ${f.name}`,sha:f.sha,branch:GH.branch})})}catch(e){}}
+const BKRE=/^(mahjong_hands(?:_\d{4})?)_(\d{8}-\d{6})\.json$/;
+async function ghBackup(cur,why,file=GH.file){const name=`${file.replace(/\.json$/,'')}_${ghStamp()}.json`;await ghPut(`${GH.dir}/backups/${name}`,cur.b64,`mahjong: backup before ${why}`);return name}
+async function ghPrune(keep=20){try{const all=(await ghApi(`${GH.dir}/backups`)).filter(f=>BKRE.test(f.name)).sort((a,b)=>b.name.localeCompare(a.name)),seen={};
+  const old=all.filter(f=>{const st=f.name.match(BKRE)[1];seen[st]=(seen[st]||0)+1;return seen[st]>keep});
+  for(const f of old)await ghApi(f.path,{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:`mahjong: remove old backup ${f.name}`,sha:f.sha,branch:GH.branch})})}catch(e){}}
 function ghDiff(oldJ,newJ){const key=(sn,h)=>[sn,h.pattern,h.concealed?'C':'X',h.points,h.description||''].join('|');
   const bag=j=>{const m=new Map();(j.sections||[]).forEach(sc=>(sc.hands||[]).forEach(h=>{const k=key(sc.name,h);m.set(k,(m.get(k)||[]).concat(sc.name))}));return m};
   const a=bag(oldJ),b=bag(newJ),add=[],rem=[];
@@ -794,10 +881,33 @@ function ghDiff(oldJ,newJ){const key=(sn,h)=>[sn,h.pattern,h.concealed?'C':'X',h
   const parts=[];if(add.length)parts.push(`${add.length} hand${add.length>1?'s':''} added or changed (${list(add)})`);if(rem.length)parts.push(`${rem.length} old version${rem.length>1?'s':''} removed (${list(rem)})`);
   if(newSecs.length)parts.push(`new section${newSecs.length>1?'s':''}: ${newSecs.join(', ')}`);if(goneSecs.length)parts.push(`section${goneSecs.length>1?'s':''} gone: ${goneSecs.join(', ')}`);parts.push(...moved);
   return parts}
+function ghCardsInfo(){const cs=cardIndex?cardIndex.cards:[{file:REAL_DEFAULT,label:'Current'}],def=cardIndex?cardIndex.default:REAL_DEFAULT;
+  $('ghcards').innerHTML=cs.map(c=>`<b>${esc(c.label)}</b> <code>${esc(c.file)}</code>${c.file===def?' · players\' default':''}${c.file===repoName(cardFile)?' · open now':''}`).join('<br>');
+  $('ghdefault').hidden=!cardIndex||cardIndex.cards.length<2||cardIndex.default===repoName(cardFile)}
+async function ghIndex(){try{const f=await ghApi(`${GH.dir}/mahjong_cards.json`);return{sha:f.sha,json:JSON.parse(un64(f.content))}}catch(e){if(e.status===404)return null;throw e}}
 function ghShow(){const t=!!ghTok();$('ghsetup').hidden=t;$('ghready').hidden=!t}
 ghShow();
 $('ghsave').onclick=()=>{const t=$('ghtok').value.trim();if(!/^(github_pat_|ghp_)\w{20,}/.test(t)){$('ghtok').focus();$('cardmsg').textContent='That does not look like a GitHub token. It starts with github_pat_.';return}
   store.set('mj.ghtoken',t);$('ghtok').value='';$('cardmsg').textContent='';ghShow()};
+$('ghdefault').onclick=async()=>{const b=$('ghdefault');b.disabled=true;
+  try{const ix=await ghIndex();if(!ix)throw Error('There is only one card.');ix.json.default=repoName(cardFile);
+    await ghPut(`${GH.dir}/mahjong_cards.json`,txt64(JSON.stringify(ix.json,null,2)+'\n'),`mahjong: make ${repoName(cardFile)} the default card`,ix.sha);cardIndex=ix.json;ghCardsInfo();
+    ghSay('ghcmsg',`Players now get the ${cardLabel(cardFile)} by default (within about a minute). Anyone who picked a card keeps their pick.`,true)}
+  catch(e){ghSay('ghcmsg',e.message,false)}finally{b.disabled=false}};
+$('ghnew').onclick=async()=>{const b=$('ghnew'),yr=$('ghyear').value.trim(),pw=$('ghpw').value;if(b.disabled)return;
+  if(!/^20\d\d$/.test(yr))return ghSay('ghcmsg','Type a year like 2027.',false);
+  if(pw.length<6)return ghSay('ghcmsg','Type the card password in the Card password box above first.',false);
+  const file=`mahjong_hands_${yr}.json`;b.disabled=true;
+  try{ghSay('ghcmsg','Checking…');const ix=await ghIndex(),cur=await ghGetFile();let old=cur.json;
+    if(cur.json.encrypted){try{old=await unlockJson(cur.json,pw)}catch(e){throw Error('That is not the card password. The new card uses the same password, so type the current one.')}}
+    const idx=ix?ix.json:{default:REAL_DEFAULT,cards:[{file:REAL_DEFAULT,label:String(old.year||'Current')}]};
+    if(idx.cards.some(c=>c.file===file||c.label===yr))throw Error(`There is already a ${yr} card.`);
+    const plain=textToJson($('cardtxt').value);plain.year=+yr;if(plain.card)plain.card=String(plain.card).replace(/20\d\d/,yr);
+    ghSay('ghcmsg','Creating the new card…');await ghPut(`${GH.dir}/${file}`,txt64(JSON.stringify(await lockJson(plain,pw),null,2)+'\n'),`mahjong: start the ${yr} card`);
+    idx.cards.push({file,label:yr});await ghPut(`${GH.dir}/mahjong_cards.json`,txt64(JSON.stringify(idx,null,2)+'\n'),`mahjong: add the ${yr} card to the card list`,ix?ix.sha:undefined);
+    ghSay('ghcmsg',`Created the ${yr} card as a copy of these hands. Switching to it now: edit it and publish. Players keep the default card until you make ${yr} the default.`,true);
+    store.set('mj.cardfile',file);setTimeout(()=>location.reload(),2500)}
+  catch(e){ghSay('ghcmsg',e.message||String(e),false)}finally{b.disabled=false}};
 $('ghforget').onclick=()=>{try{localStorage.removeItem('mj.ghtoken')}catch(e){}$('ghmsg').textContent='';ghShow()};
 let ghNewPw=false,ghArm='';
 $('cardtxt').addEventListener('input',()=>ghDisarm());$('ghpw2').addEventListener('input',()=>ghDisarm());
@@ -828,20 +938,22 @@ $('ghpub').onclick=async()=>{const btn=$('ghpub');if(btn.disabled)return;const p
 let ghRestArm=false;
 $('ghlist').onclick=async()=>{ghSay('ghrmsg','Loading backups…');$('ghrest').disabled=true;ghRestArm=false;
   try{let l=[];try{l=await ghApi(`${GH.dir}/backups`)}catch(e){if(e.status!==404)throw e}
-    l=(Array.isArray(l)?l:[]).filter(f=>/^mahjong_hands_\d{8}-\d{6}\.json$/.test(f.name)).sort((a,b)=>b.name.localeCompare(a.name));
+    l=(Array.isArray(l)?l:[]).filter(f=>BKRE.test(f.name)).sort((a,b)=>b.name.match(BKRE)[2].localeCompare(a.name.match(BKRE)[2]));
     if(!l.length){$('ghbk').innerHTML='<option value="">No backups yet</option>';return ghSay('ghrmsg','No backups yet. One is made every time you publish.')}
-    $('ghbk').innerHTML=l.map(f=>{const m=f.name.match(/(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)/),d=new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5],+m[6]);
-      return`<option value="${esc(f.path)}">${esc(d.toLocaleString([], {month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}))}</option>`}).join('');
+    const many=cardIndex&&cardIndex.cards.length>1;
+    $('ghbk').innerHTML=l.map(f=>{const m=f.name.match(/_(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)\.json$/),d=new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5],+m[6]),lab=cardLabel(localName(f.name.match(BKRE)[1]+'.json'));
+      return`<option value="${esc(f.path)}">${many&&lab?esc(lab)+' · ':''}${esc(d.toLocaleString([], {month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}))}</option>`}).join('');
     $('ghrest').disabled=false;ghSay('ghrmsg',`${l.length} backup${l.length>1?'s':''}, newest first. Each is the file as it was just before a publish or restore. The newest 20 are kept.`)}
   catch(e){ghSay('ghrmsg',e.message,false)}};
 $('ghbk').onchange=()=>{ghRestArm=false;$('ghrest').textContent='Restore'};
 $('ghrest').onclick=async()=>{const path=$('ghbk').value,btn=$('ghrest');if(!path||btn.disabled)return;
   if(!ghRestArm){ghRestArm=true;btn.textContent='Tap again to restore';return ghSay('ghrmsg','This replaces the card on GitHub with the chosen backup. The current file is backed up first.')}
   ghRestArm=false;btn.textContent='Restore';btn.disabled=true;
-  try{ghSay('ghrmsg','Restoring…');const f=await ghApi(path),cur=await ghGetFile(),bk=await ghBackup(cur,'restore');
-    await ghPut(`${GH.dir}/${GH.file}`,f.content.replace(/\s/g,''),`mahjong: restore ${path.split('/').pop()}`,cur.sha);
-    ghSay('ghrmsg',`Restored. The file before the restore was saved as backups/${bk}. Loading it now…`,true);ghPrune();
-    await loadDefault(true)}
+  try{ghSay('ghrmsg','Restoring…');const target=path.split('/').pop().match(BKRE)[1]+'.json';const f=await ghApi(path);
+    const c=await ghApi(`${GH.dir}/${target}`),cur={sha:c.sha,b64:c.content.replace(/\s/g,'')},bk=await ghBackup(cur,'restore',target);
+    await ghPut(`${GH.dir}/${target}`,f.content.replace(/\s/g,''),`mahjong: restore ${path.split('/').pop()}`,cur.sha);ghPrune();
+    if(target===GH.file){ghSay('ghrmsg',`Restored. The file before the restore was saved as backups/${bk}. Loading it now…`,true);await loadDefault(true)}
+    else ghSay('ghrmsg',`Restored the ${cardLabel(localName(target))||target}. The file before the restore was saved as backups/${bk}. Switch to that card to see it.`,true)}
   catch(e){ghSay('ghrmsg',e.message,false)}finally{btn.disabled=false}};
 async function makePw(pw){const salt=crypto.getRandomValues(new Uint8Array(16)),it=150000;
   const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
@@ -996,13 +1108,24 @@ function startSaved(){const lk=store.get('mj.locked'),saved=store.get('mj.card')
    if(t){$('cardtxt').value=t;$('cardsrc').textContent=`${cardTitle} · unlocked for this session`;loadCard(t)}
    else{let j=null;try{j=JSON.parse(lk)}catch(e){}if(j)askUnlock(j,'your locked card').then(p=>{if(p)applyPlain(p,'your locked card');else $('cardsrc').textContent='Your card is locked. Reload the page to enter the password.'})}}
  else if(saved){$('cardtxt').value=saved;$('cardsrc').textContent=`${cardTitle} · saved on this phone. Tap "Reload mahjong_hands.json" for the file version.`;loadCard(saved)}else loadDefault()}
-/* On open: check mahjong_hands.json. A new file replaces the saved copy, unless the admin has unpublished edits. Offline: use the saved copy. */
-(async()=>{let file=null;try{const r=await fetch('mahjong_hands.json',{cache:'no-store'});if(r.ok)file=await r.json()}catch(e){}
+/* On open: read the card list, then check the chosen card file. A new file replaces the saved copy, unless the admin has unpublished edits. Offline: use the saved copy. */
+function cardPick(){const cs=cardIndex?cardIndex.cards:[];$('cardpick').hidden=cs.length<2;
+  $('cardsel').innerHTML=cs.map(c=>`<option value="${esc(localName(c.file))}" ${localName(c.file)===cardFile?'selected':''}>${esc(c.label)}${c.file===cardIndex.default?' (current)':''}</option>`).join('');ghCardsInfo()}
+$('cardsel').onchange=()=>{const v=$('cardsel').value;if(v===cardFile)return;
+  if((store.get('mj.dirty')==='1'||sess.get('mj.dirty')==='1')&&!confirm('You have unpublished edits to this card. Switching cards throws them away. Switch anyway?')){$('cardsel').value=cardFile;return}
+  store.set('mj.cardfile',v);location.reload()};
+(async()=>{try{const r=await fetch('mahjong_cards.json',{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&Array.isArray(j.cards)&&j.cards.length){cardIndex=j;store.set('mj.cardidx',JSON.stringify(j))}}}catch(e){}
+  if(!cardIndex){try{const j=JSON.parse(store.get('mj.cardidx')||'null');if(j&&Array.isArray(j.cards))cardIndex=j}catch(e){}}
+  if(cardIndex){const fs=cardIndex.cards.map(c=>localName(c.file)),want=store.get('mj.cardfile');cardFile=fs.includes(want)?want:fs.includes(localName(cardIndex.default))?localName(cardIndex.default):fs[0]}
+  const prev=store.get('mj.lastfile');
+  if(prev&&prev!==cardFile){['mj.locked','mj.card','mj.filesig','mj.dirty','mj.title'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});try{sessionStorage.removeItem('mj.card');sessionStorage.removeItem('mj.dirty')}catch(e){}}
+  store.set('mj.lastfile',cardFile);cardPick();
+  let file=null;try{const r=await fetch(cardFile,{cache:'no-store'});if(r.ok)file=await r.json()}catch(e){}
   const lk=store.get('mj.locked'),saved=store.get('mj.card'),dirty=store.get('mj.dirty')==='1'||sess.get('mj.dirty')==='1';
   if(!file){if(lk||saved)startSaved();else loadDefault();return}
   if(!(lk||saved)||store.get('mj.filesig')!==fileSig(file)){
     if((lk||saved)&&dirty){startSaved();$('cardmsg').innerHTML='<span class="ok">A newer card is on GitHub. Your unpublished edits are still here: publish them, or tap Reload mahjong_hands.json to use the GitHub version.</span>';return}
-    try{sessionStorage.removeItem('mj.card')}catch(e){}await useJson(file,'mahjong_hands.json',true);return}
+    try{sessionStorage.removeItem('mj.card')}catch(e){}await useJson(file,cardFile,true);return}
   startSaved()})();
 renderRack();
 }

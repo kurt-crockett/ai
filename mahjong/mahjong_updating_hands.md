@@ -88,6 +88,8 @@ Each time:
 
 If the password doesn't match the file on GitHub, the app stops and asks you to type it again. Do that only if you mean to **change** the card password.
 
+**More than one card (for example 2026 and 2027):** in **Edit hands → GitHub → Cards**, type the card password above, type the new year and tap **Start new card**. It starts as a copy of the hands open now, and the app switches to it so you can edit and publish it. Players keep the current card and can pick either one from the **Card** menu above their results. When the new card should be what everyone sees first, open it and tap **Make this the players' default card**. The list of cards is kept in `mahjong_cards.json`. Each card has its own backups.
+
 **Rename a section:** in the **Hand builder**, pick the section, tap **Rename section**, type the new name and tap **Save name**. Then publish.
 
 **Restore a backup:** **Edit hands** → **GitHub** → **Show backups** → pick a date → tap **Restore** twice. The current file is backed up first, so a restore can be undone the same way.
@@ -155,3 +157,9 @@ The admin password is stored inside the card file, so it changes everywhere once
 - [ ] **GitHub → card password → Publish to GitHub → check the changes → Confirm publish** (backup made automatically)
 - [ ] Tap **Reload mahjong_hands.json** and check the new hands appear
 - [ ] Something wrong? **GitHub → Show backups → Restore**
+
+---
+
+## Automatic checks
+
+Every time something in the `mahjong` folder is pushed to GitHub, GitHub runs `mahjong/tests/smoke.mjs` in Chrome and Safari engines with a made-up practice card. It checks that the card file is valid and that tile entry, ranking, Mahjong, the Charleston pick, dead tiles, calling, joker swaps, pinning, New game and offline use still work. See the results on github.com under **ai → Actions → Mahjong smoke tests**. A red ✗ means a change broke something.
