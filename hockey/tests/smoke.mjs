@@ -7,7 +7,7 @@
 //   npm test                      (or: node smoke.mjs)
 //
 // Screenshots go to hockey/tests/out/.
-import { chromium } from 'playwright';
+import { chromium, webkit } from 'playwright';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -65,7 +65,10 @@ const stageCenter = async page => {
   return { x: r.x + r.width / 2, y: r.y + r.height / 2, r };
 };
 
-const browser = await chromium.launch();
+const BROWSER = process.env.BROWSER || 'chromium';
+const isWebKit = BROWSER === 'webkit';
+const browser = await (isWebKit ? webkit : chromium).launch();
+console.log(`Browser: ${BROWSER}`);
 
 for (const dev of DEVICES) {
   const D = dev.name;
@@ -168,7 +171,7 @@ for (const dev of DEVICES) {
     ok(!(await page.evaluate(() => JSON.stringify(packDrill(drill)))).includes('Jake'), 'names leaked into share link');
   });
 
-  if (dev.hasTouch) {
+  if (dev.hasTouch && !isWebKit) { // two-finger touch needs Chromium's DevTools protocol
     await test(D, 'pinch zooms without placing anything', async () => {
       await page.evaluate(() => ACT.tool({ dataset: { v: 'cone' } }));
       const n = await page.evaluate(() => drill.objects.length);
@@ -191,6 +194,40 @@ for (const dev of DEVICES) {
     const v = await page.evaluate(() => ({ view: drill.view, vb: board.getAttribute('viewBox') }));
     ok(v.view === 'halfL', JSON.stringify(v));
     await page.screenshot({ path: path.join(out, `${D}-left-half.png`) });
+  });
+
+  await test(D, 'captions, line timing and stations', async () => {
+    await page.evaluate(() => { openDrill(plan.drills[1].id); drill.captions = { 1: 'Wide lane', 2: 'Backdoor pass' }; const l = drill.lines.find(x => x.kind === 'pass'); l.delay = 1; l.speed = 1.5; drill.stations.n = 3; refresh(); renderRink(); });
+    await page.click('[data-act=animNext]');
+    await page.waitForFunction(() => document.querySelector('#capView').textContent.includes('Wide lane'));
+    const t = await page.evaluate(() => A.steps[1].tracks.map(x => x.delay));
+    ok(t.includes(1), 'delay ' + t);
+    ok(await page.evaluate(() => drillSVG(drill, 'tt', 0).includes('Station 2')), 'station labels');
+    await page.evaluate(() => { animReset(); drill.stations.n = 0; renderRink(); });
+  });
+
+  await test(D, 'print layouts render', async () => {
+    await page.evaluate(() => { window.print = () => {}; });
+    for (const m of ['full', 'sheet', 'bench']) {
+      await page.evaluate(m => doPrint(m), m);
+      ok(await page.evaluate(() => document.querySelector('#printArea').innerHTML.length > 500), m);
+    }
+  });
+
+  await test(D, 'attendance, groups and templates', async () => {
+    await page.evaluate(() => { plan.absent = [settings.roster.A[1].id]; makeGroups(2); closeModal(); });
+    ok(await page.evaluate(() => plan.groups.length === 2 && !plan.groups.flat().includes(plan.absent[0])), 'groups');
+    const n = await page.evaluate(() => db.plans.length);
+    await page.evaluate(() => newFromTpl('b60'));
+    ok(await page.evaluate(n => db.plans.length === n + 1 && sumMin(plan) === 60, n), 'template');
+  });
+
+  await test(D, 'plan version history restores', async () => {
+    await page.evaluate(async () => { drill.name = 'Before'; touch(); forceHist.add(plan.id); await saveNow(); drill.name = 'After'; touch(); forceHist.add(plan.id); await saveNow(); });
+    const h = await page.evaluate(() => store.get('hist:' + plan.id).then(h => h.map(v => v.t)));
+    ok(h.length >= 2, 'versions ' + h.length);
+    await page.evaluate(t => histPick(t, false), h[h.length - 2]);
+    ok(await page.evaluate(() => drill.name) === 'Before');
   });
 
   await test(D, 'no script errors', async () => { ok(!page.errors.length, page.errors.join('; ')); });
@@ -244,6 +281,7 @@ for (const dev of DEVICES) {
     const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 }, acceptDownloads: true });
     const p = await openApp(ctx);
     await p.evaluate(() => openDrill(plan.drills[1].id));
+    if (!(await p.evaluate(() => videoMime()))) { results.push('  – Mac: video skipped: this browser cannot record'); await ctx.close(); return; }
     const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), p.click('[data-act=video]')]);
     const f = path.join(out, dl.suggestedFilename());
     await dl.saveAs(f);
