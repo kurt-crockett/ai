@@ -36,6 +36,10 @@ https://kurt-crockett.github.io/ai/mahjong/mahjong_hands.json
 
 They only see your changes after that file is replaced with your new version.
 
+Every time the app opens, it checks this file. If it has changed, the app switches to the new card (players type the card password once to open a new locked card). If there's no internet, the app uses the copy saved on the phone.
+
+If you have **unpublished edits** on a device, that device keeps them when a newer file appears, and shows a note. Publish your edits, or tap **Reload mahjong_hands.json** to throw them away and use the GitHub version.
+
 ---
 
 ## 3. Get the contents of your card

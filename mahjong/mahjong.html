@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-build" content="20261212-2153">
+<meta name="app-build" content="20261212-2218">
 <meta name="theme-color" content="#0f5a3c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -575,21 +575,24 @@ function textToJson(txt){
   return out;
 }
 let cardTitle='My card';
-async function useJson(j,src){
+async function useJson(j,src,fromRepo){
+  if(fromRepo)store.set('mj.filesig',fileSig(j));
   if(j&&typeof j.admin==='string'){adminHash=j.admin;store.set('mj.adminhash',adminHash)}
   if(j&&j.encrypted){const plain=await askUnlock(j,src);if(!plain){$('cardsrc').textContent=`${src} is locked. Reload the page to enter the password.`;return}
     lockedMode=true;store.set('mj.locked',JSON.stringify(j));try{localStorage.removeItem('mj.card')}catch(e){}applyPlain(plain,src+' (locked)');return}
   lockedMode=false;try{localStorage.removeItem('mj.locked')}catch(e){}applyPlain(j,src);
 }
-function saveText(txt){if(lockedMode)sess.set('mj.card',txt);else store.set('mj.card',txt)}
+function saveText(txt,dirty=true){if(lockedMode)sess.set('mj.card',txt);else store.set('mj.card',txt);
+  if(dirty)(lockedMode?sess:store).set('mj.dirty','1');else{try{localStorage.removeItem('mj.dirty');sessionStorage.removeItem('mj.dirty')}catch(e){}}}
+const fileSig=j=>j&&j.encrypted?'e:'+j.encrypted.data:'p:'+JSON.stringify(j);
 function applyPlain(j,src){
   const txt=jsonToText(j);cardTitle=j.card||cardTitle;
-  $('cardtxt').value=txt;saveText(txt);store.set('mj.title',cardTitle);
+  $('cardtxt').value=txt;saveText(txt,false);store.set('mj.title',cardTitle);
   $('cardsrc').textContent=`${cardTitle} · from ${src}`;loadCard(txt);
 }
 async function loadDefault(fresh){
-  if(fresh===true||(fresh&&fresh.type==='click')){try{const j=await ghGetFile();if(j){await useJson(j.json,'mahjong_hands.json on GitHub');return}}catch(e){}}
-  try{const r=await fetch('mahjong_hands.json',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);await useJson(await r.json(),'mahjong_hands.json')}
+  if(fresh===true||(fresh&&fresh.type==='click')){try{const j=await ghGetFile();if(j){await useJson(j.json,'mahjong_hands.json on GitHub',true);return}}catch(e){}}
+  try{const r=await fetch('mahjong_hands.json',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);await useJson(await r.json(),'mahjong_hands.json',true)}
   catch(e){$('cardsrc').textContent=`Couldn't read mahjong_hands.json (${e.message}). Check your connection and reload the page.`}
 }
 $('save').onclick=()=>{saveText($('cardtxt').value);$('cardsrc').textContent=lockedMode?`${cardTitle} · edited for this session only (locked card)`:`${cardTitle} · edited on this phone`;loadCard($('cardtxt').value)};
@@ -733,7 +736,7 @@ $('ghpub').onclick=async()=>{const btn=$('ghpub');if(btn.disabled)return;const p
     ghSay('ghmsg','Saving a backup of the old file…');const bk=await ghBackup(cur,'publish');
     ghSay('ghmsg','Locking and uploading your hands…');const locked=await lockJson(plain,pw);
     await ghPut(`${GH.dir}/${GH.file}`,txt64(JSON.stringify(locked,null,2)+'\n'),`mahjong: publish ${n} hands from the app`,cur.sha);
-    saveText($('cardtxt').value);$('ghpw').value='';$('ghpw2').value='';$('ghpw2row').hidden=true;ghNewPw=false;
+    lockedMode=true;store.set('mj.locked',JSON.stringify(locked));store.set('mj.filesig',fileSig(locked));try{localStorage.removeItem('mj.card')}catch(e){}saveText($('cardtxt').value,false);$('ghpw').value='';$('ghpw2').value='';$('ghpw2row').hidden=true;ghNewPw=false;
     ghSay('ghmsg',`Published ${n} hands. Players get them within about a minute. Old file saved as backups/${bk}.`,true);
   }catch(e){ghSay('ghmsg',e.message||String(e),false)}
   finally{btn.disabled=false;btn.textContent=label}};
@@ -895,11 +898,19 @@ $('bsave').onclick=()=>{
 $('bdel').onclick=()=>{if(B.edit<0)return;if(!B.del){B.del=true;$('bdel').textContent='Tap again to delete';return}
   const h=card.hands[B.edit],lines=$('cardtxt').value.split('\n');lines.splice(h.line,1);const nm=h.name;bReset();bWrite(lines,`Deleted ${nm}.`)};
 try{localStorage.removeItem('mj.templates');localStorage.removeItem('mj.cardimg');localStorage.removeItem('mj.imgfile')}catch(e){}
-{const lk=store.get('mj.locked'),saved=store.get('mj.card');cardTitle=store.get('mj.title')||cardTitle;
+function startSaved(){const lk=store.get('mj.locked'),saved=store.get('mj.card');cardTitle=store.get('mj.title')||cardTitle;
  if(lk){lockedMode=true;const t=sess.get('mj.card');
    if(t){$('cardtxt').value=t;$('cardsrc').textContent=`${cardTitle} · unlocked for this session`;loadCard(t)}
    else{let j=null;try{j=JSON.parse(lk)}catch(e){}if(j)askUnlock(j,'your locked card').then(p=>{if(p)applyPlain(p,'your locked card');else $('cardsrc').textContent='Your card is locked. Reload the page to enter the password.'})}}
  else if(saved){$('cardtxt').value=saved;$('cardsrc').textContent=`${cardTitle} · saved on this phone. Tap "Reload mahjong_hands.json" for the file version.`;loadCard(saved)}else loadDefault()}
+/* On open: check mahjong_hands.json. A new file replaces the saved copy, unless the admin has unpublished edits. Offline: use the saved copy. */
+(async()=>{let file=null;try{const r=await fetch('mahjong_hands.json',{cache:'no-store'});if(r.ok)file=await r.json()}catch(e){}
+  const lk=store.get('mj.locked'),saved=store.get('mj.card'),dirty=store.get('mj.dirty')==='1'||sess.get('mj.dirty')==='1';
+  if(!file){if(lk||saved)startSaved();else loadDefault();return}
+  if(!(lk||saved)||store.get('mj.filesig')!==fileSig(file)){
+    if((lk||saved)&&dirty){startSaved();$('cardmsg').innerHTML='<span class="ok">A newer card is on GitHub. Your unpublished edits are still here: publish them, or tap Reload mahjong_hands.json to use the GitHub version.</span>';return}
+    try{sessionStorage.removeItem('mj.card')}catch(e){}await useJson(file,'mahjong_hands.json',true);return}
+  startSaved()})();
 renderRack();
 }
 </script>
