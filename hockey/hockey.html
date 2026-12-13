@@ -250,7 +250,7 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
   <div id="stage">
    <div id="runNotes" hidden></div>
    <button id="zoomBtn" data-act="zoomReset" hidden></button>
-   <svg id="board" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+   <svg id="board" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Rink">
     <defs><clipPath id="viewClip"><rect id="viewClipR"/></clipPath></defs><g id="world"><g clip-path="url(#viewClip)"><g id="rinkLayer"></g><g id="linesLayer"></g><g id="objLayer"></g><g id="uiLayer"></g></g></g>
    </svg>
   </div>
@@ -261,8 +261,8 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
    <button class="ab edit-only" id="btnErase" data-act="eraseLines" title="Erase everything on this drill">⌫ Erase drawing</button>
   </div>
   <footer id="animBar">
-   <button class="ab" data-act="animReset" title="Back to start">⏮</button>
-   <button class="ab" data-act="animBack" title="Previous step">◀︎</button>
+   <button class="ab" data-act="animReset" title="Back to start" aria-label="Back to start">⏮</button>
+   <button class="ab" data-act="animBack" title="Previous step" aria-label="Previous step">◀︎</button>
    <button class="ab pri" data-act="animPlay" id="btnPlay">▶︎ Play</button>
    <button class="ab" data-act="animNext" title="Play the next step">Step ▸</button>
    <span id="stepLbl"></span>
@@ -275,9 +275,9 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
 </div>
 <div id="splash" role="dialog" aria-label="Center Line Ice"><div id="splashLogo"></div><div class="sub">Hockey Practice Planner</div><div class="tap">Tap to start</div></div>
 <div id="scrim" data-act="drawerClose"></div>
-<div id="menu"></div>
+<div id="menu" role="menu" aria-label="More"></div>
 <div id="modal"></div>
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 <div id="printArea"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
 <input type="file" id="logoIn" accept="image/*" hidden>
@@ -748,13 +748,15 @@ function renderTools(){
   h+=`<span class="sep"></span><button class="tool" data-act="copy" ${getSel()?'':'disabled'}>${SVGI.copy}<span>Copy</span></button><button class="tool ${tool==='paste'?'on':''}" data-act="paste" ${clip?'':'disabled'}>${SVGI.paste}<span>Paste</span></button><button class="tool" data-act="del" ${getSel()?'':'disabled'}>${SVGI.trash}<span>Delete</span></button>`;
   toolsEl.innerHTML=h;
 }
-const segH=(items,cur,act)=>`<div class="cseg">${items.map(([v,lab,title])=>`<button class="${v===cur?'on':''}" data-act="${act}" data-v="${v}"${title?` title="${esc(title)}"`:''}>${lab}</button>`).join('')}</div>`;
-const colorsH=cur=>`<div class="swatches">${COLORS.map(c=>`<button class="sw ${c===cur?'on':''}" data-act="color" data-v="${c}" style="background:${c}" aria-label="Color"></button>`).join('')}</div>`;
-const stepH=n=>`<div class="stepper"><button data-act="stepDec">−</button><span>Step ${n}</span><button data-act="stepInc">+</button></div>`;
+const segH=(items,cur,act)=>`<div class="cseg">${items.map(([v,lab,title])=>`<button class="${v===cur?'on':''}" data-act="${act}" data-v="${v}"${title?` title="${esc(title)}" aria-label="${esc(title)}"`:''} aria-pressed="${v===cur}">${lab}</button>`).join('')}</div>`;
+const colorsH=cur=>`<div class="swatches">${COLORS.map(c=>`<button class="sw ${c===cur?'on':''}" data-act="color" data-v="${c}" style="background:${c}" aria-label="${cname(c)}"></button>`).join('')}</div>`;
+const stepH=n=>`<div class="stepper"><button data-act="stepDec" aria-label="Earlier step">−</button><span>Step ${n}</span><button data-act="stepInc" aria-label="Later step">+</button></div>`;
 const stopH=on=>`<button class="chip ${on?'on':''}" data-act="stopToggle">⊥ Stop at end</button>`;
 const teamH=cur=>segH(['A','B'].map(t=>[t,`<i class="dot" style="background:${teamColor(t)}"></i>${esc(settings.teams[t].name)}`]),cur,'team');
 function actorH(l){ const sk=isSkate(l.kind); const list=drill.objects.filter(o=>sk?isMover(o):o.type==='puck');
   return `<select class="csel" data-act="actor" title="Who moves along this line"><option value="">Moves: auto (nearest)</option>${list.map(o=>`<option value="${o.id}"${l.actor===o.id?' selected':''}>Moves: ${esc(objName(o))}</option>`).join('')}</select>`; }
+const COLOR_NAMES={'#111827':'Black','#dc2626':'Red','#2563eb':'Blue','#16a34a':'Green','#ea580c':'Orange','#9333ea':'Purple','#ca8a04':'Yellow','#0ea5e9':'Sky blue','#7c3aed':'Violet','#db2777':'Pink','#ffffff':'White'};
+const cname=c=>COLOR_NAMES[c]||c;
 const PAINT=['#111827','#dc2626','#ea580c','#ca8a04','#16a34a','#0ea5e9','#2563eb','#7c3aed','#db2777','#ffffff'];
 const XMODES=[['move','✥ Move'],['rotate','⟳ Rotate'],['scale','⤢ Scale'],['width','━ Line width']];
 function xSlider(sel){
@@ -767,7 +769,7 @@ function xSlider(sel){
 }
 function renderCtx(){
   let h=''; const sel=getSel();
-  if(tool==='paint'&&!drawing){ ctxEl.innerHTML=`<span class="clab">Color</span><div class="swatches">${PAINT.map(c=>`<button class="sw ${c===paintColor?'on':''}" data-act="paintColor" data-v="${c}" style="background:${c}"></button>`).join('')}<label class="sw csw ${PAINT.includes(paintColor)||paintColor==='reset'?'':'on'}" style="width:28px;height:28px"><input type="color" id="paintPick" value="${paintColor==='reset'?'#dc2626':paintColor}"></label><button class="chip ${paintColor==='reset'?'on':''}" data-act="paintColor" data-v="reset" title="Back to the normal color">↺ Normal</button></div><span class="hint">Tap any line, player, or object to paint it</span>`; const pp=$('#paintPick'); pp.addEventListener('input',()=>{ paintColor=pp.value; }); pp.addEventListener('change',()=>renderCtx()); return; }
+  if(tool==='paint'&&!drawing){ ctxEl.innerHTML=`<span class="clab">Color</span><div class="swatches">${PAINT.map(c=>`<button class="sw ${c===paintColor?'on':''}" data-act="paintColor" data-v="${c}" style="background:${c}" aria-label="${cname(c)}"></button>`).join('')}<label class="sw csw ${PAINT.includes(paintColor)||paintColor==='reset'?'':'on'}" style="width:28px;height:28px"><input type="color" id="paintPick" value="${paintColor==='reset'?'#dc2626':paintColor}"></label><button class="chip ${paintColor==='reset'?'on':''}" data-act="paintColor" data-v="reset" title="Back to the normal color">↺ Normal</button></div><span class="hint">Tap any line, player, or object to paint it</span>`; const pp=$('#paintPick'); pp.addEventListener('input',()=>{ paintColor=pp.value; }); pp.addEventListener('change',()=>renderCtx()); return; }
   if(tool==='xform'&&!drawing){ ctxEl.innerHTML=`<span class="clab">Transform</span>`+segH(XMODES,xMode,'xMode')+xSlider(sel); bindXSlider(); return; }
   if(sel&&sel.kind==='multi'){ const n=sel.objs.length+sel.lines.length; ctxEl.innerHTML=`<span class="clab">${n} selected</span><span class="hint">Drag any of them to move the group</span><button class="btn danger" data-act="del">🗑 Delete ${n}</button><button class="btn" data-act="clearSel">Clear selection</button>`; return; }
   if(drawing) h=`<span class="clab">${KIND[drawing.kind].label}</span><span class="hint">Tap to add points</span><button class="btn pri" data-act="finish" ${drawing.points.length<2?'disabled':''}>✓ Finish line</button><button class="btn" data-act="cancelDraw">✕ Cancel</button>`;
@@ -777,7 +779,7 @@ function renderCtx(){
     if(o.type==='resurfacer') h+=segH(RES_STYLES,o.style||'classic','resStyle');
     if(o.type==='number') h+=segH([...Array(10)].map((_,i)=>[String(i),String(i)]),String(o.n??0),'numDigit');
     if(o.type!=='text') h+=objColorsH(o);
-    if(o.type==='text') h+=`<input class="csel" id="ctxText" style="max-width:220px;font-size:16px" maxlength="60" value="${esc(o.text||'')}" placeholder="Type text"><div class="stepper"><button data-act="tSize" data-v="-0.5">−</button><span>Size</span><button data-act="tSize" data-v="0.5">+</button></div><div class="swatches">${PAINT.map(c=>`<button class="sw ${c===(o.color||'#111827')?'on':''}" data-act="tColor" data-v="${c}" style="background:${c}"></button>`).join('')}</div>`;
+    if(o.type==='text') h+=`<input class="csel" id="ctxText" style="max-width:220px;font-size:16px" maxlength="60" value="${esc(o.text||'')}" placeholder="Type text"><div class="stepper"><button data-act="tSize" data-v="-0.5">−</button><span>Size</span><button data-act="tSize" data-v="0.5">+</button></div><div class="swatches">${PAINT.map(c=>`<button class="sw ${c===(o.color||'#111827')?'on':''}" data-act="tColor" data-v="${c}" style="background:${c}" aria-label="${cname(c)}"></button>`).join('')}</div>`;
     if(o.type==='net') h+=segH(NET_DIRS.map(d=>[d[0],netIcon(d[2]),'Opening faces '+d[0]]),netDirOf(o),'netDir')+`<button class="chip ${o.scale&&o.scale<.8?'on':''}" data-act="netMini" title="Mini net" style="display:flex;align-items:center;gap:4px">${netIcon(0,true)}Mini</button>`;
     if(o.type==='resurfacer') h+=`<button class="btn" data-act="rotL">⟲ Rotate</button><button class="btn" data-act="rotR">⟳ Rotate</button>`;
     h+=`<button class="btn" data-act="copy">Copy</button><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del">Delete</button>`; }
@@ -797,7 +799,7 @@ function renderCtx(){
   const op=$('#oPick'); if(op){ let pushed=false; op.addEventListener('input',()=>{ const s2=getSel(); if(s2&&s2.o){ if(!pushed){ pushUndo(); pushed=true; } s2.o.color=op.value; touch(); save(); renderObjects(); } }); }
   const ti=$('#ctxText'); if(ti){ let pushed=false; ti.addEventListener('focus',()=>{ if(!pushed){ pushUndo(); pushed=true; } }); ti.addEventListener('input',()=>{ const s2=getSel(); if(s2&&s2.o){ s2.o.text=ti.value; touch(); save(); renderObjects(); } }); }
 }
-function objColorsH(o){ return `<div class="swatches">${PAINT.map(c=>`<button class="sw ${o.color===c?'on':''}" data-act="oColor" data-v="${c}" style="background:${c}"></button>`).join('')}<label class="sw csw" title="Any color" style="width:28px;height:28px"><input type="color" id="oPick" value="${o.color||'#1d4ed8'}"></label><button class="chip" data-act="oColor" data-v="" title="Back to the normal color">↺</button></div>`; }
+function objColorsH(o){ return `<div class="swatches">${PAINT.map(c=>`<button class="sw ${o.color===c?'on':''}" data-act="oColor" data-v="${c}" style="background:${c}" aria-label="${cname(c)}"></button>`).join('')}<label class="sw csw" title="Any color" style="width:28px;height:28px"><input type="color" id="oPick" value="${o.color||'#1d4ed8'}"></label><button class="chip" data-act="oColor" data-v="" title="Back to the normal color">↺</button></div>`; }
 function bindXSlider(){ ctxEl.querySelectorAll('.xr').forEach(r=>{ let pushed=false;
   r.addEventListener('input',()=>{ const sel=getSel(); if(!sel) return; if(!pushed){ pushUndo(); pushed=true; } const v=+r.value;
     if(r.dataset.x==='rot'&&sel.o) sel.o.rot=v; if(r.dataset.x==='scale'&&sel.o) sel.o.scale=v/100; if(r.dataset.x==='width'&&sel.l) sel.l.width=v/100;
@@ -809,10 +811,10 @@ function renderHeader(){
   const be=$('#btnEnd'); be.hidden=base==='full'; be.textContent=isLeftView(drill.view)?'◀︎ L':'R ▶︎'; be.setAttribute('aria-label','Showing the '+(isLeftView(drill.view)?'left':'right')+' end. Switch ends.');
 }
 function renderPlanList(){
-  $('#planList').innerHTML=[...db.plans].sort((a,b)=>(b.updated||0)-(a.updated||0)).map(p=>`<div class="pitem ${p===plan?'on':''}" data-act="openPlan" data-id="${p.id}"><b>${esc(p.name||'Untitled')}</b><small>${esc(fmtDate(p.date))} · ${p.drills.length} drill${p.drills.length===1?'':'s'} · ${sumMin(p)} min</small></div>`).join('');
+  $('#planList').innerHTML=[...db.plans].sort((a,b)=>(b.updated||0)-(a.updated||0)).map(p=>`<div class="pitem ${p===plan?'on':''}" role="button" tabindex="0" aria-current="${p===plan}" data-act="openPlan" data-id="${p.id}"><b>${esc(p.name||'Untitled')}</b><small>${esc(fmtDate(p.date))} · ${p.drills.length} drill${p.drills.length===1?'':'s'} · ${sumMin(p)} min</small></div>`).join('');
 }
 function renderDrillList(){
-  $('#drillList').innerHTML=plan.drills.map((d,i)=>`<div class="ditem ${d===drill?'on':''}" data-act="openDrill" data-id="${d.id}"><span class="dn">${i+1}.</span>${plan.startTime?`<span class="dc">${drillClock(plan,i)}</span>`:''}<span class="dt">${esc(d.name||'Drill')}</span><span class="dm">${+d.minutes||0} min</span><span class="edit-only darr"><button data-act="drillUp" data-id="${d.id}" aria-label="Move up">▲</button><button data-act="drillDown" data-id="${d.id}" aria-label="Move down">▼</button></span></div>`).join('');
+  $('#drillList').innerHTML=plan.drills.map((d,i)=>`<div class="ditem ${d===drill?'on':''}" role="button" tabindex="0" aria-current="${d===drill}" data-act="openDrill" data-id="${d.id}"><span class="dn">${i+1}.</span>${plan.startTime?`<span class="dc">${drillClock(plan,i)}</span>`:''}<span class="dt">${esc(d.name||'Drill')}</span><span class="dm">${+d.minutes||0} min</span><span class="edit-only darr"><button data-act="drillUp" data-id="${d.id}" aria-label="Move up">▲</button><button data-act="drillDown" data-id="${d.id}" aria-label="Move down">▼</button></span></div>`).join('');
   $('#totalMin').textContent='· '+sumMin(plan)+' min total'+(plan.startTime?' · ends '+clockAt(plan.startTime,sumMin(plan)):'');
 }
 function renderDrawer(){
@@ -828,7 +830,8 @@ function renderAnimBar(){
   $('#btnPlay').textContent=(A&&A.playing&&!A.once)?'⏸ Pause':'▶︎ Play';
   $('#btnLoop').classList.toggle('on',loop);
 }
-function refresh(){ renderLines(); renderObjects(); renderUI(); renderTools(); renderCtx(); renderAnimBar(); }
+function boardLabel(){ const pl=drill.objects.filter(o=>o.type==='player').length; board.setAttribute('aria-label',`Rink: ${drill.name||'drill'}, ${pl} player${pl===1?'':'s'}, ${drill.lines.length} line${drill.lines.length===1?'':'s'}, ${maxStep()} step${maxStep()>1?'s':''}`); }
+function refresh(){ boardLabel(); renderLines(); renderObjects(); renderUI(); renderTools(); renderCtx(); renderAnimBar(); }
 function renderAll(){ document.body.classList.toggle('locked',!canEdit()); document.body.classList.toggle('running',!!run); renderRunBar(); applyView(); renderRink(); renderHeader(); renderDrawer(); refresh(); }
 
 /* ================= editing ================= */
@@ -1362,7 +1365,7 @@ async function backupNow(){ const ok=await exportPlans(db.plans,`hockey-plans-al
 
 /* ================= menu, modals, lock ================= */
 function openMenu(){
-  const it=(a,l)=>`<button data-act="${a}">${l}</button>`;
+  const it=(a,l)=>`<button role="menuitem" data-act="${a}">${l}</button>`;
   let h=it('runStart','▶︎&nbsp; Run practice')+(editMode?it('library','📚&nbsp; Drill library'):'')+'<hr>'+it('img','🖼&nbsp; Download drill as PNG')+it('pdf','📄&nbsp; Download drill as PDF')+it('print','🖨&nbsp; Print / save PDF (whole plan)')+'<hr>'+it('shareDrill','🔗&nbsp; Share drill link')+it('openLink','🔗&nbsp; Open a drill link…')+'<hr>'+it('exportPlan','⬆︎&nbsp; Export this plan')+(editMode?it('exportAll','⬆︎&nbsp; Export all plans'):'')+it('importPlans','⬇︎&nbsp; Import plans')+'<hr>';
   if(editMode) h+=it('clearDrill','🧹&nbsp; Clear this drill')+it('settings','⚙︎&nbsp; Settings');
   if(settings.pwHash) h+=editMode?it('lock','🔒&nbsp; Lock editing'):it('unlock','🔓&nbsp; Unlock editing');
@@ -1371,7 +1374,7 @@ function openMenu(){
   menu.style.top=(r.bottom+6)+'px'; menu.style.right=Math.max(8,innerWidth-r.right)+'px'; menu.classList.add('show');
 }
 function closeMenu(){ menu.classList.remove('show'); }
-function openModal(html){ modal.innerHTML=`<div class="mcard">${html}</div>`; modal.classList.add('show'); }
+function openModal(html){ modal.innerHTML=`<div class="mcard" role="dialog" aria-modal="true">${html}</div>`; modal.classList.add('show'); }
 function closeModal(){ modal.classList.remove('show'); modal.innerHTML=''; if(typeof chooseRes==='function'){ const r=chooseRes; chooseRes=null; r(null); } }
 modal.addEventListener('click',e=>{ if(e.target===modal) closeModal(); });
 async function hashPw(p){ try{ const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('hockey-planner:'+p)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
@@ -1581,6 +1584,8 @@ $('#dMin').addEventListener('input',e=>{ drill.minutes=Math.max(0,parseInt(e.tar
 $('#dNets').addEventListener('change',e=>{ pushUndo(); drill.nets=e.target.checked; renderRink(); commit(); });
 $('#dNotes').addEventListener('input',e=>{ drill.notes=e.target.value; touch(); save(); });
 document.addEventListener('keydown',e=>{
+  if((e.key==='Enter'||e.key===' ')&&e.target.getAttribute&&e.target.getAttribute('role')==='button'&&e.target.dataset.act){ e.preventDefault(); e.target.click(); return; }
+  if(e.key==='Escape'&&modal.classList.contains('show')){ closeModal(); return; }
   if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||'')||modal.classList.contains('show')) return;
   if(e.key===' '){ e.preventDefault(); animPlay(); return; }
   if((e.key==='='||e.key==='+'||e.key==='-')&&!e.metaKey&&!e.ctrlKey&&cam==='flat'){ const r=board.getBoundingClientRect(), c={x:r.left+r.width/2,y:r.top+r.height/2}; zoomAround((zoom?zoom.s:1)*(e.key==='-'?1/1.25:1.25),boardPt(c.x,c.y),c); return; }
