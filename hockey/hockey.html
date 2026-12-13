@@ -188,7 +188,7 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
 #runNotes{position:absolute;left:8px;right:8px;bottom:8px;max-height:45%;overflow:auto;background:rgba(255,255,255,.96);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.25);padding:10px 14px;z-index:5;white-space:pre-wrap;font-size:16px}
 #runNotes[hidden]{display:none}
 @media (max-width:600px){#runClock{font-size:26px;min-width:92px}#runBar .rb{height:36px;padding:0 9px}}
-#toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0f172a;color:#fff;padding:9px 16px;border-radius:20px;font-size:14px;z-index:80;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap}
+#toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0f172a;color:#fff;padding:9px 16px;border-radius:20px;font-size:14px;z-index:80;opacity:0;pointer-events:none;transition:opacity .2s;max-width:92vw;width:max-content;text-align:center}
 #toast.show{opacity:.95}
 #printArea{display:none}
 @media print{
@@ -1092,17 +1092,43 @@ const FILE_VERSION=2;
 function exportPlans(plans,name,all){ const data={app:'HockeyPracticePlanner',version:FILE_VERSION,exported:new Date().toISOString(),plans:plans.map(p=>{ const q=clone(p); delete q.rev; return q; })};
   if(all){ data.library=clone(db.library||[]); data.roster=clone(settings.roster||{A:[],B:[]}); }
   return shareOrDownload(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}),name,'application/json'); }
+function readFileData(data){ // accepts every file format this app has written
+  if(Array.isArray(data)) return {version:1,plans:data,library:[],roster:null};
+  const plans=data.plans||(data.plan?[data.plan]:(data.drills?[data]:[]));
+  return {version:+data.version||1,plans,library:Array.isArray(data.library)?data.library:[],roster:data.roster||null}; }
+let chooseRes=null;
+function choose(title,body,buttons,extra=''){ return new Promise(res=>{ chooseRes=res;
+  openModal(`<h3>${title}</h3>${body}${extra}<div class="row">${buttons.map(([v,l,pri])=>`<button class="btn ${pri?'pri':''}" data-choose="${v}">${l}</button>`).join('')}</div>`); }); }
+modal.addEventListener('click',e=>{ const b=e.target.closest('[data-choose]'); if(!b||!chooseRes) return; const r=chooseRes; chooseRes=null; const all=$('#chooseAll'); const v={v:b.dataset.choose,all:!!(all&&all.checked)}; closeModal(); r(v); });
+const planBody=p=>JSON.stringify({n:p.name,d:p.date,s:p.startTime,dr:p.drills});
+const whenTxt=t=>t?new Date(t).toLocaleString([],{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}):'unknown';
 $('#fileIn').addEventListener('change',async e=>{
   const f=e.target.files[0]; e.target.value=''; if(!f) return;
-  try{ const data=JSON.parse(await f.text()); let list=Array.isArray(data)?data:data.plans||(data.plan?[data.plan]:(data.drills?[data]:[]));
-    if(!list.length) throw new Error('none');
-    let first=null;
-    for(const raw of list){ const p=normPlan(clone(raw)); const ex=db.plans.findIndex(x=>x.id===p.id);
-      if(ex>=0){ if(confirm(`"${db.plans[ex].name}" is already here. Replace it with the imported copy?\n\nOK = replace · Cancel = keep both`)) db.plans[ex]=p; else { freshIds(p); p.name+=' (imported)'; db.plans.push(p); } }
-      else db.plans.push(p);
-      first=first||p; }
-    plan=first; drill=first.drills[0]; resetEditor(); saveNow(); renderAll(); toast(`Imported ${list.length} plan${list.length>1?'s':''}`);
-  }catch(err){ toast('That file is not a practice plan'); }
+  let file; try{ file=readFileData(JSON.parse(await f.text())); if(!file.plans.length&&!file.library.length) throw new Error('none'); }catch(err){ toast('That file is not a practice plan'); return; }
+  if(file.version>FILE_VERSION){ const c=await choose('Newer file',`<p>This file was made by a newer version of the app (file format ${file.version}; this app reads up to ${FILE_VERSION}). Close and reopen the app to update it, then import again.</p><p class="note">You can import now, but newer details may be left out.</p>`,[['cancel','Cancel'],['go','Import anyway',1]]); if(!c||c.v!=='go') return; }
+  let added=0, replaced=0, kept=0, skipped=0, same=0, first=null, sticky=null;
+  const incoming=file.plans.map(raw=>normPlan(clone(raw)));
+  const clashes=incoming.filter(p=>{ const ex=db.plans.find(x=>x.id===p.id); return ex&&planBody(ex)!==planBody(p); }).length; let seen=0;
+  for(const p of incoming){ delete p.rev; const i=db.plans.findIndex(x=>x.id===p.id);
+    if(i<0){ db.plans.push(p); added++; first=first||p; continue; }
+    const ex=db.plans[i]; if(planBody(ex)===planBody(p)){ same++; continue; }
+    seen++; let c=sticky;
+    if(!c){ const fileNewer=(p.updated||0)>(ex.updated||0);
+      const r=await choose('Plan already here',`<p><b>“${esc(ex.name)}”</b> is already on this device.</p><ul><li>On this device: edited ${whenTxt(ex.updated)}${fileNewer?'':' <b>(newer)</b>'}</li><li>In the file: edited ${whenTxt(p.updated)}${fileNewer?' <b>(newer)</b>':''}</li></ul>`,
+        [['skip','Skip'],['both','Keep both',!fileNewer],['replace','Replace with file',fileNewer]],clashes-seen>0?`<label class="chk"><input type="checkbox" id="chooseAll"> Do the same for the other ${clashes-seen} plan${clashes-seen>1?'s':''}</label>`:'');
+      c=r?r.v:'skip'; if(r&&r.all) sticky=c; }
+    if(c==='replace'){ db.plans[i]=p; if(plan===ex){ plan=p; } replaced++; first=first||p; }
+    else if(c==='both'){ freshIds(p); p.name+=' (imported)'; db.plans.push(p); kept++; first=first||p; }
+    else skipped++; }
+  let libN=0; for(const raw of file.library){ const x=normLib(clone(raw)); if(!x) continue; const j=db.library.findIndex(y=>y.id===x.id);
+    if(j<0){ db.library.push(x); libN++; } else if(x.saved>db.library[j].saved){ db.library[j]=x; libN++; } }
+  let rosterMsg=''; const r=file.roster; if(r&&((r.A||[]).length||(r.B||[]).length)){ const mine=settings.roster||{A:[],B:[]};
+    if(!(mine.A||[]).length&&!(mine.B||[]).length){ settings.roster={A:r.A||[],B:r.B||[]}; saveSettings(); rosterMsg=', roster added'; } }
+  if(first){ plan=first; drill=first.drills[0]; } else if(!db.plans.includes(plan)){ plan=db.plans[0]; drill=plan.drills[0]; }
+  else drill=plan.drills.find(d=>d.id===drill.id)||plan.drills[0];
+  clearHistory(); resetEditor(); saveNow(); renderAll();
+  const parts=[]; if(added) parts.push(`${added} new`); if(replaced) parts.push(`${replaced} replaced`); if(kept) parts.push(`${kept} kept as copies`); if(skipped) parts.push(`${skipped} skipped`); if(same) parts.push(`${same} already up to date`); if(libN) parts.push(`${libN} library drill${libN>1?'s':''}`);
+  toast('Imported: '+(parts.join(', ')||'nothing new')+rosterMsg);
 });
 $('#logoIn').addEventListener('change',async e=>{
   const f=e.target.files[0]; e.target.value=''; if(!f) return;
@@ -1346,7 +1372,7 @@ function openMenu(){
 }
 function closeMenu(){ menu.classList.remove('show'); }
 function openModal(html){ modal.innerHTML=`<div class="mcard">${html}</div>`; modal.classList.add('show'); }
-function closeModal(){ modal.classList.remove('show'); modal.innerHTML=''; }
+function closeModal(){ modal.classList.remove('show'); modal.innerHTML=''; if(typeof chooseRes==='function'){ const r=chooseRes; chooseRes=null; r(null); } }
 modal.addEventListener('click',e=>{ if(e.target===modal) closeModal(); });
 async function hashPw(p){ try{ const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('hockey-planner:'+p)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
   catch(e){ let h=5381; for(const c of p) h=((h<<5)+h+c.charCodeAt(0))|0; return 'd'+h; } }
