@@ -1,0 +1,14 @@
+{
+  "name": "Soccer Practice Planner",
+  "short_name": "Soccer Plans",
+  "description": "Draw, save, and animate soccer practice plans on a full-size field.",
+  "start_url": "soccer.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14532d",
+  "theme_color": "#14532d",
+  "icons": [
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-rounded-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
