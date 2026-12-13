@@ -33,7 +33,9 @@ const server = http.createServer((req, res) => {
 });
 await new Promise(r => server.listen(0, r));
 const BASE = `http://localhost:${server.address().port}/hockey/`;
-const APP = BASE + 'hockey.html';
+// SOURCE=1 tests the ES modules in src/ directly instead of the built hockey.html.
+const SOURCE = !!process.env.SOURCE;
+const APP = BASE + (SOURCE ? 'src/app.html' : 'hockey.html');
 
 const DEVICES = [
   { name: 'iPhone', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 },

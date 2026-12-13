@@ -44,7 +44,9 @@ If you added it before the new icon, delete the old icon and add it again to see
 | File | Purpose |
 |---|---|
 | `index.html` | Short link: sends `/ai/hockey` to the app |
-| `hockey.html` | The whole app in one file |
+| `hockey.html` | The whole app in one file, built from `src/` (don't edit it by hand) |
+| `src/` | The app's source: `app.html` (page and styles) and one ES module per area (see below) |
+| `build.mjs` | Builds `hockey.html` from `src/` (`node hockey/build.mjs`) |
 | `sw.js` | Service worker: keeps a copy of the app for offline use and spots new versions |
 | `manifest.webmanifest` | App name, icons, and colors for installing to the Home Screen |
 | `tests/` | Playwright smoke tests (see below) |
@@ -54,7 +56,9 @@ If you added it before the new icon, delete the old icon and add it again to see
 
 ## How it works (technical)
 
-- **One file, no build step.** `hockey.html` holds the HTML, CSS, and JavaScript. The rink is SVG in a 200 × 85 ft coordinate space.
+- **Source in modules, shipped as one file.** The code lives in `src/` as ES modules. `build.mjs` (Node, no dependencies) joins them in the order `main.js` imports them, drops the `import`/`export` lines and inlines them into `hockey.html`. The shipped app stays one file, so it works offline, on GitHub Pages, and when opened straight from a folder. The rink is SVG in a 200 × 85 ft coordinate space.
+- **Editing.** Change files in `src/`, then run `node hockey/build.mjs` and commit both. To try the modules without building, serve the repo (for example `python3 -m http.server` in the repo folder) and open `/hockey/src/app.html` (browsers won't load modules from a `file://` page). CI fails if `hockey.html` doesn't match `src/`.
+- **Modules.** `constants` (tables), `util`, `data` (plan/drill shapes), `storage` (IndexedDB), `state` (DOM handles, undo), `geometry`, `markup` (SVG), `render`, `edit`, `input` (pointer and pinch), `anim`, `files` (import/export, print), `video`, `run`, `people` (roster, attendance), `history` (versions, templates), `library`, `share`, `menu`, `actions`, `main` (startup). Values that change while the app runs (current plan, drill, tool, selection…) live on one shared object, `G` in `g.js`, because ES module imports are read-only. `window.plan`, `window.drill` and friends point at it for the console and tests.
 - **Storage.** Plans live in IndexedDB (`hockeyPlanner` database, `kv` store): one record per plan (`plan:<id>`), plus `meta` and `library`. Each save writes only the plans whose JSON changed. Settings and the roster stay in localStorage. Older versions kept everything in one localStorage key (`hockeyPlanner.v1`); the app moves it into IndexedDB on first start and leaves the old key untouched as a fallback copy. If IndexedDB is not available, the app falls back to localStorage.
 - **Several windows.** Every plan record carries a revision number. A write checks the stored revision inside the same transaction; if another window saved the plan first, both versions are kept. Windows tell each other about saves with a `BroadcastChannel`, so an open window refreshes instead of overwriting.
 - **Keeping data.** The app asks for persistent storage (`navigator.storage.persist()`) and reminds you to export a backup after 14 days. Settings → Data shows the status.
@@ -69,7 +73,7 @@ If you added it before the new icon, delete the old icon and add it again to see
 
 ## Tests
 
-Smoke tests drive the real app at iPhone, iPad, and Mac sizes: drawing, animation, saving, export and import, drill links, run mode, library, roster, captions, timing, stations, print layouts, attendance, templates, version history, pinch zoom, two windows at once, offline, and video. GitHub Actions runs them in Chromium and WebKit (Safari's engine) on every pull request; set `BROWSER=webkit` to run WebKit locally.
+Smoke tests drive the real app at iPhone, iPad, and Mac sizes: drawing, animation, saving, export and import, drill links, run mode, library, roster, captions, timing, stations, print layouts, attendance, templates, version history, pinch zoom, two windows at once, offline, and video. GitHub Actions runs them in Chromium and WebKit (Safari's engine) on every pull request, against both the built `hockey.html` and the modules in `src/`. Set `BROWSER=webkit` to run WebKit locally, and `SOURCE=1` to test the modules instead of the built file.
 
 ```
 cd hockey/tests
