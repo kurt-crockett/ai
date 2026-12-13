@@ -63,9 +63,6 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
 #stage.tilted{background:#ffffff!important}
 #board{position:absolute;inset:0;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;display:block}
 #snapBar{display:flex;align-items:center;gap:6px;background:#f8fafc;border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right)) 6px max(8px,env(safe-area-inset-left));flex:0 0 auto;overflow-x:auto;scrollbar-width:none}
-#snapBar input,#snapBar textarea{height:36px;border:1px solid #cbd5e1;border-radius:9px;padding:7px 10px;font-size:15px;background:#fff;color:var(--ink);flex:0 0 auto;box-sizing:border-box}
-#sTitle{width:200px;font-weight:600}#sDesc{width:min(420px,45vw);resize:none;line-height:1.3;font-family:inherit}
-#snapBar input:disabled,#snapBar textarea:disabled{background:#f1f5f9}
 #splash{position:fixed;inset:0;z-index:100;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .45s;cursor:pointer;padding:24px;text-align:center}
 #splash.hide{opacity:0;pointer-events:none}
 #splash svg{max-width:80vw;height:auto}
@@ -217,8 +214,7 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
    </svg>
   </div>
   <div id="snapBar">
-   <input id="sTitle" maxlength="80" placeholder="Title" aria-label="Title">
-   <textarea id="sDesc" rows="1" placeholder="Description" aria-label="Description"></textarea>
+   <span class="hint" style="margin-right:auto">Snapshot of this drill</span>
    <button class="ab" data-act="img" title="Download PNG">⬇︎ PNG</button>
    <button class="ab" data-act="pdf" title="Download PDF">⬇︎ PDF</button>
    <button class="ab edit-only" data-act="eraseLines" title="Erase the drawn lines">⌫ Erase drawing</button>
@@ -688,7 +684,7 @@ function renderDrillList(){
 function renderDrawer(){
   renderPlanList(); renderDrillList();
   const setV=(id,v)=>{ const el=$(id); if(document.activeElement!==el) el.value=v; el.disabled=!editMode; };
-  setV('#pName',plan.name); setV('#pDate',plan.date||''); setV('#dName',drill.name); setV('#dMin',drill.minutes); setV('#dNotes',drill.notes); setV('#sTitle',drill.name); setV('#sDesc',drill.notes);
+  setV('#pName',plan.name); setV('#pDate',plan.date||''); setV('#dName',drill.name); setV('#dMin',drill.minutes); setV('#dNotes',drill.notes);
   $('#dNets').checked=drill.nets!==false; $('#dNets').disabled=!editMode;
 }
 function renderAnimBar(){
@@ -1162,12 +1158,10 @@ $('#drillSel').addEventListener('change',e=>openDrill(e.target.value));
 $('#speedSel').addEventListener('change',e=>{ speedMul=parseFloat(e.target.value)||1; });
 $('#pName').addEventListener('input',e=>{ plan.name=e.target.value; touch(); save(); renderPlanList(); renderHeader(); });
 $('#pDate').addEventListener('change',e=>{ plan.date=e.target.value; touch(); save(); renderPlanList(); });
-$('#dName').addEventListener('input',e=>{ drill.name=e.target.value; $('#sTitle').value=drill.name; touch(); save(); renderDrillList(); renderHeader(); });
-$('#sTitle').addEventListener('input',e=>{ drill.name=e.target.value; $('#dName').value=drill.name; touch(); save(); renderDrillList(); renderHeader(); });
-$('#sDesc').addEventListener('input',e=>{ drill.notes=e.target.value; $('#dNotes').value=drill.notes; touch(); save(); });
+$('#dName').addEventListener('input',e=>{ drill.name=e.target.value; touch(); save(); renderDrillList(); renderHeader(); });
 $('#dMin').addEventListener('input',e=>{ drill.minutes=Math.max(0,parseInt(e.target.value)||0); touch(); save(); renderDrillList(); renderPlanList(); });
 $('#dNets').addEventListener('change',e=>{ pushUndo(); drill.nets=e.target.checked; renderRink(); commit(); });
-$('#dNotes').addEventListener('input',e=>{ drill.notes=e.target.value; $('#sDesc').value=drill.notes; touch(); save(); });
+$('#dNotes').addEventListener('input',e=>{ drill.notes=e.target.value; touch(); save(); });
 document.addEventListener('keydown',e=>{
   if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||'')||modal.classList.contains('show')) return;
   if(e.key===' '){ e.preventDefault(); animPlay(); return; }

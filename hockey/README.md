@@ -19,7 +19,7 @@
 - Practice plans made of drills, each with its own minutes and notes
 - Automatic saving, undo/redo, and export/import to move plans between devices
 - Print or save a PDF of the whole plan
-- Snapshot bar: title and description, then download the drill as a PNG or PDF page with the Center Line Ice logo (at any animation step), or erase the drawing
+- Snapshot bar: download the drill as a PNG or PDF page with the Center Line Ice logo (at any animation step), or erase the drawing
 - Center Line Ice intro screen
 - Optional password lock that opens the app in view-only mode
 

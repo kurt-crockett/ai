@@ -325,10 +325,9 @@ Back up now and then with **Export all plans**, saved to iCloud Drive or your Ma
 
 ## 11. Printing and images
 
-### Snapshot bar (Title, Description, PNG, PDF, Erase)
+### Snapshot bar (PNG, PDF, Erase)
 The bar just above the animation controls holds:
-- **Title** and **Description**: the drill's name and notes (the same ones as in the Plans panel; change either place).
-- **⬇︎ PNG** and **⬇︎ PDF**: download a letter-size page of the current drill with the **Center Line Ice** logo at the top right, the title with a navy rule, the rink drawing, and a **Description** section, plus the plan name, date, and minutes at the bottom.
+- **⬇︎ PNG** and **⬇︎ PDF**: download a letter-size page of the current drill with the **Center Line Ice** logo at the top right, the drill's **name** as the title with a navy rule, the rink drawing, and a **Description** section with the drill's **notes**, plus the plan name, date, and minutes at the bottom. Set the name and notes in the Plans panel (☰ → This drill).
 - **⌫ Erase drawing**: removes all the lines (players and objects stay). Tap **Undo** to bring them back.
 
 **Snapshots at different stages:** download a PNG or PDF, keep drawing, and download again. You can also pause the animation partway through (or use **Step ▸**): the snapshot shows the players where they are at that moment and adds "Step 2 of 3" by the title, and the file name ends in -step2.
