@@ -161,6 +161,8 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
 .plist{display:flex;flex-direction:column;gap:8px;margin:6px 0}
 .plist .btn{height:auto;padding:10px 12px;text-align:left;display:flex;flex-direction:column;gap:2px;white-space:normal}
 .plist .btn span{font-weight:400;color:var(--muted);font-size:13px}
+.glist{margin:6px 0;padding-left:22px}
+.glist li{margin:4px 0}
 .mcard.wide{max-width:720px}
 .libtop{display:flex;gap:8px;align-items:center;margin-bottom:8px}
 .libtop input{flex:1;min-width:0;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px}
@@ -247,7 +249,7 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
     <div class="sech"><span>This plan</span></div>
     <label class="fld">Name<input id="pName" maxlength="80"></label>
     <div style="display:flex;gap:8px"><label class="fld" style="flex:1">Date<input id="pDate" type="date"></label><label class="fld" style="flex:1">Start time<input id="pStart" type="time"></label></div>
-    <div class="row" style="margin-top:2px"><button class="btn pri" data-act="runStart">▶︎ Run practice</button></div>
+    <div class="row" style="margin-top:2px"><button class="btn pri" data-act="runStart">▶︎ Run practice</button><button class="btn" data-act="attend">👥 Attendance &amp; groups</button></div>
     <div class="sech"><span>Drills <small id="totalMin"></small></span><span class="edit-only"><button class="sm" data-act="library">📚 Library</button> <button class="sm" data-act="addDrill">＋ Drill</button></span></div>
     <div id="drillList"></div>
     <div class="row edit-only"><button class="sm" data-act="dupPlan">Duplicate plan</button><button class="sm danger" data-act="delPlan">Delete plan</button></div>
@@ -382,7 +384,7 @@ function normDrill(d){ d=d||{}; d.id=d.id||uid(); d.name=d.name||'Drill'; d.minu
   d.lines=(d.lines||[]).filter(l=>l&&KIND[l.kind]&&Array.isArray(l.points)&&l.points.length>=2).map(l=>({id:l.id||uid(),kind:l.kind,color:l.color||'#111827',step:Math.max(1,+l.step||1),stop:!!l.stop,end:['pivot','screen'].includes(l.end)?l.end:'',actor:l.actor||null,width:+l.width||1,delay:Math.min(10,Math.max(0,+l.delay||0)),speed:Math.min(2,Math.max(.4,+l.speed||1)),points:l.points.map(q=>({x:+q.x||0,y:+q.y||0}))}));
   return d; }
 function normLib(x){ if(!x||!x.drill) return null; return {id:x.id||uid(),tags:Array.isArray(x.tags)?x.tags.map(String).filter(Boolean):[],saved:+x.saved||Date.now(),drill:normDrill(x.drill)}; }
-function normPlan(p){ p=p||{}; p.id=p.id||uid(); p.name=p.name||'Practice'; p.date=p.date||today(); p.startTime=/^\d{1,2}:\d{2}$/.test(p.startTime||'')?p.startTime:''; p.updated=p.updated||Date.now(); p.drills=(p.drills||[]).map(normDrill); if(!p.drills.length) p.drills=[newDrill('Drill 1')]; return p; }
+function normPlan(p){ p=p||{}; p.id=p.id||uid(); p.name=p.name||'Practice'; p.date=p.date||today(); p.startTime=/^\d{1,2}:\d{2}$/.test(p.startTime||'')?p.startTime:''; p.absent=Array.isArray(p.absent)?p.absent.map(String):[]; p.groups=Array.isArray(p.groups)?p.groups.filter(Array.isArray).map(g=>g.map(String)):[]; p.updated=p.updated||Date.now(); p.drills=(p.drills||[]).map(normDrill); if(!p.drills.length) p.drills=[newDrill('Drill 1')]; return p; }
 function loadSettings(){ try{ const s=JSON.parse(localStorage.getItem(SSTORE)); if(s) return {...clone(DEF_SETTINGS),...s,roster:{A:[],B:[],...(s.roster||{})},teams:{A:{...DEF_SETTINGS.teams.A,...(s.teams&&s.teams.A)},B:{...DEF_SETTINGS.teams.B,...(s.teams&&s.teams.B)}}}; }catch(e){} return clone(DEF_SETTINGS); }
 function saveSettings(){ try{ localStorage.setItem(SSTORE,JSON.stringify(settings)); return true; }catch(e){ toast('Could not save settings — storage may be full'); return false; } }
 /* ---- storage: IndexedDB (one record per plan) with a localStorage fallback ---- */
@@ -1281,6 +1283,8 @@ function printBench(){
   let h=`<div class="bench"><h1>${esc(plan.name)}</h1><div class="meta">${esc(fmtDate(plan.date))}${plan.startTime?` · ${clockAt(plan.startTime,0)}–${clockAt(plan.startTime,sumMin(plan))}`:''} · ${sumMin(plan)} min</div><table>`;
   plan.drills.forEach((d,i)=>{ const caps=Object.keys(d.captions||{}).sort((a,b)=>a-b).map(k=>esc(d.captions[k])); const pts=caps.length?caps:(d.notes||'').split('\n').filter(x=>x.trim()).slice(0,3).map(esc);
     h+=`<tr><td class="bt">${plan.startTime?drillClock(plan,i):i+1+'.'}</td><td><b>${esc(d.name)}</b> <span class="bm">${+d.minutes||0} min</span>${pts.length?`<ul>${pts.map(p=>`<li>${p}</li>`).join('')}</ul>`:''}</td></tr>`; });
+  const gt=groupsText(plan); const absent=plan.absent.map(rosterName).filter(Boolean);
+  if(gt||absent.length) h+=`</table><table><tr><td>${gt?`<b>Groups</b><ul>${gt.split('\n').map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${absent.length?`<div class="bm">Absent: ${esc(absent.join(', '))}</div>`:''}</td></tr>`;
   return h+'</table></div>'; }
 function choosePrint(){
   openModal(`<h3>🖨 Print or save PDF</h3><div class="plist">
@@ -1333,9 +1337,9 @@ function renderRunBar(){ const bar=$('#runBar'); if(!bar) return; if(!run||!plan
   <div class="rinfo"><b>${i+1}/${n} · ${esc(drill.name||'Drill')}</b><small>${+drill.minutes||0} min${when}${nx?' · Next: '+esc(nx.name||'Drill'):' · Last drill'}</small></div>
   <span id="runClock" role="timer" aria-live="off"></span>
   <button class="rb go" data-act="runToggle">${run.paused?(runElapsed()>0?'▶︎ Resume':'▶︎ Start'):'⏸ Pause'}</button>
-  <button class="rb" data-act="runNotes" aria-pressed="${notesOpen}">📝 Notes</button>
+  <button class="rb" data-act="runNotes" aria-pressed="${notesOpen}">📝 Notes</button><button class="rb" data-act="attend" aria-label="Attendance and groups">👥</button>
   <button class="rb" data-act="runNext">${nx?'Next ▶︎':'Finish 🏁'}</button>`;
-  const rn=$('#runNotes'); rn.hidden=!notesOpen; rn.textContent=drill.notes||'No notes for this drill.';
+  const rn=$('#runNotes'); rn.hidden=!notesOpen; const caps=Object.keys(drill.captions||{}).sort((a,b)=>a-b).map(k=>`Step ${k}: ${drill.captions[k]}`).join('\n'), gt=groupsText(plan); rn.textContent=[drill.notes||'No notes for this drill.',caps,gt].filter(Boolean).join('\n\n');
   renderRunClock(); }
 document.addEventListener('visibilitychange',()=>{ if(run&&document.visibilityState==='visible') keepAwake(true); });
 function runResume(){ try{ const r=JSON.parse(localStorage.getItem(RUNKEY)); if(!r) return; const p=db.plans.find(x=>x.id===r.planId);
@@ -1355,10 +1359,28 @@ function syncRosterNames(){ // keep the copy of each name on players in sync wit
     if(r){ if(o.pname!==r.name||o.jersey!==r.num){ o.pname=r.name; o.jersey=r.num; ch=true; } } else { delete o.rid; ch=true; } } if(ch) save(); } }
 function assignRoster(){ let n=0; pushUndo();
   for(const t of ['A','B']){ const ros=(settings.roster||{})[t]||[]; const taken=new Set(drill.objects.filter(o=>o.type==='player'&&o.team===t&&o.rid).map(o=>o.rid));
-    const free=ros.filter(r=>!taken.has(r.id));
+    const free=ros.filter(r=>!taken.has(r.id)&&isPresent(r.id));
     for(const o of drill.objects){ if(o.type!=='player'||o.team!==t||o.rid||!free.length) continue; setRoster(o,free.shift().id); n++; } }
   if(!n){ undoStack.pop(); toast(((settings.roster||{}).A||[]).length||((settings.roster||{}).B||[]).length?'Every player already has a name':'Add your roster in ⋯ → Settings → Teams first'); return; }
   commit(); toast(`Named ${n} player${n>1?'s':''} from the roster`); }
+
+/* ================= attendance & groups ================= */
+const rosterAll=()=>['A','B'].flatMap(t=>((settings.roster||{})[t]||[]).map(r=>({...r,team:t})));
+const rosterName=id=>{ const r=rosterAll().find(x=>x.id===id); return r?(r.num?'#'+r.num+' ':'')+r.name:''; };
+const isPresent=id=>!plan.absent.includes(id);
+function groupsText(p){ return (p.groups||[]).map((g,i)=>`Group ${i+1}: `+g.map(rosterName).filter(Boolean).join(', ')).join('\n'); }
+function openAttend(){ const all=rosterAll();
+  if(!all.length){ openModal(`<h3>👥 Attendance &amp; groups</h3><p>Add your roster first in <b>⋯ → Settings → 👥 Teams</b>.</p><div class="row"><button class="btn pri" data-act="closeModal">OK</button></div>`); return; }
+  const here=all.filter(r=>isPresent(r.id)).length;
+  openModal(`<div class="shead" style="margin-bottom:6px"><h3>👥 Attendance &amp; groups</h3><button class="btn" data-act="closeModal">Done</button></div>
+   <p class="note" style="margin-top:0">Tap a name to mark them absent. <b>${here}</b> of ${all.length} here. Assign roster names and groups use only the players here.</p>
+   ${['A','B'].map(t=>{ const rs=all.filter(r=>r.team===t); return rs.length?`<div class="mlab">${esc(settings.teams[t].name)}</div><div class="tagrow">${rs.map(r=>`<button class="tag ${isPresent(r.id)?'on':''}" data-act="attToggle" data-id="${r.id}">${r.num?'#'+esc(r.num)+' ':''}${esc(r.name)}</button>`).join('')}</div>`:''; }).join('')}
+   <div class="row" style="justify-content:flex-start"><button class="btn" data-act="attAll">Everyone here</button></div>
+   <h4>Groups</h4><div class="row" style="justify-content:flex-start;align-items:center;margin-top:0"><span>Split players who are here into</span>${[2,3,4].map(n=>`<button class="btn" data-act="mkGroups" data-v="${n}">${n}</button>`).join('')}<button class="btn" data-act="mkGroups" data-v="${Math.max(2,plan.groups.length||2)}" data-shuffle="1">🔀 Shuffle</button>${plan.groups.length?'<button class="btn danger" data-act="clrGroups">Clear</button>':''}</div>
+   ${plan.groups.length?`<ol class="glist">${plan.groups.map(g=>`<li>${g.map(id=>esc(rosterName(id))).filter(Boolean).join(', ')||'—'}</li>`).join('')}</ol><p class="note">Groups show in Run practice (📝 Notes) and on the bench card.</p>`:''}`); }
+function makeGroups(n,shuffle){ const here=rosterAll().filter(r=>r.team==='A'&&isPresent(r.id)).map(r=>r.id); const list=here.length?here:rosterAll().filter(r=>isPresent(r.id)).map(r=>r.id);
+  if(shuffle) for(let i=list.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [list[i],list[j]]=[list[j],list[i]]; }
+  const g=[...Array(n)].map(()=>[]); list.forEach((id,i)=>g[i%n].push(id)); plan.groups=g; touch(); save(); openAttend(); }
 
 /* ================= drill library ================= */
 const TAG_PRESETS=['Warm-up','Skating','Passing','Shooting','Puck control','Breakouts','Rushes','D-zone','Battles','Small-area games','Goalies','Power play','Penalty kill','Conditioning','Fun','Full ice','Half ice','Stations','U8','U10','U12','U14','U16+'];
@@ -1632,7 +1654,7 @@ const ACT={
   drawerOpen:openDrawer, drawerClose:closeDrawer,
   openPlan:b=>openPlan(b.dataset.id),
   newPlan:()=>{ const p=newPlan(); db.plans.push(p); plan=p; drill=p.drills[0]; resetEditor(); saveNow(); renderAll(); setTimeout(()=>{ $('#pName').focus(); $('#pName').select(); },60); },
-  dupPlan:()=>{ const p=freshIds(clone(plan)); p.name+=' (copy)'; p.updated=Date.now(); db.plans.push(p); plan=p; drill=p.drills[0]; resetEditor(); saveNow(); renderAll(); toast('Plan duplicated'); },
+  dupPlan:()=>{ const p=freshIds(clone(plan)); p.name+=' (copy)'; p.absent=[]; p.updated=Date.now(); db.plans.push(p); plan=p; drill=p.drills[0]; resetEditor(); saveNow(); renderAll(); toast('Plan duplicated'); },
   delPlan:()=>{ if(!confirm(`Delete the plan "${plan.name}" and all its drills? This can't be undone.`)) return; db.plans=db.plans.filter(p=>p!==plan); if(!db.plans.length) db.plans.push(newPlan()); plan=db.plans[0]; drill=plan.drills[0]; resetEditor(); saveNow(); renderAll(); },
   openDrill:b=>openDrill(b.dataset.id),
   addDrill:()=>{ const d=newDrill('Drill '+(plan.drills.length+1)); d.view=drill.view; plan.drills.push(d); drill=d; resetEditor(); touch(); saveNow(); renderAll(); },
@@ -1666,6 +1688,10 @@ const ACT={
   delayInc:()=>{ const l=selLine(); if(l){ pushUndo(); l.delay=Math.min(10,Math.round(((+l.delay||0)+.5)*10)/10); commit(); } },
   delayDec:()=>{ const l=selLine(); if(l){ pushUndo(); l.delay=Math.max(0,Math.round(((+l.delay||0)-.5)*10)/10); commit(); } },
   lspeed:b=>{ const l=selLine(); if(l){ pushUndo(); l.speed=+b.dataset.v; commit(); } },
+  attend:openAttend,
+  attToggle:b=>{ const id=b.dataset.id; plan.absent=plan.absent.includes(id)?plan.absent.filter(x=>x!==id):[...plan.absent,id]; touch(); save(); openAttend(); },
+  attAll:()=>{ plan.absent=[]; touch(); save(); openAttend(); },
+  mkGroups:b=>makeGroups(+b.dataset.v,!!b.dataset.shuffle), clrGroups:()=>{ plan.groups=[]; touch(); save(); openAttend(); },
   backupLater:()=>{ db.snooze=Date.now()+3*864e5; saveNow(); renderNotice(); },
   reloadApp:()=>{ saveNow().then(()=>location.reload()); },
   importPlans:()=>$('#fileIn').click(),
