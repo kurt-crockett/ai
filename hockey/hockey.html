@@ -97,6 +97,7 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
 .ditem{display:flex;align-items:center;gap:6px}
 .ditem .dt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ditem .dn{color:var(--muted);width:20px}
+.ditem .dc{color:#1e3a8a;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
 .ditem .dm{color:var(--muted);font-size:12px}
 .darr button{border:0;background:none;color:#94a3b8;font-size:11px;padding:4px}
 .fld{display:block;font-size:12px;font-weight:600;color:#475569;margin:8px 0}
@@ -157,6 +158,20 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
 #notice[hidden]{display:none}
 #notice .msg{flex:1 1 200px}
 #notice.upd{background:#dbeafe;border-color:#93c5fd;color:#1e3a8a}
+#runBar{display:flex;align-items:center;gap:8px;background:#0b1f3a;color:#fff;padding:6px max(8px,env(safe-area-inset-right)) 6px max(8px,env(safe-area-inset-left));flex:0 0 auto;flex-wrap:wrap}
+#runBar[hidden],.running #snapBar,.running #notice{display:none}
+#runBar .rb{flex:0 0 auto;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;border-radius:9px;height:40px;min-width:44px;padding:0 12px;font-weight:700;font-size:15px}
+#runBar .rb.go{background:#16a34a;border-color:#16a34a;min-width:92px}
+#runBar .rinfo{flex:1 1 140px;min-width:0;line-height:1.2}
+#runBar .rinfo b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+#runBar .rinfo small{display:block;color:#bcd0ea;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#runClock{font:800 34px/1 -apple-system,"SF Mono",Menlo,monospace;font-variant-numeric:tabular-nums;min-width:118px;text-align:center;padding:2px 8px;border-radius:8px}
+#runClock.over{color:#fff;background:#dc2626;animation:blink 1s steps(2) infinite}
+#runClock.paused{opacity:.6}
+@keyframes blink{50%{background:#7f1d1d}}
+#runNotes{position:absolute;left:8px;right:8px;bottom:8px;max-height:45%;overflow:auto;background:rgba(255,255,255,.96);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.25);padding:10px 14px;z-index:5;white-space:pre-wrap;font-size:16px}
+#runNotes[hidden]{display:none}
+@media (max-width:600px){#runClock{font-size:26px;min-width:92px}#runBar .rb{height:36px;padding:0 9px}}
 #toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0f172a;color:#fff;padding:9px 16px;border-radius:20px;font-size:14px;z-index:80;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap}
 #toast.show{opacity:.95}
 #printArea{display:none}
@@ -188,7 +203,8 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
    <div class="sec">
     <div class="sech"><span>This plan</span></div>
     <label class="fld">Name<input id="pName" maxlength="80"></label>
-    <label class="fld">Date<input id="pDate" type="date"></label>
+    <div style="display:flex;gap:8px"><label class="fld" style="flex:1">Date<input id="pDate" type="date"></label><label class="fld" style="flex:1">Start time<input id="pStart" type="time"></label></div>
+    <div class="row" style="margin-top:2px"><button class="btn pri" data-act="runStart">▶︎ Run practice</button></div>
     <div class="sech"><span>Drills <small id="totalMin"></small></span><span class="edit-only"><button class="sm" data-act="addDrill">＋ Drill</button></span></div>
     <div id="drillList"></div>
     <div class="row edit-only"><button class="sm" data-act="dupPlan">Duplicate plan</button><button class="sm danger" data-act="delPlan">Delete plan</button></div>
@@ -214,7 +230,9 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
   <div id="tools" class="bar edit-only"></div>
   <div id="ctx" class="bar edit-only"></div>
   <div id="notice" role="status" hidden></div>
+  <div id="runBar" hidden></div>
   <div id="stage">
+   <div id="runNotes" hidden></div>
    <svg id="board" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
     <defs><clipPath id="viewClip"><rect id="viewClipR"/></clipPath></defs><g id="world"><g clip-path="url(#viewClip)"><g id="rinkLayer"></g><g id="linesLayer"></g><g id="objLayer"></g><g id="uiLayer"></g></g></g>
    </svg>
@@ -282,6 +300,9 @@ function fmtDate(s){ if(!s) return ''; const [y,m,d]=s.split('-').map(Number); i
 function textOn(hex){ const h=(hex||'#000').replace('#',''); const r=parseInt(h.substr(0,2),16),g=parseInt(h.substr(2,2),16),b=parseInt(h.substr(4,2),16); return (0.299*r+0.587*g+0.114*b)/255>0.6?'#111':'#fff'; }
 function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('show'),2200); }
 const sumMin=p=>p.drills.reduce((a,d)=>a+(+d.minutes||0),0);
+function clockAt(start,addMin){ const m=/^(\d{1,2}):(\d{2})/.exec(start||''); if(!m) return ''; const d=new Date(2000,0,1,+m[1],+m[2]+(+addMin||0)); return d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}); }
+const offsetMin=(p,i)=>p.drills.slice(0,i).reduce((a,d)=>a+(+d.minutes||0),0);
+const drillClock=(p,i)=>clockAt(p.startTime,offsetMin(p,i));
 
 /* ================= data ================= */
 function newDrill(name='New drill'){ return {id:uid(),name,minutes:10,notes:'',view:'full',nets:true,objects:[],lines:[]}; }
@@ -312,7 +333,7 @@ function normDrill(d){ d=d||{}; d.id=d.id||uid(); d.name=d.name||'Drill'; d.minu
   d.lines=(d.lines||[]).filter(l=>l&&KIND[l.kind]&&Array.isArray(l.points)&&l.points.length>=2).map(l=>({id:l.id||uid(),kind:l.kind,color:l.color||'#111827',step:Math.max(1,+l.step||1),stop:!!l.stop,actor:l.actor||null,width:+l.width||1,points:l.points.map(q=>({x:+q.x||0,y:+q.y||0}))}));
   return d; }
 function normLib(x){ if(!x||!x.drill) return null; return {id:x.id||uid(),tags:Array.isArray(x.tags)?x.tags.map(String).filter(Boolean):[],saved:+x.saved||Date.now(),drill:normDrill(x.drill)}; }
-function normPlan(p){ p=p||{}; p.id=p.id||uid(); p.name=p.name||'Practice'; p.date=p.date||today(); p.updated=p.updated||Date.now(); p.drills=(p.drills||[]).map(normDrill); if(!p.drills.length) p.drills=[newDrill('Drill 1')]; return p; }
+function normPlan(p){ p=p||{}; p.id=p.id||uid(); p.name=p.name||'Practice'; p.date=p.date||today(); p.startTime=/^\d{1,2}:\d{2}$/.test(p.startTime||'')?p.startTime:''; p.updated=p.updated||Date.now(); p.drills=(p.drills||[]).map(normDrill); if(!p.drills.length) p.drills=[newDrill('Drill 1')]; return p; }
 function loadSettings(){ try{ const s=JSON.parse(localStorage.getItem(SSTORE)); if(s) return {...clone(DEF_SETTINGS),...s,teams:{A:{...DEF_SETTINGS.teams.A,...(s.teams&&s.teams.A)},B:{...DEF_SETTINGS.teams.B,...(s.teams&&s.teams.B)}}}; }catch(e){} return clone(DEF_SETTINGS); }
 function saveSettings(){ try{ localStorage.setItem(SSTORE,JSON.stringify(settings)); return true; }catch(e){ toast('Could not save settings — storage may be full'); return false; } }
 /* ---- storage: IndexedDB (one record per plan) with a localStorage fallback ---- */
@@ -399,7 +420,8 @@ function touch(){ plan.updated=Date.now(); }
 /* ================= state ================= */
 let settings=loadSettings();
 let db=null, plan=null, drill=null;
-let editMode=!settings.pwHash;
+let editMode=!settings.pwHash, run=null;
+const canEdit=()=>editMode&&!run;
 let numDigit=1, netDir='auto', netMini=false, clip=null, puckKind='puck', paintColor='#dc2626', xMode='rotate', resStyle='classic', tool='select', playerRole='F', team='A', lineColor='#111827', curStep=1, stopEnd=false;
 let selection=null, drawing=null, drag=null, lastCenterTap=null;
 let undoStack=[], redoStack=[];
@@ -764,14 +786,14 @@ function renderPlanList(){
   $('#planList').innerHTML=[...db.plans].sort((a,b)=>(b.updated||0)-(a.updated||0)).map(p=>`<div class="pitem ${p===plan?'on':''}" data-act="openPlan" data-id="${p.id}"><b>${esc(p.name||'Untitled')}</b><small>${esc(fmtDate(p.date))} · ${p.drills.length} drill${p.drills.length===1?'':'s'} · ${sumMin(p)} min</small></div>`).join('');
 }
 function renderDrillList(){
-  $('#drillList').innerHTML=plan.drills.map((d,i)=>`<div class="ditem ${d===drill?'on':''}" data-act="openDrill" data-id="${d.id}"><span class="dn">${i+1}.</span><span class="dt">${esc(d.name||'Drill')}</span><span class="dm">${+d.minutes||0} min</span><span class="edit-only darr"><button data-act="drillUp" data-id="${d.id}" aria-label="Move up">▲</button><button data-act="drillDown" data-id="${d.id}" aria-label="Move down">▼</button></span></div>`).join('');
-  $('#totalMin').textContent='· '+sumMin(plan)+' min total';
+  $('#drillList').innerHTML=plan.drills.map((d,i)=>`<div class="ditem ${d===drill?'on':''}" data-act="openDrill" data-id="${d.id}"><span class="dn">${i+1}.</span>${plan.startTime?`<span class="dc">${drillClock(plan,i)}</span>`:''}<span class="dt">${esc(d.name||'Drill')}</span><span class="dm">${+d.minutes||0} min</span><span class="edit-only darr"><button data-act="drillUp" data-id="${d.id}" aria-label="Move up">▲</button><button data-act="drillDown" data-id="${d.id}" aria-label="Move down">▼</button></span></div>`).join('');
+  $('#totalMin').textContent='· '+sumMin(plan)+' min total'+(plan.startTime?' · ends '+clockAt(plan.startTime,sumMin(plan)):'');
 }
 function renderDrawer(){
   renderPlanList(); renderDrillList();
-  const setV=(id,v)=>{ const el=$(id); if(document.activeElement!==el) el.value=v; el.disabled=!editMode; };
+  const setV=(id,v)=>{ const el=$(id); if(document.activeElement!==el) el.value=v; el.disabled=!canEdit(); };
   setV('#pName',plan.name); setV('#pDate',plan.date||''); setV('#dName',drill.name); setV('#dMin',drill.minutes); setV('#dNotes',drill.notes);
-  $('#dNets').checked=drill.nets!==false; $('#dNets').disabled=!editMode;
+  $('#dNets').checked=drill.nets!==false; $('#dNets').disabled=!canEdit(); $('#pStart').value=plan.startTime||''; $('#pStart').disabled=!canEdit();
 }
 function renderAnimBar(){
   const be=$('#btnErase'); if(be) be.style.display=(drill.lines.length||drill.objects.length)?'':'none';
@@ -781,7 +803,7 @@ function renderAnimBar(){
   $('#btnLoop').classList.toggle('on',loop);
 }
 function refresh(){ renderLines(); renderObjects(); renderUI(); renderTools(); renderCtx(); renderAnimBar(); }
-function renderAll(){ document.body.classList.toggle('locked',!editMode); applyView(); renderRink(); renderHeader(); renderDrawer(); refresh(); }
+function renderAll(){ document.body.classList.toggle('locked',!canEdit()); document.body.classList.toggle('running',!!run); renderRunBar(); applyView(); renderRink(); renderHeader(); renderDrawer(); refresh(); }
 
 /* ================= editing ================= */
 function snap(){ return JSON.stringify({objects:drill.objects,lines:drill.lines,view:drill.view,nets:drill.nets}); }
@@ -841,7 +863,7 @@ function dupSel(){ const s=getSel(); if(!s||s.kind==='multi') return; pushUndo()
 /* ================= pointer input ================= */
 function toWorld(e){ const pt=board.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; const m=world.getScreenCTM(); return m?pt.matrixTransform(m.inverse()):{x:0,y:0}; }
 board.addEventListener('pointerdown',e=>{
-  if(!editMode||!e.isPrimary||(e.button&&e.button!==0)) return;
+  if(!canEdit()||!e.isPrimary||(e.button&&e.button!==0)) return;
   if(cam!=='flat'){ toast('Switch the view to Flat to edit'); return; }
   e.preventDefault(); closeMenu();
   if(A) animReset();
@@ -996,8 +1018,8 @@ function resetEditor(){ selection=null; drawing=null; drag=null;
   if(histDrill&&histDrill!==drill) histories.set(histDrill.id,{u:undoStack,r:redoStack});
   if(histDrill!==drill){ const h=drill&&histories.get(drill.id); undoStack=h?h.u:[]; redoStack=h?h.r:[]; histDrill=drill; }
   animReset(true); }
-function openPlan(id){ const p=db.plans.find(x=>x.id===id); if(!p) return; plan=p; drill=p.drills[0]; resetEditor(); saveNow(); renderAll(); }
-function openDrill(id){ const d=plan.drills.find(x=>x.id===id); if(!d) return; drill=d; resetEditor(); saveNow(); renderAll(); closeDrawer(); }
+function openPlan(id){ const p=db.plans.find(x=>x.id===id); if(!p) return; if(run&&p!==plan) runStop(); plan=p; drill=p.drills[0]; resetEditor(); saveNow(); renderAll(); }
+function openDrill(id){ const d=plan.drills.find(x=>x.id===id); if(!d) return; drill=d; resetEditor(); if(run&&run.drillId!==d.id){ run.drillId=d.id; run.start=Date.now(); if(run.paused) run.paused=run.start; run.beeped=false; runSave(); } saveNow(); renderAll(); closeDrawer(); }
 function isNarrow(){ return innerWidth<1100; }
 function openDrawer(){ $('#drawer').classList.add('open'); $('#scrim').classList.add('show'); }
 function closeDrawer(){ $('#drawer').classList.remove('open'); $('#scrim').classList.remove('show'); }
@@ -1062,7 +1084,7 @@ async function snapshotCanvas(){
   g.fillStyle='#111'; g.font=`400 46px ${FONT}`;
   const dl=wrapText(g,d.notes||'',CW), maxLines=Math.max(1,Math.floor((H-200-y)/64)+1);
   dl.slice(0,maxLines).forEach((l,i)=>{ g.fillText(i===maxLines-1&&dl.length>maxLines?l+' …':l,M,y); y+=64; });
-  g.font=`400 30px ${FONT}`; g.fillStyle='#64748b'; const foot=`${plan.name||''}${plan.date?' · '+fmtDate(plan.date):''}${+d.minutes?' · '+d.minutes+' min':''}`; g.fillText(foot,M,H-90);
+  g.font=`400 30px ${FONT}`; g.fillStyle='#64748b'; const di=plan.drills.indexOf(d), foot=`${plan.name||''}${plan.date?' · '+fmtDate(plan.date):''}${plan.startTime&&di>=0?' · '+drillClock(plan,di):''}${+d.minutes?' · '+d.minutes+' min':''}`; g.fillText(foot,M,H-90);
   return c;
 }
 function snapName(ext){ return `${slug(plan.name)}-${slug(drill.name)}${A?'-step'+(A.si+1):''}.${ext}`; }
@@ -1083,10 +1105,56 @@ async function savePDF(){
 }
 function legendH(){ return LINE_KINDS.map(k=>`<span><svg viewBox="0 0 24 10" width="54" height="22">${lineMarkup({kind:k,color:'#111',points:ICONPTS},{w:.9})}</svg>${KIND[k].label}</span>`).join('')+`<span><svg viewBox="0 0 24 10" width="54" height="22">${lineMarkup({kind:'skate',color:'#111',points:ICONPTS,stop:true},{w:.9})}</svg>Stop</span>`; }
 function doPrint(){
-  let h=`<h1>${esc(plan.name)}</h1><div class="meta">${esc(fmtDate(plan.date))} · ${plan.drills.length} drills · ${sumMin(plan)} min</div><div class="legend">${legendH()}</div>`;
-  plan.drills.forEach((d,i)=>{ h+=`<section class="pd"><h2><span>${i+1}. ${esc(d.name)}</span><span>${+d.minutes||0} min</span></h2>${drillSVG(d,'p'+i,0,settings.printStyle==='same'?null:settings.printStyle)}${d.notes?`<div class="pn">${esc(d.notes)}</div>`:''}</section>`; });
+  let h=`<h1>${esc(plan.name)}</h1><div class="meta">${esc(fmtDate(plan.date))}${plan.startTime?` · ${clockAt(plan.startTime,0)}–${clockAt(plan.startTime,sumMin(plan))}`:''} · ${plan.drills.length} drills · ${sumMin(plan)} min</div><div class="legend">${legendH()}</div>`;
+  plan.drills.forEach((d,i)=>{ h+=`<section class="pd"><h2><span>${i+1}. ${esc(d.name)}</span><span>${plan.startTime?drillClock(plan,i)+' · ':''}${+d.minutes||0} min</span></h2>${drillSVG(d,'p'+i,0,settings.printStyle==='same'?null:settings.printStyle)}${d.notes?`<div class="pn">${esc(d.notes)}</div>`:''}</section>`; });
   $('#printArea').innerHTML=h; setTimeout(()=>window.print(),60);
 }
+
+/* ================= run practice mode ================= */
+const RUNKEY='hockeyPlanner.run';
+let runTick=0, wakeLock=null, audioCtx=null, notesOpen=false;
+const runIdx=()=>plan.drills.indexOf(drill);
+function runSave(){ try{ if(run) localStorage.setItem(RUNKEY,JSON.stringify(run)); else localStorage.removeItem(RUNKEY); }catch(e){} }
+function runElapsed(){ return run?Math.max(0,((run.paused||Date.now())-run.start)/1000):0; }
+function fmtSec(t){ t=Math.round(Math.abs(t)); return Math.floor(t/60)+':'+String(t%60).padStart(2,'0'); }
+async function keepAwake(on){
+  try{ if(on){ if('wakeLock' in navigator&&!wakeLock&&document.visibilityState==='visible'){ wakeLock=await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release',()=>{ wakeLock=null; }); } }
+    else if(wakeLock){ const w=wakeLock; wakeLock=null; await w.release(); } }catch(e){ wakeLock=null; } }
+function beep(){ try{ audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)(); const t=audioCtx.currentTime;
+  for(let i=0;i<3;i++){ const o=audioCtx.createOscillator(), g=audioCtx.createGain(); o.frequency.value=880; g.gain.setValueAtTime(.0001,t+i*.35); g.gain.exponentialRampToValueAtTime(.4,t+i*.35+.02); g.gain.exponentialRampToValueAtTime(.0001,t+i*.35+.25); o.connect(g).connect(audioCtx.destination); o.start(t+i*.35); o.stop(t+i*.35+.3); } }catch(e){} }
+function runStart(resume){
+  if(!resume){ run={planId:plan.id,drillId:drill.id,start:Date.now(),paused:Date.now(),beeped:false}; }
+  if(cam!=='flat'){ cam='flat'; }
+  selection=null; drawing=null; tool='select'; closeDrawer(); closeMenu(); notesOpen=false;
+  runSave(); renderAll(); clearInterval(runTick); runTick=setInterval(renderRunClock,250); keepAwake(true);
+  if(!('wakeLock' in navigator)&&!resume) toast('Tip: turn off Auto-Lock so the screen stays on');
+}
+function runStop(){ run=null; runSave(); clearInterval(runTick); keepAwake(false); notesOpen=false; $('#runNotes').hidden=true; renderAll(); }
+function runGo(dir){ if(!run) return; const i=runIdx()+dir;
+  if(i>=plan.drills.length){ runStop(); toast('Practice finished 🏁'); return; }
+  if(i<0) return;
+  openDrill(plan.drills[i].id); }
+function runToggle(){ if(!run) return; try{ audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended') audioCtx.resume(); }catch(e){}
+  if(run.paused){ run.start+=Date.now()-run.paused; run.paused=null; } else run.paused=Date.now(); runSave(); renderRunBar(); }
+function renderRunClock(){ const el=$('#runClock'); if(!run||!el) return; const left=(+drill.minutes||0)*60-runElapsed();
+  el.textContent=(left<0?'+':'')+fmtSec(left); el.classList.toggle('over',left<0&&!!(+drill.minutes)); el.classList.toggle('paused',!!run.paused);
+  if(left<=0&&+drill.minutes&&!run.beeped&&!run.paused){ run.beeped=true; runSave(); beep(); } }
+function renderRunBar(){ const bar=$('#runBar'); if(!bar) return; if(!run||!plan){ bar.hidden=true; bar.innerHTML=''; return; }
+  const i=runIdx(), n=plan.drills.length, nx=plan.drills[i+1];
+  const when=plan.startTime?` · ${drillClock(plan,i)}–${clockAt(plan.startTime,offsetMin(plan,i)+(+drill.minutes||0))}`:'';
+  bar.hidden=false;
+  bar.innerHTML=`<button class="rb" data-act="runStop" aria-label="Exit run mode">✕</button><button class="rb" data-act="runPrev" aria-label="Previous drill" ${i<=0?'disabled':''}>◀︎</button>
+  <div class="rinfo"><b>${i+1}/${n} · ${esc(drill.name||'Drill')}</b><small>${+drill.minutes||0} min${when}${nx?' · Next: '+esc(nx.name||'Drill'):' · Last drill'}</small></div>
+  <span id="runClock" role="timer" aria-live="off"></span>
+  <button class="rb go" data-act="runToggle">${run.paused?(runElapsed()>0?'▶︎ Resume':'▶︎ Start'):'⏸ Pause'}</button>
+  <button class="rb" data-act="runNotes" aria-pressed="${notesOpen}">📝 Notes</button>
+  <button class="rb" data-act="runNext">${nx?'Next ▶︎':'Finish 🏁'}</button>`;
+  const rn=$('#runNotes'); rn.hidden=!notesOpen; rn.textContent=drill.notes||'No notes for this drill.';
+  renderRunClock(); }
+document.addEventListener('visibilitychange',()=>{ if(run&&document.visibilityState==='visible') keepAwake(true); });
+function runResume(){ try{ const r=JSON.parse(localStorage.getItem(RUNKEY)); if(!r) return; const p=db.plans.find(x=>x.id===r.planId);
+  if(!p||Date.now()-r.start>6*3600e3){ localStorage.removeItem(RUNKEY); return; }
+  plan=p; drill=p.drills.find(d=>d.id===r.drillId)||p.drills[0]; resetEditor(); run=r; runStart(true); }catch(e){} }
 
 /* ================= backup reminder & notices ================= */
 const DAY=864e5;
@@ -1097,14 +1165,14 @@ function agoText(t){ if(!t) return 'never'; const d=Math.floor((Date.now()-t)/DA
 let updateReady=false;
 function renderNotice(){ const n=$('#notice'); if(!n||!db) return;
   if(updateReady){ n.className='upd'; n.innerHTML=`<span class="msg">A new version of the app is ready.</span><button class="btn pri" data-act="reloadApp">Reload</button>`; n.hidden=false; return; }
-  if(editMode&&backupDue()){ n.className=''; n.innerHTML=`<span class="msg">💾 Last backup: <b>${agoText(db.lastBackup)}</b>. Plans live only on this device, so export a copy now and then.</span><button class="btn pri" data-act="exportAll">Back up now</button><button class="btn" data-act="backupLater">Later</button>`; n.hidden=false; return; }
+  if(canEdit()&&backupDue()){ n.className=''; n.innerHTML=`<span class="msg">💾 Last backup: <b>${agoText(db.lastBackup)}</b>. Plans live only on this device, so export a copy now and then.</span><button class="btn pri" data-act="exportAll">Back up now</button><button class="btn" data-act="backupLater">Later</button>`; n.hidden=false; return; }
   n.hidden=true; n.innerHTML=''; }
 async function backupNow(){ const ok=await exportPlans(db.plans,`hockey-plans-all-${today()}.json`,true); if(ok){ db.lastBackup=Date.now(); db.snooze=0; saveNow(); renderNotice(); renderDataBox(); toast('Backup saved'); } }
 
 /* ================= menu, modals, lock ================= */
 function openMenu(){
   const it=(a,l)=>`<button data-act="${a}">${l}</button>`;
-  let h=it('img','🖼&nbsp; Download drill as PNG')+it('pdf','📄&nbsp; Download drill as PDF')+it('print','🖨&nbsp; Print / save PDF (whole plan)')+'<hr>'+it('exportPlan','⬆︎&nbsp; Export this plan')+(editMode?it('exportAll','⬆︎&nbsp; Export all plans'):'')+it('importPlans','⬇︎&nbsp; Import plans')+'<hr>';
+  let h=it('runStart','▶︎&nbsp; Run practice')+'<hr>'+it('img','🖼&nbsp; Download drill as PNG')+it('pdf','📄&nbsp; Download drill as PDF')+it('print','🖨&nbsp; Print / save PDF (whole plan)')+'<hr>'+it('exportPlan','⬆︎&nbsp; Export this plan')+(editMode?it('exportAll','⬆︎&nbsp; Export all plans'):'')+it('importPlans','⬇︎&nbsp; Import plans')+'<hr>';
   if(editMode) h+=it('clearDrill','🧹&nbsp; Clear this drill')+it('settings','⚙︎&nbsp; Settings');
   if(settings.pwHash) h+=editMode?it('lock','🔒&nbsp; Lock editing'):it('unlock','🔓&nbsp; Unlock editing');
   h+=it('help','❓&nbsp; How to use');
@@ -1268,6 +1336,8 @@ const ACT={
   clearSel:()=>{ selection=null; refresh(); },
   exportPlan:()=>exportPlans([plan],slug(plan.name)+'.json'),
   exportAll:()=>backupNow(),
+  runStart:()=>runStart(false), runStop, runToggle, runPrev:()=>runGo(-1), runNext:()=>runGo(1),
+  runNotes:()=>{ notesOpen=!notesOpen; renderRunBar(); },
   backupLater:()=>{ db.snooze=Date.now()+3*864e5; saveNow(); renderNotice(); },
   reloadApp:()=>{ saveNow().then(()=>location.reload()); },
   importPlans:()=>$('#fileIn').click(),
@@ -1293,6 +1363,7 @@ $('#drillSel').addEventListener('change',e=>openDrill(e.target.value));
 $('#speedSel').addEventListener('change',e=>{ speedMul=parseFloat(e.target.value)||1; });
 $('#pName').addEventListener('input',e=>{ plan.name=e.target.value; touch(); save(); renderPlanList(); renderHeader(); });
 $('#pDate').addEventListener('change',e=>{ plan.date=e.target.value; touch(); save(); renderPlanList(); });
+$('#pStart').addEventListener('change',e=>{ plan.startTime=e.target.value||''; touch(); save(); renderDrillList(); });
 $('#dName').addEventListener('input',e=>{ drill.name=e.target.value; touch(); save(); renderDrillList(); renderHeader(); });
 $('#dMin').addEventListener('input',e=>{ drill.minutes=Math.max(0,parseInt(e.target.value)||0); touch(); save(); renderDrillList(); renderPlanList(); });
 $('#dNets').addEventListener('change',e=>{ pushUndo(); drill.nets=e.target.checked; renderRink(); commit(); });
@@ -1300,7 +1371,8 @@ $('#dNotes').addEventListener('input',e=>{ drill.notes=e.target.value; touch(); 
 document.addEventListener('keydown',e=>{
   if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||'')||modal.classList.contains('show')) return;
   if(e.key===' '){ e.preventDefault(); animPlay(); return; }
-  if(!editMode) return;
+  if(run&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){ e.preventDefault(); runGo(e.key==='ArrowRight'?1:-1); return; }
+  if(!canEdit()) return;
   const mod=e.metaKey||e.ctrlKey;
   if(mod&&e.key.toLowerCase()==='z'){ e.preventDefault(); e.shiftKey?redo():undo(); return; }
   if(mod&&e.key.toLowerCase()==='y'){ e.preventDefault(); redo(); return; }
@@ -1322,7 +1394,7 @@ async function boot(){
   db=await loadDB();
   plan=db.plans.find(p=>p.id===db.cur)||db.plans[0];
   drill=plan.drills.find(d=>d.id===db.curDrill)||plan.drills[0];
-  histDrill=drill; renderAll(); renderNotice(); bootExtras();
+  histDrill=drill; renderAll(); renderNotice(); bootExtras(); runResume();
   try{ if(navigator.storage&&navigator.storage.persisted){ store.persisted=await navigator.storage.persisted(); if(!store.persisted&&navigator.storage.persist) store.persisted=await navigator.storage.persist(); } }catch(e){}
 }
 function bootExtras(){
