@@ -2,7 +2,7 @@
 
 **Soccer Practice Planner:** a web app for drawing, saving, and animating soccer practice plans on a full-size field. Works on Mac, iPad, and iPhone.
 
-- **Open the app:** https://kurt-crockett.github.io/ai/soccer/soccer.html
+- **Open the app:** https://kurt-crockett.github.io/ai/soccer
 - **User guide:** [HOW-TO-USE.md](HOW-TO-USE.md)
 
 ## Features
@@ -25,5 +25,7 @@ Open the app link in Safari, tap **Share → Add to Home Screen**. It appears as
 
 | File | Purpose |
 |---|---|
+| `index.html` | Short link: sends `/ai/soccer` to the app |
 | `soccer.html` | The whole app in one file |
+| `apple-touch-icon.png`, `icon-rounded-512.png` | App icons |
 | `HOW-TO-USE.md` | User guide |

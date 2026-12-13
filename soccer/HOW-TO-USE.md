@@ -2,7 +2,7 @@
 
 Draw, save, and animate soccer practice plans on a full-size field. Works on Mac, iPad, and iPhone.
 
-**Open it:** https://kurt-crockett.github.io/ai/soccer/soccer.html
+**Open it:** https://kurt-crockett.github.io/ai/soccer
 
 ---
 
