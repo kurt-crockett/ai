@@ -296,7 +296,7 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
 /* ================= constants ================= */
 const APP_VERSION='2026.12.13';
 const STORE='hockeyPlanner.v1', SSTORE='hockeyPlanner.settings.v1';
-const KIND={skate:{label:'Skate',speed:14},back:{label:'Backward',speed:9},carry:{label:'With puck',speed:12},pass:{label:'Pass',speed:45},shot:{label:'Shot',speed:75}};
+const KIND={skate:{label:'Skate',speed:14},back:{label:'Backward',speed:9},carry:{label:'With puck',speed:12},pass:{label:'Pass',speed:45},bank:{label:'Board pass',speed:40},shot:{label:'Shot',speed:75}};
 const LINE_KINDS=Object.keys(KIND);
 const isLineTool=t=>LINE_KINDS.includes(t);
 const isSkate=k=>k==='skate'||k==='back'||k==='carry';
@@ -306,8 +306,9 @@ const VIEWS={full:{x:-2.5,y:-2.5,w:205,h:90},half:{x:97,y:-2.5,w:105.5,h:90},zon
 const isLeftView=v=>v==='halfL'||v==='zoneL';
 const RED='#c8102e', BLUE='#0033a0';
 const FONT='font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="700" text-anchor="middle" dy=".36em"';
-const OBJ_NAMES={player:'Player',coach:'Coach',puck:'Puck',pucks:'Pucks',cone:'Cone',net:'Net',resurfacer:'Resurfacer',text:'Text',number:'Number'};
-const ORDER={number:4.5,text:5,net:0,resurfacer:1,cone:1,pucks:2,player:3,coach:3,puck:4};
+const OBJ_NAMES={player:'Player',coach:'Coach',puck:'Puck',pucks:'Pucks',cone:'Cone',net:'Net',resurfacer:'Resurfacer',text:'Text',number:'Number',tire:'Tire',stick:'Stick',bumper:'Bumper',gear:'Gear'};
+const GEAR=[['tire','Tire'],['stick','Stick'],['bumper','Bumper']];
+const ORDER={tire:.5,stick:.6,bumper:.5,number:4.5,text:5,net:0,resurfacer:1,cone:1,pucks:2,player:3,coach:3,puck:4};
 function netIcon(rotDeg,mini){ const k=mini?.6:1; return `<svg viewBox="-4.2 -4.2 8.4 8.4" style="width:26px;height:26px"><g transform="rotate(${rotDeg}) translate(1.7 0) scale(${k})">${netInner()}</g></svg>`; }
 const NET_DIRS=[['up','↑ Up',270],['left','← Left',180],['right','→ Right',0],['down','↓ Down',90]];
 const netDirOf=o=>{ const r=((o.rot||0)%360+360)%360; const d=NET_DIRS.find(x=>x[2]===r); return d?d[0]:''; };
@@ -357,7 +358,7 @@ function samplePlan(){
 }
 function normDrill(d){ d=d||{}; d.id=d.id||uid(); d.name=d.name||'Drill'; d.minutes=+d.minutes||0; d.notes=d.notes||''; if(!VIEWS[d.view]) d.view='full'; if(d.nets===undefined) d.nets=true; const cp={}; if(d.captions&&typeof d.captions==='object') for(const [k,v] of Object.entries(d.captions)) if(+k>=1&&String(v||'').trim()) cp[+k]=String(v).slice(0,140); d.captions=cp; if(d.libId&&typeof d.libId!=='string') delete d.libId;
   d.objects=(d.objects||[]).filter(o=>o&&OBJ_NAMES[o.type]).map(o=>({...o,id:o.id||uid(),x:+o.x||0,y:+o.y||0}));
-  d.lines=(d.lines||[]).filter(l=>l&&KIND[l.kind]&&Array.isArray(l.points)&&l.points.length>=2).map(l=>({id:l.id||uid(),kind:l.kind,color:l.color||'#111827',step:Math.max(1,+l.step||1),stop:!!l.stop,actor:l.actor||null,width:+l.width||1,delay:Math.min(10,Math.max(0,+l.delay||0)),speed:Math.min(2,Math.max(.4,+l.speed||1)),points:l.points.map(q=>({x:+q.x||0,y:+q.y||0}))}));
+  d.lines=(d.lines||[]).filter(l=>l&&KIND[l.kind]&&Array.isArray(l.points)&&l.points.length>=2).map(l=>({id:l.id||uid(),kind:l.kind,color:l.color||'#111827',step:Math.max(1,+l.step||1),stop:!!l.stop,end:['pivot','screen'].includes(l.end)?l.end:'',actor:l.actor||null,width:+l.width||1,delay:Math.min(10,Math.max(0,+l.delay||0)),speed:Math.min(2,Math.max(.4,+l.speed||1)),points:l.points.map(q=>({x:+q.x||0,y:+q.y||0}))}));
   return d; }
 function normLib(x){ if(!x||!x.drill) return null; return {id:x.id||uid(),tags:Array.isArray(x.tags)?x.tags.map(String).filter(Boolean):[],saved:+x.saved||Date.now(),drill:normDrill(x.drill)}; }
 function normPlan(p){ p=p||{}; p.id=p.id||uid(); p.name=p.name||'Practice'; p.date=p.date||today(); p.startTime=/^\d{1,2}:\d{2}$/.test(p.startTime||'')?p.startTime:''; p.updated=p.updated||Date.now(); p.drills=(p.drills||[]).map(normDrill); if(!p.drills.length) p.drills=[newDrill('Drill 1')]; return p; }
@@ -449,7 +450,7 @@ let settings=loadSettings();
 let db=null, plan=null, drill=null;
 let editMode=!settings.pwHash, run=null;
 const canEdit=()=>editMode&&!run;
-let numDigit=1, netDir='auto', netMini=false, clip=null, puckKind='puck', paintColor='#dc2626', xMode='rotate', resStyle='classic', tool='select', playerRole='F', team='A', lineColor='#111827', curStep=1, stopEnd=false;
+let numDigit=1, netDir='auto', netMini=false, clip=null, puckKind='puck', paintColor='#dc2626', xMode='rotate', resStyle='classic', tool='select', gearKind='tire', playerRole='F', team='A', lineColor='#111827', curStep=1, stopEnd='arrow';
 let selection=null, drawing=null, drag=null, lastCenterTap=null;
 let undoStack=[], redoStack=[];
 let rot=0, cam='flat', zoom=null;
@@ -621,12 +622,15 @@ function lineMarkup(l,o={}){
   let b='';
   if(o.sel) b+=`<path d="${P(S.pts)}" fill="none" stroke="#fbbf24" stroke-opacity=".55" stroke-width="${R1(w+2.2)}" stroke-linecap="round" stroke-linejoin="round"/>`;
   if(l.kind==='pass') b+=`<path d="${P(off(()=>0,0.5))}" ${st(w,'butt')} stroke-dasharray="${R1(w*3.2)} ${R1(w*2.6)}"/>`;
+  else if(l.kind==='bank') b+=`<path d="${P(off(()=>0,0.5))}" ${st(w,'butt')} stroke-dasharray="${R1(w*5)} ${R1(w*1.6)} ${R1(w*1.1)} ${R1(w*1.6)}"/>`+l.points.slice(1,-1).map(q=>`<circle cx="${R1(q.x)}" cy="${R1(q.y)}" r="${R1(w*1.3)}" fill="none" stroke="${c}" stroke-width="${R1(w*.6)}"/>`).join('');
   else if(l.kind==='back'){ const half=(w*3.6+0.8)/2, a=[]; let k2=0; for(let d=0;d<bodyEnd;d+=half,k2++){ const p=at(S,d), f=k2===0?0:(k2%2?amp:-amp); a.push({x:p.x-p.ty*f,y:p.y+p.tx*f}); } const pe=at(S,bodyEnd); a.push({x:pe.x,y:pe.y}); b+=`<path d="${P(a)}" ${st(w)}/>`; }
   else if(l.kind==='carry'){ const per=w*5+1.2; b+=`<path d="${P(off(d=>amp*Math.sin(2*Math.PI*d/per)*Math.max(0,Math.min(1,d/1.2,(bodyEnd-d)/1.2)),0.2))}" ${st(w)}/>`; }
   else if(l.kind==='shot'){ const g=w*0.95; b+=`<path d="${P(off(()=>g,0.5))}" ${st(w*0.75)}/><path d="${P(off(()=>-g,0.5))}" ${st(w*0.75)}/>`; }
   else b+=`<path d="${P(off(()=>0,0.5))}" ${st(w)}/>`;
-  if(l.stop){ for(const dd of [0,w*1.8]){ const qx=end.x-ux*dd, qy=end.y-uy*dd, h=aw*1.4; b+=`<path d="M${R1(qx+nx*h)} ${R1(qy+ny*h)}L${R1(qx-nx*h)} ${R1(qy-ny*h)}" ${st(w)}/>`; } }
-  else { const bw=l.kind==='shot'?aw*1.35:aw, bx=end.x-ux*ah, by=end.y-uy*ah; b+=`<path d="M${R1(end.x)} ${R1(end.y)}L${R1(bx+nx*bw)} ${R1(by+ny*bw)}L${R1(bx-nx*bw)} ${R1(by-ny*bw)}Z" fill="${c}"/>`; }
+  if(l.end==='screen'){ const h=aw*2.2; b+=`<path d="M${R1(end.x+nx*h)} ${R1(end.y+ny*h)}L${R1(end.x-nx*h)} ${R1(end.y-ny*h)}" ${st(w*2.2,'butt')}/>`; }
+  else if(l.stop){ for(const dd of [0,w*1.8]){ const qx=end.x-ux*dd, qy=end.y-uy*dd, h=aw*1.4; b+=`<path d="M${R1(qx+nx*h)} ${R1(qy+ny*h)}L${R1(qx-nx*h)} ${R1(qy-ny*h)}" ${st(w)}/>`; } }
+  else { if(l.end==='pivot'){ const r=aw*1.5, cx=end.x-ux*(ah+r)+nx*r, cy=end.y-uy*(ah+r)+ny*r; b+=`<circle cx="${R1(cx)}" cy="${R1(cy)}" r="${R1(r)}" fill="none" stroke="${c}" stroke-width="${R1(w)}"/>`; }
+    const bw=l.kind==='shot'?aw*1.35:aw, bx=end.x-ux*ah, by=end.y-uy*ah; b+=`<path d="M${R1(end.x)} ${R1(end.y)}L${R1(bx+nx*bw)} ${R1(by+ny*bw)}L${R1(bx-nx*bw)} ${R1(by-ny*bw)}Z" fill="${c}"/>`; }
   if(o.showSteps){ const p=at(S,Math.min(2.5,S.len*0.35)), bx=p.x-p.ty*2.6*k, by=p.y+p.tx*2.6*k, cr=o.rot?` transform="rotate(${-o.rot})"`:'';
     b+=`<g transform="translate(${R1(bx)} ${R1(by)})"><circle r="${R1(1.4*k)}" fill="${TH().dark?TH().ice:'#fff'}" stroke="${c}" stroke-width="${R1(w*.6)}"/><text${cr} ${FONT} font-size="${R1(1.75*k)}" fill="${c}">${l.step}</text></g>`; }
   if(o.hit) b+=`<path d="${P(S.pts)}" fill="none" stroke="#000" stroke-opacity="0" stroke-width="4.5"/>`;
@@ -654,6 +658,9 @@ function objMarkup(o,x,y,opt={}){
   else if(o.type==='puck'){ rr=1.1*k; s=`<circle r="${R1(rr)}" fill="${o.color||(opt.noTheme?'#111':inkFix('#111'))}" stroke="#64748b" stroke-width="${R1(.2*k)}"/>`+ring(rr+1.1*k); }
   else if(o.type==='pucks'){ rr=2.7*k; s=`<circle r="${R1(rr)}" fill="#000" fill-opacity="0"/>`; for(const [a,b] of [[0,0],[1.6,.4],[-1.5,.6],[.5,1.7],[-.6,-1.6],[1.2,-1.3],[-1.6,-.9]]) s+=`<circle cx="${R1(a*k)}" cy="${R1(b*k)}" r="${R1(.75*k)}" fill="${o.color||(opt.noTheme?'#111':inkFix('#111'))}" stroke="#64748b" stroke-width="${R1(.15*k)}"/>`; s+=ring(rr+1*k); }
   else if(o.type==='cone'){ rr=2*k; s=`<g${cr}><path d="M0 ${R1(-2*k)}L${R1(1.7*k)} ${R1(1.6*k)}L${R1(-1.7*k)} ${R1(1.6*k)}Z" fill="${o.color||'#f97316'}" stroke="#0f172a" stroke-opacity=".45" stroke-width="${R1(.22*k)}" stroke-linejoin="round"/><path d="M${R1(-.85*k)} ${R1(-.1*k)}H${R1(.85*k)}" stroke="#fff" stroke-width="${R1(.45*k)}"/></g>`+ring(rr+1*k); }
+  else if(o.type==='tire'){ rr=2.6*k; s=`<circle r="${R1(2*k)}" fill="none" stroke="${o.color||'#1f2937'}" stroke-width="${R1(1.2*k)}"/><circle r="${R1(2*k)}" fill="none" stroke="#6b7280" stroke-width="${R1(.15*k)}" stroke-dasharray="${R1(.5*k)} ${R1(.4*k)}"/>`+ring(rr+.6*k); }
+  else if(o.type==='stick'){ rr=4.2*k; s=`<rect x="${R1(-4.2*k)}" y="${R1(-1.4*k)}" width="${R1(8.4*k)}" height="${R1(2.8*k)}" fill="#000" fill-opacity="0"/><path d="M${R1(-4*k)} 0H${R1(2.6*k)}l${R1(1.4*k)} ${R1(.9*k)}" fill="none" stroke="${o.color||'#92400e'}" stroke-width="${R1(.55*k)}" stroke-linecap="round" stroke-linejoin="round"/><path d="M${R1(-4*k)} 0H${R1(-2.8*k)}" stroke="#111" stroke-width="${R1(.6*k)}" stroke-linecap="round"/>`+ring(rr); }
+  else if(o.type==='bumper'){ rr=3.4*k; s=`<rect x="${R1(-3*k)}" y="${R1(-1*k)}" width="${R1(6*k)}" height="${R1(2*k)}" rx="${R1(1*k)}" fill="${o.color||'#facc15'}" stroke="#0f172a" stroke-opacity=".5" stroke-width="${R1(.2*k)}"/>`+ring(rr); }
   else if(o.type==='number'){ rr=2.3*k; const c=o.color||'#0f172a'; s=`<circle r="${R1(rr)}" fill="${c}" stroke="#fff" stroke-width="${R1(.4*k)}"/><text${cr} ${FONT} font-size="${R1(2.9*k)}" fill="${textOn(c)}">${o.n??1}</text>`+ring(rr+1*k); }
   else if(o.type==='text'){ const fs=o.size||3, t=o.text||'Text', tw=Math.max(2,t.length*fs*.56);
     s=`<rect x="${R1(-tw/2-.7)}" y="${R1(-fs*.75)}" width="${R1(tw+1.4)}" height="${R1(fs*1.5)}" fill="#000" fill-opacity="0"/>`+(opt.sel?`<rect x="${R1(-tw/2-1)}" y="${R1(-fs*.85)}" width="${R1(tw+2)}" height="${R1(fs*1.7)}" rx=".6" fill="none" stroke="#f59e0b" stroke-width=".4" stroke-dasharray="1.2 .7"/>`:'')+`<text${cr} font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="700" text-anchor="middle" dy=".35em" font-size="${R1(fs)}" fill="${inkFix(o.color||'#111827')}">${esc(t)}</text>`; }
@@ -697,6 +704,7 @@ function resInner(st,withTrail,col){
 }
 function objIcon(type){
   const o={type,role:playerRole,team,num:0,rot:0};
+  if(type==='gear') return `<svg viewBox="-3.4 -3.4 6.8 6.8">${objMarkup({type:gearKind},0,0,{k:1,noId:1,noTheme:1})}</svg>`;
   const vb={player:'-3.6 -3.6 7.2 7.2',coach:'-3.6 -3.6 7.2 7.2',puck:'-2.4 -2.4 4.8 4.8',pucks:'-3 -3 6 6',cone:'-2.6 -2.6 5.2 5.2',net:'-4.6 -3.8 5.8 7.6',resurfacer:'-8.4 -5.5 16.6 11',number:'-3.2 -3.2 6.4 6.4',text:'0 0 1 1'}[type];
   if(type==='number') o.n=numDigit;
   if(type==='puck') return '<svg viewBox="-3.4 -3.4 6.8 6.8">'+objMarkup({type:'pucks'},0,0,{k:1,noId:1,noTheme:1})+'</svg>';
@@ -748,7 +756,7 @@ function renderUI(){
   if(drag&&drag.type==='marq'&&drag.cur){ const a=drag.start,b=drag.cur; s+=`<rect x="${R1(Math.min(a.x,b.x))}" y="${R1(Math.min(a.y,b.y))}" width="${R1(Math.abs(a.x-b.x))}" height="${R1(Math.abs(a.y-b.y))}" fill="#3b82f6" fill-opacity=".08" stroke="#2563eb" stroke-width=".35" stroke-dasharray="1.4 .9"/>`; }
   uiLayer.innerHTML=s;
 }
-const TOOLS=[{id:'select',label:'Select'},{sep:1},{id:'player',label:'Player'},{id:'coach',label:'Coach'},{id:'puck',label:'Puck'},{id:'cone',label:'Cone'},{id:'net',label:'Net'},{id:'resurfacer',label:'Resurfacer'},{id:'text',label:'Text'},{id:'number',label:'Number'},{sep:1},...LINE_KINDS.map(k=>({id:k,label:KIND[k].label})),{sep:1},{id:'paint',label:'Color'},{id:'xform',label:'Transform'}];
+const TOOLS=[{id:'select',label:'Select'},{sep:1},{id:'player',label:'Player'},{id:'coach',label:'Coach'},{id:'puck',label:'Puck'},{id:'cone',label:'Cone'},{id:'gear',label:'Gear'},{id:'net',label:'Net'},{id:'resurfacer',label:'Resurfacer'},{id:'text',label:'Text'},{id:'number',label:'Number'},{sep:1},...LINE_KINDS.map(k=>({id:k,label:KIND[k].label})),{sep:1},{id:'paint',label:'Color'},{id:'xform',label:'Transform'}];
 function renderTools(){
   let h=`<button class="tool" data-act="undo" ${undoStack.length?'':'disabled'}>${SVGI.undo}<span>Undo</span></button><button class="tool" data-act="redo" ${redoStack.length?'':'disabled'}>${SVGI.redo}<span>Redo</span></button><span class="sep"></span>`;
   for(const t of TOOLS){ if(t.sep){ h+='<span class="sep"></span>'; continue; }
@@ -762,7 +770,9 @@ const colorsH=cur=>`<div class="swatches">${COLORS.map(c=>`<button class="sw ${c
 const stepH=n=>`<div class="stepper"><button data-act="stepDec" aria-label="Earlier step">−</button><span>Step ${n}</span><button data-act="stepInc" aria-label="Later step">+</button></div>`;
 const SPEEDS=[[0.6,'Slow'],[1,'Normal'],[1.5,'Fast']];
 const timingH=l=>`<div class="stepper" title="Wait this long after the step starts"><button data-act="delayDec" aria-label="Start sooner">−</button><span>Start +${(+l.delay||0).toFixed(1).replace(/\.0$/,'')}s</span><button data-act="delayInc" aria-label="Start later">+</button></div>`+segH(SPEEDS.map(([v,t])=>[String(v),t,t+' speed']),String((SPEEDS.find(x=>Math.abs(x[0]-(l.speed||1))<.01)||[1])[0]),'lspeed');
-const stopH=on=>`<button class="chip ${on?'on':''}" data-act="stopToggle">⊥ Stop at end</button>`;
+const ENDS=[['arrow','➤','Arrow'],['stop','⊥','Stop'],['pivot','↻','Pivot / tight turn'],['screen','▮','Screen / hold position']];
+const endOf=l=>l.end||(l.stop?'stop':'arrow');
+const stopH=mode=>`<span class="clab">End</span>`+segH(ENDS.map(([v,ic,t])=>[v,ic,t]),mode,'endMode');
 const teamH=cur=>segH(['A','B'].map(t=>[t,`<i class="dot" style="background:${teamColor(t)}"></i>${esc(settings.teams[t].name)}`]),cur,'team');
 function actorH(l){ const sk=isSkate(l.kind); const list=drill.objects.filter(o=>sk?isMover(o):o.type==='puck');
   return `<select class="csel" data-act="actor" title="Who moves along this line"><option value="">Moves: auto (nearest)</option>${list.map(o=>`<option value="${o.id}"${l.actor===o.id?' selected':''}>Moves: ${esc(objName(o))}</option>`).join('')}</select>`; }
@@ -795,10 +805,11 @@ function renderCtx(){
     if(o.type==='resurfacer') h+=`<button class="btn" data-act="rotL">⟲ Rotate</button><button class="btn" data-act="rotR">⟳ Rotate</button>`;
     h+=`<button class="btn" data-act="copy">Copy</button><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del">Delete</button>`; }
   else if(sel&&sel.kind==='line'){ const l=sel.l;
-    h=`<span class="clab">Line</span>`+segH(LINE_KINDS.map(k=>[k,lineIcon(k,k===l.kind?'#fff':'#334155'),KIND[k].label]),l.kind,'kind')+colorsH(l.color)+stepH(l.step)+stopH(l.stop)+actorH(l)+timingH(l)+`<button class="btn" data-act="copy">Copy</button><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del">Delete</button>`; }
+    h=`<span class="clab">Line</span>`+segH(LINE_KINDS.map(k=>[k,lineIcon(k,k===l.kind?'#fff':'#334155'),KIND[k].label]),l.kind,'kind')+colorsH(l.color)+stepH(l.step)+stopH(endOf(l))+actorH(l)+timingH(l)+`<button class="btn" data-act="copy">Copy</button><button class="btn" data-act="dup">Duplicate</button><button class="btn danger" data-act="del">Delete</button>`; }
   else if(tool==='resurfacer') h=`<span class="clab">Resurfacer</span>`+segH(RES_STYLES,resStyle,'resStyle')+`<span class="hint">Tap to place · draw a Skate line from it to drive it</span>`;
   else if(tool==='player') h=`<span class="clab">New player</span>`+segH(ROLES.map(r=>[r,r]),playerRole,'role')+teamH(team)+`<span class="hint">Tap the rink to place</span>`;
   else if(isLineTool(tool)) h=`<span class="clab">${KIND[tool].label}</span>`+colorsH(lineColor)+stepH(curStep)+stopH(stopEnd)+`<span class="hint">Drag to draw, or tap points then Finish</span>`;
+  else if(tool==='gear') h=`<span class="clab">Gear</span>`+segH(GEAR.map(([v,t])=>[v,`<svg viewBox="-3.4 -3.4 6.8 6.8" style="width:22px;height:22px">${objMarkup({type:v},0,0,{k:1,noId:1,noTheme:1})}</svg>${t}`]),gearKind,'gearKind')+`<span class="hint">Tap the rink to place · turn it with Transform</span>`;
   else if(sel===null&&tool==='puck') h=`<span class="clab">Puck</span>`+segH([['puck','● Single puck'],['pucks','⁘ Pucks']],puckKind,'puckKind')+`<span class="hint">Tap the rink to place</span>`;
   else if(tool==='net') h=`<span class="clab">Net</span>`+segH([['auto','<svg viewBox="-6 -4.2 12 8.4" style="width:38px;height:26px"><g transform="translate(-1 0)">'+netInner()+'</g><g transform="translate(1 0) rotate(180)">'+netInner()+'</g></svg>','Auto: faces center ice'],...NET_DIRS.map(d=>[d[0],netIcon(d[2]),'Opening faces '+d[0]])],netDir,'netDir')+`<button class="chip ${netMini?'on':''}" data-act="netMini" title="Mini net" style="display:flex;align-items:center;gap:4px">${netIcon(0,true)}Mini</button>`;
   else if(tool==='number') h=`<span class="clab">Number</span>`+segH([...Array(10)].map((_,i)=>[String(i),String(i)]),String(numDigit),'numDigit')+`<span class="hint">Tap the rink to place · goes up by 1 each time</span>`;
@@ -858,7 +869,7 @@ function undo(){ if(!undoStack.length) return; redoStack.push(snap()); restore(u
 function redo(){ if(!redoStack.length) return; undoStack.push(snap()); restore(redoStack.pop()); }
 function commit(){ touch(); save(); refresh(); }
 function nextNum(tm,role,ex){ let m=0; for(const o of drill.objects){ if(o.id===ex) continue; if(role==='CO'){ if(o.type==='coach') m=Math.max(m,o.num||1); } else if(o.type==='player'&&o.team===tm&&o.role===role) m=Math.max(m,o.num||0); } return m+1; }
-function makeObj(type,p){ if(type==='puck') type=puckKind; const o={id:uid(),type,x:R1(p.x),y:R1(p.y)};
+function makeObj(type,p){ if(type==='puck') type=puckKind; if(type==='gear') type=gearKind; const o={id:uid(),type,x:R1(p.x),y:R1(p.y)};
   if(type==='text'){ o.text='Text'; o.size=3; o.color='#111827'; }
   if(type==='number'){ o.n=numDigit; numDigit=(numDigit+1)%10; }
   if(type==='player'){ o.role=playerRole; o.team=team; o.num=nextNum(team,playerRole); }
@@ -880,7 +891,7 @@ function finishDrawing(free){
   pts=pts.filter((q,i,arr)=>i===0||dist(q,arr[i-1])>0.3);
   if(pts.length>=2){
     pts[pts.length-1]=snapPt(pts[pts.length-1],null);
-    if(lineGeom(pts).len>1.5){ pushUndo(); drill.lines.push({id:uid(),kind:drawing.kind,color:drawing.color,step:drawing.step,stop:drawing.stop,actor:null,points:pts.map(q=>({x:R1(q.x),y:R1(q.y)}))}); }
+    if(lineGeom(pts).len>1.5){ pushUndo(); drill.lines.push({id:uid(),kind:drawing.kind,color:drawing.color,step:drawing.step,stop:drawing.stop,end:drawing.end||'',actor:null,points:pts.map(q=>({x:R1(q.x),y:R1(q.y)}))}); }
   }
   drawing=null; commit();
 }
@@ -943,7 +954,7 @@ board.addEventListener('pointerdown',e=>{
   const p=toWorld(e); try{ board.setPointerCapture(e.pointerId); }catch(_){}
   const tgt=e.target.closest?e.target.closest('[data-handle],[data-oid],[data-lid]'):null;
   if(isLineTool(tool)){
-    if(!drawing){ drawing={kind:tool,color:lineColor,step:curStep,stop:stopEnd,points:[snapPt(p,null)],cursor:null}; drag={type:'draw',start:p,last:p,moved:false,fresh:true}; renderCtx(); }
+    if(!drawing){ drawing={kind:tool,color:lineColor,step:curStep,stop:stopEnd==='stop'||stopEnd==='screen',end:stopEnd==='pivot'||stopEnd==='screen'?stopEnd:'',points:[snapPt(p,null)],cursor:null}; drag={type:'draw',start:p,last:p,moved:false,fresh:true}; renderCtx(); }
     else drag={type:'draw',start:p,last:p,moved:false,fresh:false};
     renderUI(); return;
   }
@@ -1238,7 +1249,7 @@ async function recordVideo(){
   await shareOrDownload(new Blob(chunks,{type:mime.split(';')[0]}),`${slug(plan.name)}-${slug(d.name)}.${ext}`,mime.split(';')[0]);
   if(ext!=='mp4') toast('Saved as WebM: this browser can’t record MP4');
 }
-function legendH(){ return LINE_KINDS.map(k=>`<span><svg viewBox="0 0 24 10" width="54" height="22">${lineMarkup({kind:k,color:'#111',points:ICONPTS},{w:.9})}</svg>${KIND[k].label}</span>`).join('')+`<span><svg viewBox="0 0 24 10" width="54" height="22">${lineMarkup({kind:'skate',color:'#111',points:ICONPTS,stop:true},{w:.9})}</svg>Stop</span>`; }
+function legendH(){ return LINE_KINDS.map(k=>`<span><svg viewBox="0 0 24 10" width="54" height="22">${lineMarkup({kind:k,color:'#111',points:ICONPTS},{w:.9})}</svg>${KIND[k].label}</span>`).join('')+`<span><svg viewBox="0 0 24 10" width="54" height="22">${lineMarkup({kind:'skate',color:'#111',points:ICONPTS,stop:true},{w:.9})}</svg>Stop</span>`+`<span><svg viewBox="0 0 24 10" width="54" height="22">${lineMarkup({kind:'skate',color:'#111',points:ICONPTS,end:'pivot'},{w:.9})}</svg>Pivot</span>`+`<span><svg viewBox="0 0 24 10" width="54" height="22">${lineMarkup({kind:'skate',color:'#111',points:ICONPTS,stop:true,end:'screen'},{w:.9})}</svg>Screen</span>`; }
 function doPrint(){
   let h=`<h1>${esc(plan.name)}</h1><div class="meta">${esc(fmtDate(plan.date))}${plan.startTime?` · ${clockAt(plan.startTime,0)}–${clockAt(plan.startTime,sumMin(plan))}`:''} · ${plan.drills.length} drills · ${sumMin(plan)} min</div><div class="legend">${legendH()}</div>`;
   plan.drills.forEach((d,i)=>{ h+=`<section class="pd"><h2><span>${i+1}. ${esc(d.name)}</span><span>${plan.startTime?drillClock(plan,i)+' · ':''}${+d.minutes||0} min</span></h2>${drillSVG(d,'p'+i,0,settings.printStyle==='same'?null:settings.printStyle)}${d.notes?`<div class="pn">${esc(d.notes)}</div>`:''}${Object.keys(d.captions||{}).length?`<ol class="pcap">${Object.keys(d.captions).sort((a,b)=>a-b).map(k=>`<li value="${k}">${esc(d.captions[k])}</li>`).join('')}</ol>`:''}</section>`; });
@@ -1359,10 +1370,10 @@ function packDrill(d){ // short keys keep the link small; ids are rebuilt on ope
   const ix={}; d.objects.forEach((o,i)=>ix[o.id]=i);
   return {n:d.name,m:+d.minutes||0,t:d.notes||'',v:d.view,k:d.nets!==false?1:0,cp:d.captions&&Object.keys(d.captions).length?d.captions:undefined,
     o:d.objects.map(o=>{ const q={...o}; delete q.id; delete q.rid; delete q.pname; delete q.jersey; return q; }),
-    l:d.lines.map(l=>{ const q={k:l.kind,c:l.color,s:l.step,p:l.points.map(p=>[R1(p.x),R1(p.y)])}; if(l.stop) q.x=1; if(+l.delay) q.dl=+l.delay; if(l.speed&&l.speed!==1) q.sp=l.speed; if(l.width&&l.width!==1) q.w=l.width; if(l.actor&&ix[l.actor]!=null) q.a=ix[l.actor]; return q; })}; }
+    l:d.lines.map(l=>{ const q={k:l.kind,c:l.color,s:l.step,p:l.points.map(p=>[R1(p.x),R1(p.y)])}; if(l.stop) q.x=1; if(l.end) q.e=l.end; if(+l.delay) q.dl=+l.delay; if(l.speed&&l.speed!==1) q.sp=l.speed; if(l.width&&l.width!==1) q.w=l.width; if(l.actor&&ix[l.actor]!=null) q.a=ix[l.actor]; return q; })}; }
 function unpackDrill(p){ const d=newDrill(p.n||'Shared drill'); d.minutes=+p.m||0; d.notes=p.t||''; d.view=p.v||'full'; d.nets=p.k!==0; d.captions=p.cp||{};
   d.objects=(p.o||[]).map(o=>({...o,id:uid()}));
-  d.lines=(p.l||[]).map(q=>({id:uid(),kind:q.k,color:q.c,step:q.s||1,stop:!!q.x,width:q.w||1,delay:q.dl||0,speed:q.sp||1,actor:q.a!=null&&d.objects[q.a]?d.objects[q.a].id:null,points:(q.p||[]).map(([x,y])=>({x,y}))}));
+  d.lines=(p.l||[]).map(q=>({id:uid(),kind:q.k,color:q.c,step:q.s||1,stop:!!q.x,end:q.e||'',width:q.w||1,delay:q.dl||0,speed:q.sp||1,actor:q.a!=null&&d.objects[q.a]?d.objects[q.a].id:null,points:(q.p||[]).map(([x,y])=>({x,y}))}));
   return normDrill(d); }
 async function drillLink(d){
   const json=new TextEncoder().encode(JSON.stringify(packDrill(d))); let code;
@@ -1552,9 +1563,11 @@ const ACT={
   color:b=>{ const l=selLine(); if(l){ pushUndo(); l.color=b.dataset.v; commit(); } else { lineColor=b.dataset.v; if(drawing) drawing.color=lineColor; renderCtx(); renderUI(); } },
   stepInc:()=>{ const l=selLine(); if(l){ pushUndo(); l.step=Math.min(30,l.step+1); commit(); } else { curStep=Math.min(30,curStep+1); if(drawing) drawing.step=curStep; renderCtx(); } },
   stepDec:()=>{ const l=selLine(); if(l){ pushUndo(); l.step=Math.max(1,l.step-1); commit(); } else { curStep=Math.max(1,curStep-1); if(drawing) drawing.step=curStep; renderCtx(); } },
+  endMode:b=>{ const v=b.dataset.v, apply=o=>{ o.stop=v==='stop'||v==='screen'; o.end=v==='pivot'||v==='screen'?v:''; }; const l=selLine(); if(l){ pushUndo(); apply(l); commit(); } else { stopEnd=v; if(drawing) apply(drawing); renderCtx(); renderUI(); } },
   stopToggle:()=>{ const l=selLine(); if(l){ pushUndo(); l.stop=!l.stop; commit(); } else { stopEnd=!stopEnd; if(drawing) drawing.stop=stopEnd; renderCtx(); renderUI(); } },
   kind:b=>{ const l=selLine(); if(!l) return; pushUndo(); if(isSkate(b.dataset.v)!==isSkate(l.kind)) l.actor=null; l.kind=b.dataset.v; commit(); },
   dup:dupSel, del:delSel,
+  gearKind:b=>{ gearKind=b.dataset.v; renderTools(); renderCtx(); },
   puckKind:b=>{ puckKind=b.dataset.v; renderCtx(); },
   paintColor:b=>{ paintColor=b.dataset.v; renderCtx(); },
   xMode:b=>{ xMode=b.dataset.v; renderCtx(); },
