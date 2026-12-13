@@ -7,7 +7,7 @@
 //   npm test                      (or: node smoke.mjs)
 //
 // Screenshots go to hockey/tests/out/.
-import { chromium } from 'playwright';
+import { chromium, webkit } from 'playwright';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -65,7 +65,10 @@ const stageCenter = async page => {
   return { x: r.x + r.width / 2, y: r.y + r.height / 2, r };
 };
 
-const browser = await chromium.launch();
+const BROWSER = process.env.BROWSER || 'chromium';
+const isWebKit = BROWSER === 'webkit';
+const browser = await (isWebKit ? webkit : chromium).launch();
+console.log(`Browser: ${BROWSER}`);
 
 for (const dev of DEVICES) {
   const D = dev.name;
@@ -168,7 +171,7 @@ for (const dev of DEVICES) {
     ok(!(await page.evaluate(() => JSON.stringify(packDrill(drill)))).includes('Jake'), 'names leaked into share link');
   });
 
-  if (dev.hasTouch) {
+  if (dev.hasTouch && !isWebKit) { // two-finger touch needs Chromium's DevTools protocol
     await test(D, 'pinch zooms without placing anything', async () => {
       await page.evaluate(() => ACT.tool({ dataset: { v: 'cone' } }));
       const n = await page.evaluate(() => drill.objects.length);
@@ -244,6 +247,7 @@ for (const dev of DEVICES) {
     const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 }, acceptDownloads: true });
     const p = await openApp(ctx);
     await p.evaluate(() => openDrill(plan.drills[1].id));
+    if (!(await p.evaluate(() => videoMime()))) { results.push('  – Mac: video skipped: this browser cannot record'); await ctx.close(); return; }
     const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), p.click('[data-act=video]')]);
     const f = path.join(out, dl.suggestedFilename());
     await dl.saveAs(f);
