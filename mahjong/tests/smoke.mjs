@@ -225,6 +225,19 @@ await test('5 taps on the title open admin sign-in; one tap on the gear opens Se
   await page.click('#setclose');
 });
 
+await test('pull bar on the rack shows the title after scrolling down', async () => {
+  await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(200);
+  ok(await page.isHidden('#grip'), 'bar shown while the title is visible');
+  await page.evaluate(() => scrollTo(0, 1500)); await page.waitForTimeout(300);
+  ok(await page.isVisible('#grip'), 'bar missing after scrolling');
+  const y = await page.evaluate(() => scrollY);
+  await page.click('#grip'); await page.waitForTimeout(300);
+  ok(await page.evaluate(() => document.querySelector('header').getBoundingClientRect().top === 0), 'title not shown');
+  ok((await page.evaluate(() => scrollY)) === y, 'page jumped');
+  await page.click('#grip'); await page.waitForTimeout(200);
+  ok(!(await page.evaluate(() => document.body.classList.contains('peek'))), 'title not hidden again');
+});
+
 await test('no page errors', async () => { ok(!page.errors.length, page.errors.join(' | ')); });
 await page.screenshot({ path: path.join(out, `app-${browserName}.png`), fullPage: true });
 await ctx.close();

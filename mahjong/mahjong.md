@@ -21,6 +21,7 @@
   - **My rack** – your own tiles (up to 14). Tap a rack tile to take it back.
   - **Dead tiles** – tiles other players have discarded or exposed. The last one you tap is treated as the current discard.
   - **Their jokers** – when another player exposes a group with a joker, tap the tile that joker stands for.
+- **Pull-down bar:** after you scroll down, a small bar appears under the rack. Pull it down (or tap it) to show the title, gear and Admin button above the rack without losing your place. Push it up, tap it again or keep scrolling to hide them.
 - **Undo** steps back one change (tiles, dead tiles or jokers). **Clear** empties your rack.
 - **New game** clears your rack, dead tiles, their jokers and your pinned hand in one tap. Undo brings the game back.
 - **Deal a practice hand** deals 14 random tiles, for practicing hand choice and Charleston passes.

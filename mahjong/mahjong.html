@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-build" content="20261213-1305">
+<meta name="app-build" content="20261213-1333">
 <meta name="theme-color" content="#0f5a3c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -52,6 +52,12 @@ header p{margin:6px 0 0;color:#bfe0cc;max-width:60ch;font-size:clamp(15px,4vw,17
 .rack{background:#7a4a24;border-radius:12px;padding:8px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;min-height:calc((100vw - 28px - 46px)/7*4/3 + 16px);box-shadow:inset 0 -5px 0 #5d3618;align-content:center}
 .rack .t{width:100%;cursor:pointer}.rack .t b{font-size:clamp(15px,4.6vw,24px)}.rack .t i{font-size:clamp(8px,2.1vw,11px)}
 .rack .empty{grid-column:1/-1;color:#f1dcc2;font-size:15px;padding:0 6px;text-align:center}
+.dock .grip,.grip{background:transparent;border:0;box-shadow:none}.grip{display:flex;justify-content:center;align-items:center;width:100%;min-height:22px;margin:6px 0 -6px;padding:0;border:0;background:transparent;touch-action:none;cursor:grab}
+.grip span{width:46px;height:5px;border-radius:3px;background:#ffffff8c}.grip:active span,.grip[aria-expanded=true] span{background:#fff}
+body.peek header{position:fixed;top:0;left:0;right:0;z-index:6;box-shadow:0 6px 12px -8px #0008;animation:peekin .22s ease-out}
+body.peek .dock{top:var(--hh,0px);padding-top:8px}
+@keyframes peekin{from{transform:translateY(-100%)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){body.peek header{animation:none}}
 .bar{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:8px;align-items:center}
 .bar button,.bar .btn{padding:0 8px;white-space:nowrap}
 .bar .count{font-weight:800;font-size:18px;text-align:right;padding-left:4px;white-space:nowrap}
@@ -60,6 +66,7 @@ header p{margin:6px 0 0;color:#bfe0cc;max-width:60ch;font-size:clamp(15px,4vw,17
 @media(min-width:700px){.rack{grid-template-columns:repeat(14,minmax(0,1fr));min-height:auto}}
 @media(max-height:560px){.dock{position:static}}
 </style>
+<div id="hph" hidden></div>
 <header><div class="wrap hwrap">
   <div class="hbtns"><button type="button" id="adminjump" class="hbtn admin-only" aria-label="Go to the admin tabs">Admin</button><button type="button" id="setbtn" class="sizebtn hbtn" aria-haspopup="dialog" aria-label="Settings"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.2 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.4 2.6h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></div>
   <h1 id="apptitle">Mahjong Hand Finder</h1>
@@ -71,6 +78,7 @@ header p{margin:6px 0 0;color:#bfe0cc;max-width:60ch;font-size:clamp(15px,4vw,17
     <button id="undo">Undo</button><button id="clear">Clear</button>
     <span class="count" id="count">0 / 14</span>
   </div>
+  <button type="button" id="grip" class="grip" aria-label="Show the title and settings" aria-expanded="false" hidden><span></span></button>
 </div></div>
 
 <style>
@@ -530,6 +538,19 @@ let jx=[];try{jx=JSON.parse(store.get('mj.jx')||'[]').filter(t=>ORDER.includes(t
 let mode='rack',history=[],lastDisc=store.get('mj.lastdisc')||'';
 const $=id=>document.getElementById(id);
 
+/* Pull-down bar on the rack: when the title has scrolled away, pull (or tap) to show the title, gear and Admin button above the rack */
+const hdr=document.querySelector('header');let peekY=0;
+function setPeek(on){if(on===document.body.classList.contains('peek'))return;const de=document.documentElement;de.style.overflowAnchor='none';requestAnimationFrame(()=>requestAnimationFrame(()=>{de.style.overflowAnchor=''}));
+  if(on){const h=hdr.offsetHeight;$('hph').style.height=h+'px';$('hph').hidden=false;document.documentElement.style.setProperty('--hh',h+'px');peekY=scrollY}
+  else $('hph').hidden=true;
+  document.body.classList.toggle('peek',on);$('grip').setAttribute('aria-expanded',String(on));$('grip').setAttribute('aria-label',on?'Hide the title and settings':'Show the title and settings')}
+new IntersectionObserver(es=>{const vis=es[0].isIntersecting;if(document.body.classList.contains('peek'))return;$('grip').hidden=vis},{threshold:0}).observe(hdr);
+addEventListener('scroll',()=>{if(!document.body.classList.contains('peek'))return;if(scrollY<5||Math.abs(scrollY-peekY)>80)setPeek(false)},{passive:true});
+{let y0=null,moved=false;const g=$('grip');
+  g.addEventListener('pointerdown',e=>{y0=e.clientY;moved=false;g.setPointerCapture(e.pointerId)});
+  g.addEventListener('pointermove',e=>{if(y0===null)return;const dy=e.clientY-y0;if(Math.abs(dy)>8)moved=true;if(dy>24){setPeek(true);y0=null}else if(dy<-24){setPeek(false);y0=null}});
+  g.addEventListener('pointerup',()=>{y0=null});g.addEventListener('pointercancel',()=>{y0=null});
+  g.addEventListener('click',()=>{if(moved){moved=false;return}setPeek(!document.body.classList.contains('peek'))})}
 function measureTile(){const r=$('rack');if(!r)return;const cs=getComputedStyle(r),cols=cs.gridTemplateColumns.split(' ').length||7,gap=parseFloat(cs.columnGap)||5;
   const w=(r.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-gap*(cols-1))/cols;if(w>0)document.documentElement.style.setProperty('--tw',w.toFixed(1)+'px')}
 addEventListener('resize',()=>measureTile());
