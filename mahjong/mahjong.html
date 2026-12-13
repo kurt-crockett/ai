@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="app-build" content="20261212-2034">
 <meta name="theme-color" content="#0f5a3c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -301,6 +302,8 @@ body:not(.admin) .admin-only{display:none!important}
 #lmatch{min-height:1.4em;margin:2px 0 0;font-size:14px;font-weight:600;color:var(--mut)}#lmatch.ok{color:var(--okc)}
 #lock .shead h3{text-align:center;padding-left:54px}
 #lerr:empty,#lmatch:empty{min-height:0;margin:0}
+.updbar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 16px;border-radius:14px;background:#1f2a24;color:#fff;font-weight:700;font-size:15px;box-shadow:0 10px 24px -8px #0008;width:max-content;max-width:calc(100% - 28px)}
+.updbar button{font:inherit;font-size:15px;font-weight:800;padding:8px 14px;border-radius:10px;border:0;background:#e8be46;color:#3c230a}
 .guru{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .guru.talk{animation:gurubob .5s ease-in-out 5}@keyframes gurubob{50%{transform:scale(1.08) rotate(-3deg)}}
 .lguru{text-align:center;margin:2px 0 10px}.lguru img{display:block;margin:0 auto 8px;width:120px;height:120px;border-radius:27px;box-shadow:0 6px 16px -6px #0006}.lguru p{margin:0;font-weight:700;font-size:16px;color:var(--ink)}
@@ -813,5 +816,17 @@ try{localStorage.removeItem('mj.templates');localStorage.removeItem('mj.cardimg'
 renderRack();
 }
 </script>
+<div id="updbar" class="updbar" role="status" hidden><span>A new version is ready.</span><button type="button" id="updbtn">Update</button></div>
+<script>{/* Update check: Home Screen apps keep the old page; this fetches the page fresh and reloads when the build stamp changes. */
+const cur=(document.querySelector('meta[name=app-build]')||{}).content||'';let busy=false,nb='';
+async function check(auto){if(busy||!/^https?:/.test(location.protocol))return;busy=true;
+  try{const r=await fetch(location.href.split('#')[0],{cache:'reload'});if(!r.ok)return;
+    const m=(await r.text()).match(/<meta name="app-build" content="([^"]+)"/);if(!m||!cur||m[1]===cur)return;
+    if(sessionStorage.getItem('mj.upd')===m[1])return;
+    nb=m[1];if(auto)go();else document.getElementById('updbar').hidden=false}
+  catch(e){}finally{busy=false}}
+function go(){sessionStorage.setItem('mj.upd',nb);location.replace(location.pathname+'?v='+encodeURIComponent(nb))}
+document.getElementById('updbtn').onclick=go;
+check(true);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check(false)});}</script>
 </body>
 </html>
