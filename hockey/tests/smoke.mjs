@@ -240,13 +240,13 @@ for (const dev of DEVICES) {
 {
   const D = 'Mac';
   await test(D, 'syncs plans between two devices through an encrypted gist', async () => {
-    // A stand-in for the GitHub gist API, shared by both "devices".
+    // A stand-in for the GitHub gist API, shared by both "devices". Its CORS headers match GitHub's documented ones.
     const gists = new Map(); let n = 0;
     const tag = c => '"' + c.length + '-' + [...c].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 7) + '"';
     const fake = async route => {
       const req = route.request(), u = new URL(req.url()), auth = req.headers()['authorization'];
       const json = (status, body, headers = {}) => route.fulfill({ status, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'access-control-expose-headers': 'ETag', ...headers }, body: body === null ? '' : JSON.stringify(body) });
-      if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET,POST,PATCH' } });
+      if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'Authorization, Content-Type, If-Match, If-Modified-Since, If-None-Match, If-Unmodified-Since, X-Requested-With', 'access-control-allow-methods': 'GET,POST,PATCH' } });
       if (auth !== 'Bearer good-token') return json(401, { message: 'Bad credentials' });
       const m = u.pathname.match(/^\/gists(?:\/(\w+))?$/);
       if (!m) return json(404, {});

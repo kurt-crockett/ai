@@ -1779,7 +1779,7 @@ async function unseal(text,k){
 
 /* ---- GitHub ---- */
 async function gh(token,path,opt={}){
-  const r=await fetch(API+path,{...opt,cache:'no-store',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28',...(opt.body?{'Content-Type':'application/json'}:{}),...(opt.headers||{})}});
+  const r=await fetch(API+path,{...opt,cache:'no-store',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+token,...(opt.body?{'Content-Type':'application/json'}:{}),...(opt.headers||{})}});
   if(r.status===401||r.status===403&&!(r.headers.get('x-ratelimit-remaining')==='0')){ const e=new Error('auth'); e.code='auth'; throw e; }
   if(r.status===404){ const e=new Error('missing'); e.code='missing'; throw e; }
   if(r.status!==304&&!r.ok){ const e=new Error('GitHub error '+r.status); e.code='http'; throw e; }
