@@ -83,9 +83,12 @@ One-time setup, on each device you publish from:
 Each time:
 1. Make your changes and tap **Save card**.
 2. Type the **card password** and tap **Publish to GitHub**.
-3. The app saves the old file to `ai/mahjong/backups/`, then uploads the new locked `mahjong_hands.json`.
+3. The app lists what changed compared with the GitHub version (hands added or changed, sections moved or renamed). Check it, then tap **Confirm publish**.
+4. The app saves the old file to `ai/mahjong/backups/`, then uploads the new locked `mahjong_hands.json`. Only the newest 20 backups are kept.
 
 If the password doesn't match the file on GitHub, the app stops and asks you to type it again. Do that only if you mean to **change** the card password.
+
+**Rename a section:** in the **Hand builder**, pick the section, tap **Rename section**, type the new name and tap **Save name**. Then publish.
 
 **Restore a backup:** **Edit hands** → **GitHub** → **Show backups** → pick a date → tap **Restore** twice. The current file is backed up first, so a restore can be undone the same way.
 
@@ -149,6 +152,6 @@ The admin password is stored inside the card file, so it changes everywhere once
 - [ ] Sign in to admin mode (tap the title 5 times)
 - [ ] Make changes in the **Hand builder**
 - [ ] **Edit hands → Save card**
-- [ ] **GitHub → card password → Publish to GitHub** (backup made automatically)
+- [ ] **GitHub → card password → Publish to GitHub → check the changes → Confirm publish** (backup made automatically)
 - [ ] Tap **Reload mahjong_hands.json** and check the new hands appear
 - [ ] Something wrong? **GitHub → Show backups → Restore**

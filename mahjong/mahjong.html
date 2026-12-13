@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-build" content="20261212-2218">
+<meta name="app-build" content="20261213-1017">
 <meta name="theme-color" content="#0f5a3c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -71,11 +71,22 @@ header p{margin:6px 0 0;color:#bfe0cc;max-width:60ch;font-size:clamp(15px,4vw,17
 .picker .t[disabled]{opacity:.35;cursor:default}
 .picker .t s{position:absolute;top:-5px;right:-3px;background:var(--acc);color:#fff;text-decoration:none;font-size:11px;font-weight:800;border-radius:9px;min-width:18px;height:18px;display:grid;place-items:center}
 .hint{font-size:14px;color:var(--mut);margin:0 0 12px}
+.mode{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0 0 10px}
+.mode button{border:0;border-radius:0;min-height:40px;padding:0 16px;font-weight:700;background:var(--card);color:var(--ink)}
+.mode button.on{background:#0f5a3c;color:#fff}.mode #mdead.on{background:#5b5f66}
+.deadbox{background:var(--card);border:1px solid var(--line);border-left:5px solid #8a8f97;border-radius:12px;padding:10px 12px;margin:0 0 14px}
+.deadbox .dtop{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.deadbox .meta{color:var(--mut);font-size:13px;flex:1}
+.deadbox #dclear{min-height:32px;padding:0 12px;font-size:14px}
+.deadbox .tiles{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.deadbox .t{width:clamp(23px,6.6vw,30px);cursor:pointer;filter:grayscale(.55);opacity:.8}
+.deadbox .t b{font-size:clamp(13px,3.8vw,16px)}.deadbox .t i{font-size:clamp(6.5px,1.8vw,8px);margin-top:2px}
+.pk.dead .t{filter:grayscale(.35)}.picker .t s.d{background:#5b5f66}.picker .t s.d2{left:-3px;right:auto;background:#5b5f66}
 </style>
 <section class="wrap picker">
   <h2>Tap tiles to add them</h2>
-  <p class="hint">Tap a tile on the rack to take it back.</p>
-  <div id="picker"></div>
+  <div class="mode" role="group" aria-label="Tapping a tile adds it to"><button type="button" id="mrack" class="on" aria-pressed="true">My rack</button><button type="button" id="mdead" aria-pressed="false">Dead tiles</button></div>
+  <p class="hint" id="phint">Tap a tile on the rack to take it back.</p>
+  <div class="deadbox" id="deadbox" hidden><div class="dtop"><strong>Dead tiles</strong> <span class="meta">discarded or exposed by other players</span><button type="button" id="dclear">Clear</button></div><div class="tiles" id="dead"></div></div>
+  <div id="picker" class="pk"></div>
 </section>
 
 <style>
@@ -103,10 +114,18 @@ header p{margin:6px 0 0;color:#bfe0cc;max-width:60ch;font-size:clamp(15px,4vw,17
 .leg{font-size:13px;color:var(--mut);margin:0 0 12px}
 .none{color:var(--mut)}
 #more{margin-top:4px}
+.tog{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;margin:0 0 12px;flex-wrap:wrap}.tog input{width:20px;height:20px;accent-color:#0f5a3c}.tog .meta{font-weight:400;color:var(--mut);font-size:13px}
+.pass .sub{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
+.need{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:8px;font-size:14px;color:var(--mut);font-weight:700}
+.need .t{width:clamp(20px,5.6vw,26px);box-shadow:0 2px 0 #cfc3a2}.need .t b{font-size:clamp(12px,3.4vw,15px)}.need .t i{font-size:clamp(6px,1.6vw,7.5px);margin-top:1px}
+.need .x{font-weight:800;color:var(--ink);margin:0 4px 0 -2px;font-size:13px}.need .gone{outline:2px solid var(--cr);outline-offset:1px;border-radius:4px}
+.need .note{flex-basis:100%;font-weight:600;color:var(--cr);font-size:13px}
+.hand .away.dead{background:#8a8f97}.hand.isdead{opacity:.72}
 </style>
 <section class="wrap res">
   <h2>Best hands to go for</h2>
   <p class="leg">Faded tiles are ones you still need. A purple J means one of your jokers fills that spot.</p>
+  <label class="tog"><input type="checkbox" id="hidec"> Hide concealed (C) hands <span class="meta">for after you've exposed tiles</span></label>
   <div id="results"></div>
 </section>
 
@@ -138,6 +157,8 @@ body:not(.admin) .admin-only{display:none!important}
 .ddrow:last-child{border-bottom:0}.ddrow span:last-child,.ddhead span:last-child{text-align:center}
 .ddrow.on{background:light-dark(#fff3d6,#3a2f14);font-weight:700}.ddrow.new{color:var(--okc);font-weight:700}
 .ddrow:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.renbox{display:grid;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}#renrow{margin:-2px 0 2px}
+#bren{min-height:36px;padding:0 14px;font-size:14px}
 .bpghint{align-self:end;margin:0 0 10px;flex:1 1 180px}
 .bchips{display:flex;flex-wrap:wrap;gap:8px}.bchips:empty{display:none}
 .chip{min-height:44px;padding:0 14px;font-size:20px;font-weight:800;letter-spacing:.04em;border-radius:10px;border:2px solid var(--line);background:#fbfaf5}
@@ -200,6 +221,9 @@ body:not(.admin) .admin-only{display:none!important}
           <div id="ddlist" class="ddlist" role="listbox" aria-labelledby="bseclbl" hidden></div></div>
       </div>
       <div class="brow2"><label class="bf bsm">Page<input id="bsecpage" type="number" min="1" max="9" value="1" inputmode="numeric"></label><p class="bhint bpghint">Change the number to move the whole section to another page.</p></div>
+      <div id="renrow"><button type="button" id="bren" class="small">Rename section</button></div>
+      <div id="renbox" class="renbox" hidden><label class="bf">New name for this section<input id="brenname" autocomplete="off"></label>
+        <div class="cbar"><button type="button" id="brensave" class="primary">Save name</button><button type="button" id="brencancel">Cancel</button></div></div>
       <label class="bf" id="bnewsec" hidden>New section name<input id="bsecname" placeholder="e.g. 2468"></label>
       <label class="bf">Hand in this section<select id="bedit"></select></label>
       <label class="bf">Hand name<input id="bname" placeholder="e.g. Evens two suits"></label>
@@ -409,19 +433,26 @@ function tile(t,cls='',attrs=''){
 }
 
 let hand=[];try{hand=JSON.parse(store.get('mj.hand')||'[]').filter(t=>ORDER.includes(t))}catch(e){hand=[]}
-let history=[];
+let dead=[];try{dead=JSON.parse(store.get('mj.dead')||'[]').filter(t=>ORDER.includes(t)&&t!=='J')}catch(e){dead=[]}
+let deadMode=false,history=[];
 const $=id=>document.getElementById(id);
 
-function sortHand(){hand.sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b))}
+function sortT(a){a.sort((x,y)=>ORDER.indexOf(x)-ORDER.indexOf(y))}
+function sortHand(){sortT(hand)}
 function counts(arr){const o={};arr.forEach(t=>o[t]=(o[t]||0)+1);return o}
 
 function renderRack(){
   sortHand();
   $('rack').innerHTML=hand.length?hand.map((t,i)=>tile(t,'',`role="button" tabindex="0" data-i="${i}" aria-label="Remove ${t}"`)).join(''):'<span class="empty">Your tiles will show here</span>';
   $('count').textContent=hand.length+' / 14';
-  const c=counts(hand);
-  $('picker').innerHTML=ROWS.map(([lab,ts])=>`<div class="prow"><span class="lab">${lab}</span>${ts.map(t=>{const n=c[t]||0;const full=n>=maxOf(t)||hand.length>=14;return tile(t,'',`role="button" tabindex="0" data-t="${t}" ${full?'disabled':''} aria-label="Add ${t}"`).replace('</span>',(n?`<s>${n}</s>`:'')+'</span>')}).join('')}</div>`).join('');
-  store.set('mj.hand',JSON.stringify(hand));
+  const c=counts(hand),dc=counts(dead);
+  $('picker').classList.toggle('dead',deadMode);
+  $('picker').innerHTML=ROWS.map(([lab,ts])=>`<div class="prow"><span class="lab">${lab}</span>${ts.map(t=>{const n=c[t]||0,d=dc[t]||0;const full=n+d>=maxOf(t)||(!deadMode&&hand.length>=14)||(deadMode&&t==='J');
+    const badge=deadMode?(d?`<s class="d">${d}</s>`:''):(n?`<s>${n}</s>`:'');
+    return tile(t,'',`role="button" tabindex="0" data-t="${t}" ${full?'disabled':''} aria-label="${deadMode?'Mark dead':'Add'} ${t}"`).replace('</span>',badge+'</span>')}).join('')}</div>`).join('');
+  sortT(dead);$('deadbox').hidden=!dead.length&&!deadMode;
+  $('dead').innerHTML=dead.length?dead.map((t,i)=>tile(t,'',`role="button" tabindex="0" data-i="${i}" aria-label="Remove dead ${t}"`)).join(''):'<span class="none">None yet. Tap tiles below as they are discarded or exposed.</span>';
+  store.set('mj.hand',JSON.stringify(hand));store.set('mj.dead',JSON.stringify(dead));
   renderResults();
 }
 
@@ -519,29 +550,55 @@ function score(groups,have){
 }
 
 let card={hands:[],errs:[]};
+function deadCheck(groups,s,have,dc){const nat={};
+  groups.forEach((g,gi)=>g.tiles.forEach((t,ti)=>{if(s.marks[gi][ti]==='no'&&!g.jok)nat[t]=(nat[t]||0)+1}));
+  const short=Object.keys(nat).filter(t=>nat[t]>maxOf(t)-(have[t]||0)-(dc[t]||0));return short}
 function renderResults(){
   const el=$('results');
   if(!hand.length){el.innerHTML='<p class="none">Add your tiles above to see which hands you\'re closest to.</p>';return}
   if(!card.hands.length){el.innerHTML='<p class="none">Add some hands to your card below.</p>';return}
-  const have=counts(hand);
-  const ranked=card.hands.map(h=>{let best=null,bg=null;for(const g of h.vars){const s=score(g,have);if(!best||s.miss<best.miss||(s.miss===best.miss&&s.ju<best.ju)){best=s;bg=g}}return{h,s:best,g:bg}})
-    .sort((a,b)=>a.s.miss-b.s.miss||b.h.pts-a.h.pts);
+  const have=counts(hand),dc=counts(dead),hideC=$('hidec').checked;
+  const ranked=card.hands.filter(h=>!(hideC&&h.conc)).map(h=>{let best=null,bg=null,bs=null;for(const g of h.vars){const s=score(g,have),sh=deadCheck(g,s,have,dc);s.dead=sh.length>0;
+      if(!best||(+s.dead)-(+best.dead)<0||(s.dead===best.dead&&(s.miss<best.miss||(s.miss===best.miss&&s.ju<best.ju)))){best=s;bg=g;bs=sh}}best.short=bs;return{h,s:best,g:bg}})
+    .sort((a,b)=>(+a.s.dead)-(+b.s.dead)||a.s.miss-b.s.miss||b.h.pts-a.h.pts);
   lastRanked=ranked;
-  const top=ranked.slice(0,3);
-  const keep=new Set(hand);const passT=hand.filter(t=>t!=='J'&&top.every(r=>r.s.unused.includes(t)));
+  if(!ranked.length){el.innerHTML='<p class="none">Every hand on the card is concealed. Untick "Hide concealed (C) hands" to see them.</p>';return}
+  const live=ranked.filter(r=>!r.s.dead),top=live.slice(0,3);
+  const passT=hand.filter(t=>t!=='J'&&top.length&&top.every(r=>r.s.unused.includes(t)));
   const passUnique=[];const pc=counts(passT);const tc=top.map(r=>counts(r.s.unused));
   Object.keys(pc).forEach(t=>{const k=Math.min(...tc.map(c=>c[t]||0));for(let i=0;i<k;i++)passUnique.push(t)});
-  const passHTML=`<div class="pass"><strong>Safe to pass or discard</strong> <span class="meta">(not used by any of your top 3 hands)</span><div class="tiles">${passUnique.length?passUnique.sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b)).map(t=>tile(t)).join(''):'<span class="none">Every tile helps at least one of your top hands.</span>'}</div></div>`;
-  const cardHTML=r=>{const {h,s,g}=r;const away=s.miss===0?'Mahjong!':s.miss+' away';
-    return `<div class="hand"><div class="top"><span class="nm"></span><span class="away ${s.miss===0?'win':''}">${away}</span><button class="view" data-i="${ranked.indexOf(r)}">View</button></div>
+  // Charleston: value each tile copy by how many of the top 5 live hands use it (best hand counts most)
+  // Charleston: try taking out each tile and see how much further the top 5 live hands get; pass the 3 that hurt least
+  const ch=hand.length>=9&&live.length?charleston(live.slice(0,5),have):[];sortT(ch);
+  const sortedPass=passUnique.sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b));
+  const passHTML=`<div class="pass">${ch.length===3?`<strong>Best 3 to pass</strong> <span class="meta">(Charleston: least useful to your top hands)</span><div class="tiles">${ch.map(t=>tile(t)).join('')}</div><div class="sub">`:'<div>'}<strong>Safe to pass or discard</strong> <span class="meta">(not used by any of your top 3 hands)</span><div class="tiles">${sortedPass.length?sortedPass.map(t=>tile(t)).join(''):'<span class="none">Every tile helps at least one of your top hands.</span>'}</div></div></div>`;
+  const needHTML=(r)=>{const {g,s}=r,nd={};g.forEach((gr,gi)=>gr.tiles.forEach((t,ti)=>{if(s.marks[gi][ti]==='no')nd[t]=(nd[t]||0)+1}));
+    const ts=Object.keys(nd).sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b));if(!ts.length)return'';
+    const short=new Set(s.short||[]),left=t=>Math.max(0,maxOf(t)-(have[t]||0)-(dc[t]||0));
+    return`<div class="need">Still need: ${ts.map(t=>tile(t,short.has(t)?'gone':'')+(nd[t]>1?`<span class="x">×${nd[t]}</span>`:'')).join('')}${short.size?`<span class="note">Not enough left for a pair or single, which jokers can't fill: ${[...short].map(t=>`${tname(t)} (need ${(()=>{let n=0;g.forEach((gr,gi)=>gr.tiles.forEach((x,ti)=>{if(x===t&&!gr.jok&&s.marks[gi][ti]==='no')n++}));return n})()}, ${left(t)} left)`).join(', ')}</span>`:''}</div>`};
+  const cardHTML=r=>{const {h,s,g}=r;const away=s.dead?'Dead':s.miss===0?'Mahjong!':s.miss+' away';
+    return `<div class="hand ${s.dead?'isdead':''}"><div class="top"><span class="nm"></span><span class="away ${s.dead?'dead':s.miss===0?'win':''}">${away}</span><button class="view" data-i="${ranked.indexOf(r)}">View</button></div>
     ${cardLine(h)}
-    <div class="pat">${g.map((gr,gi)=>`<span class="grp">${gr.tiles.map((t,ti)=>tile(t,s.marks[gi][ti])).join('')}</span>`).join('')}</div></div>`};
+    <div class="pat">${g.map((gr,gi)=>`<span class="grp">${gr.tiles.map((t,ti)=>tile(t,s.marks[gi][ti])).join('')}</span>`).join('')}</div>${needHTML(r)}</div>`};
   const show=n=>{el.innerHTML=passHTML+ranked.slice(0,n).map(cardHTML).join('')+(ranked.length>n?`<button id="more">Show all ${ranked.length} hands</button>`:'');
     el.querySelectorAll('.hand').forEach((d,i)=>{const h=ranked[i].h;d.querySelector('.nm').textContent=h.sec||h.name;});
     el.querySelectorAll('.view').forEach(b=>b.onclick=()=>openView(ranked[+b.dataset.i]));
     const mb=$('more');if(mb)mb.onclick=()=>show(ranked.length)};
   show(8);
 }
+function minMiss(h,hv){let m=99;for(const g of h.vars){const x=score(g,hv).miss;if(x<m)m=x;if(!m)break}return m}
+function natUse(h,hv){let best=null,bg=null;for(const g of h.vars){const x=score(g,hv);if(!best||x.miss<best.miss){best=x;bg=g}}const o={};
+  bg.forEach((gr,gi)=>{if(!gr.jok)gr.tiles.forEach((t,ti)=>{if(best.marks[gi][ti]==='ok')o[t]=(o[t]||0)+1})});return o}
+function charleston(top,have){const W=[5,4,3,2,1],w=top.map((r,i)=>W[i]*3/(1+r.s.miss));let cur={...have};const picks=[];
+  let base=top.map(r=>minMiss(r.h,cur));
+  for(let k=0;k<3;k++){let best=null;const nu=top.map(r=>natUse(r.h,cur));
+    for(const t of Object.keys(cur)){if(t==='J'||!(cur[t]>0))continue;const nx={...cur,[t]:cur[t]-1};const m=top.map(r=>minMiss(r.h,nx));
+      // tie-break: keep tiles that sit in a pair or single (a joker can never replace them)
+      const cost=m.reduce((a,v,i)=>a+w[i]*(v-base[i])+(cur[t]-(nu[i][t]||0)<1?w[i]*.01:0),0);
+      if(!best||cost<best.cost-1e-9||(Math.abs(cost-best.cost)<1e-9&&ORDER.indexOf(t)>ORDER.indexOf(best.t)))best={t,cost,nx,m}}
+    if(!best)break;picks.push(best.t);cur=best.nx;base=best.m}
+  return picks}
+function tname(t){return /^\d[BCD]$/.test(t)?t[0]+' '+SN[t[1]]:HON[t][1]}
 
 /* ---------- card editor ---------- */
 function loadCard(txt){
@@ -605,13 +662,21 @@ $('copyjson').onclick=async()=>{const js=JSON.stringify(textToJson($('cardtxt').
 
 /* ---------- tile input ---------- */
 const act=(e,fn)=>{const t=e.target.closest('.t');if(t&&!t.hasAttribute('disabled'))fn(t)};
-const addT=t=>{history.push(hand.slice());hand.push(t.dataset.t);renderRack()};
-const remT=t=>{history.push(hand.slice());hand.splice(+t.dataset.i,1);renderRack()};
+const snap=()=>history.push({h:hand.slice(),d:dead.slice()});
+const addT=t=>{snap();(deadMode?dead:hand).push(t.dataset.t);renderRack()};
+const remT=t=>{snap();hand.splice(+t.dataset.i,1);renderRack()};
+const remD=t=>{snap();dead.splice(+t.dataset.i,1);renderRack()};
 $('picker').addEventListener('click',e=>act(e,addT));
 $('rack').addEventListener('click',e=>act(e,remT));
-[['picker',addT],['rack',remT]].forEach(([id,fn])=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act(e,fn)}}));
-$('undo').onclick=()=>{if(history.length){hand=history.pop();renderRack()}};
-$('clear').onclick=()=>{if(hand.length){history.push(hand.slice());hand=[];renderRack()}};
+$('dead').addEventListener('click',e=>act(e,remD));
+[['picker',addT],['rack',remT],['dead',remD]].forEach(([id,fn])=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act(e,fn)}}));
+$('undo').onclick=()=>{if(history.length){const x=history.pop();hand=x.h;dead=x.d;renderRack()}};
+$('clear').onclick=()=>{if(hand.length){snap();hand=[];renderRack()}};
+$('dclear').onclick=()=>{if(dead.length){snap();dead=[];renderRack()}};
+function setMode(d){deadMode=d;$('mrack').classList.toggle('on',!d);$('mdead').classList.toggle('on',d);$('mrack').setAttribute('aria-pressed',String(!d));$('mdead').setAttribute('aria-pressed',String(d));
+  $('phint').textContent=d?'Tap tiles as other players discard or expose them. Tap a dead tile above to take it back.':'Tap a tile on the rack to take it back.';renderRack()}
+$('mrack').onclick=()=>setMode(false);$('mdead').onclick=()=>setMode(true);
+$('hidec').checked=store.get('mj.hidec')==='1';$('hidec').onchange=()=>{store.set('mj.hidec',$('hidec').checked?'1':'0');renderResults()};
 
 
 /* ---------- full card viewer popup ---------- */
@@ -715,29 +780,49 @@ async function ghGetFile(){const f=await ghApi(`${GH.dir}/${GH.file}`);return{sh
 const ghPut=(path,content64,msg,sha)=>ghApi(path,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg,content:content64,branch:GH.branch,...(sha?{sha}:{})})});
 const ghStamp=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return`${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`};
 async function ghBackup(cur,why){const name=`mahjong_hands_${ghStamp()}.json`;await ghPut(`${GH.dir}/backups/${name}`,cur.b64,`mahjong: backup before ${why}`);return name}
+async function ghPrune(keep=20){try{const l=(await ghApi(`${GH.dir}/backups`)).filter(f=>/^mahjong_hands_\d{8}-\d{6}\.json$/.test(f.name)).sort((a,b)=>b.name.localeCompare(a.name));
+  for(const f of l.slice(keep))await ghApi(f.path,{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:`mahjong: remove old backup ${f.name}`,sha:f.sha,branch:GH.branch})})}catch(e){}}
+function ghDiff(oldJ,newJ){const key=(sn,h)=>[sn,h.pattern,h.concealed?'C':'X',h.points,h.description||''].join('|');
+  const bag=j=>{const m=new Map();(j.sections||[]).forEach(sc=>(sc.hands||[]).forEach(h=>{const k=key(sc.name,h);m.set(k,(m.get(k)||[]).concat(sc.name))}));return m};
+  const a=bag(oldJ),b=bag(newJ),add=[],rem=[];
+  b.forEach((v,k)=>{const n=v.length-((a.get(k)||[]).length);for(let i=0;i<n;i++)add.push(v[0])});
+  a.forEach((v,k)=>{const n=v.length-((b.get(k)||[]).length);for(let i=0;i<n;i++)rem.push(v[0])});
+  const pg=j=>Object.fromEntries((j.sections||[]).map(x=>[x.name,x.page])),po=pg(oldJ),pn=pg(newJ);
+  const moved=Object.keys(pn).filter(k=>k in po&&po[k]!==pn[k]).map(k=>`${k} moved to page ${pn[k]}`);
+  const newSecs=Object.keys(pn).filter(k=>!(k in po)),goneSecs=Object.keys(po).filter(k=>!(k in pn));
+  const list=x=>{const c={};x.forEach(n=>c[n]=(c[n]||0)+1);return Object.entries(c).map(([n,k])=>k>1?`${n} ×${k}`:n).join(', ')};
+  const parts=[];if(add.length)parts.push(`${add.length} hand${add.length>1?'s':''} added or changed (${list(add)})`);if(rem.length)parts.push(`${rem.length} old version${rem.length>1?'s':''} removed (${list(rem)})`);
+  if(newSecs.length)parts.push(`new section${newSecs.length>1?'s':''}: ${newSecs.join(', ')}`);if(goneSecs.length)parts.push(`section${goneSecs.length>1?'s':''} gone: ${goneSecs.join(', ')}`);parts.push(...moved);
+  return parts}
 function ghShow(){const t=!!ghTok();$('ghsetup').hidden=t;$('ghready').hidden=!t}
 ghShow();
 $('ghsave').onclick=()=>{const t=$('ghtok').value.trim();if(!/^(github_pat_|ghp_)\w{20,}/.test(t)){$('ghtok').focus();$('cardmsg').textContent='That does not look like a GitHub token. It starts with github_pat_.';return}
   store.set('mj.ghtoken',t);$('ghtok').value='';$('cardmsg').textContent='';ghShow()};
 $('ghforget').onclick=()=>{try{localStorage.removeItem('mj.ghtoken')}catch(e){}$('ghmsg').textContent='';ghShow()};
-let ghNewPw=false;
-$('ghpw').addEventListener('input',()=>{ghNewPw=false;$('ghpw2row').hidden=true;$('ghmsg').textContent='';$('ghmsg').className='bmsg'});
+let ghNewPw=false,ghArm='';
+$('cardtxt').addEventListener('input',()=>ghDisarm());$('ghpw2').addEventListener('input',()=>ghDisarm());
+function ghDisarm(){if(ghArm){ghArm='';$('ghpub').textContent='Publish to GitHub'}}
+$('ghpw').addEventListener('input',()=>{ghNewPw=false;ghDisarm();$('ghpw2row').hidden=true;$('ghmsg').textContent='';$('ghmsg').className='bmsg'});
 function ghSay(id,t,ok){$(id).textContent=t;$(id).className='bmsg '+(ok===true?'ok':ok===false?'err':'')}
 $('ghpub').onclick=async()=>{const btn=$('ghpub');if(btn.disabled)return;const pw=$('ghpw').value;
   const plain=textToJson($('cardtxt').value),n=plain.sections.reduce((a,x)=>a+x.hands.length,0);
   if(!n)return ghSay('ghmsg','There are no hands to publish.',false);
   if(card.errs&&card.errs.length)return ghSay('ghmsg',`Fix the ${card.errs.length} problem${card.errs.length>1?'s':''} listed above first, then tap Save card.`,false);
   if(pw.length<6)return ghSay('ghmsg','Enter the card password (at least 6 characters).',false);
-  btn.disabled=true;const label=btn.textContent;btn.textContent='Publishing…';
-  try{ghSay('ghmsg','Reading the current file on GitHub…');const cur=await ghGetFile();
-    if(cur.json.encrypted&&!ghNewPw){let ok=true;try{await unlockJson(cur.json,pw)}catch(e){ok=false}
+  const armKey=JSON.stringify([$('cardtxt').value,pw,ghNewPw]),confirmed=ghArm===armKey;
+  btn.disabled=true;let label=btn.textContent;btn.textContent=confirmed?'Publishing…':'Checking…';
+  try{ghSay('ghmsg','Reading the current file on GitHub…');const cur=await ghGetFile();let old=cur.json.encrypted?null:cur.json;
+    if(cur.json.encrypted&&!ghNewPw){let ok=true;try{old=await unlockJson(cur.json,pw)}catch(e){ok=false}
       if(!ok){ghNewPw=true;$('ghpw2row').hidden=false;$('ghpw2').value='';$('ghpw2').focus();return ghSay('ghmsg','That is not the password of the file on GitHub. To use it as a NEW card password, type it again below and tap Publish. Players will need the new password.',false)}}
     if(ghNewPw&&$('ghpw2').value!==pw)return ghSay('ghmsg','The two passwords don\'t match.',false);
+    if(!confirmed){const parts=old?ghDiff(old,plain):null;ghArm=armKey;label='Confirm publish';
+      return ghSay('ghmsg',`Ready to publish ${n} hands. `+(parts===null?'The file on GitHub uses a different password, so the changes can\'t be listed. ':parts.length?`Changes from the GitHub version: ${parts.join('; ')}. `:'No changes from the GitHub version. ')+'Tap Confirm publish to send it.')}
+    ghArm='';label='Publish to GitHub';
     ghSay('ghmsg','Saving a backup of the old file…');const bk=await ghBackup(cur,'publish');
     ghSay('ghmsg','Locking and uploading your hands…');const locked=await lockJson(plain,pw);
     await ghPut(`${GH.dir}/${GH.file}`,txt64(JSON.stringify(locked,null,2)+'\n'),`mahjong: publish ${n} hands from the app`,cur.sha);
     lockedMode=true;store.set('mj.locked',JSON.stringify(locked));store.set('mj.filesig',fileSig(locked));try{localStorage.removeItem('mj.card')}catch(e){}saveText($('cardtxt').value,false);$('ghpw').value='';$('ghpw2').value='';$('ghpw2row').hidden=true;ghNewPw=false;
-    ghSay('ghmsg',`Published ${n} hands. Players get them within about a minute. Old file saved as backups/${bk}.`,true);
+    ghSay('ghmsg',`Published ${n} hands. Players get them within about a minute. Old file saved as backups/${bk}.`,true);ghPrune();
   }catch(e){ghSay('ghmsg',e.message||String(e),false)}
   finally{btn.disabled=false;btn.textContent=label}};
 let ghRestArm=false;
@@ -747,7 +832,7 @@ $('ghlist').onclick=async()=>{ghSay('ghrmsg','Loading backups…');$('ghrest').d
     if(!l.length){$('ghbk').innerHTML='<option value="">No backups yet</option>';return ghSay('ghrmsg','No backups yet. One is made every time you publish.')}
     $('ghbk').innerHTML=l.map(f=>{const m=f.name.match(/(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)/),d=new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5],+m[6]);
       return`<option value="${esc(f.path)}">${esc(d.toLocaleString([], {month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}))}</option>`}).join('');
-    $('ghrest').disabled=false;ghSay('ghrmsg',`${l.length} backup${l.length>1?'s':''}, newest first. Each is the file as it was just before a publish or restore.`)}
+    $('ghrest').disabled=false;ghSay('ghrmsg',`${l.length} backup${l.length>1?'s':''}, newest first. Each is the file as it was just before a publish or restore. The newest 20 are kept.`)}
   catch(e){ghSay('ghrmsg',e.message,false)}};
 $('ghbk').onchange=()=>{ghRestArm=false;$('ghrest').textContent='Restore'};
 $('ghrest').onclick=async()=>{const path=$('ghbk').value,btn=$('ghrest');if(!path||btn.disabled)return;
@@ -755,7 +840,7 @@ $('ghrest').onclick=async()=>{const path=$('ghbk').value,btn=$('ghrest');if(!pat
   ghRestArm=false;btn.textContent='Restore';btn.disabled=true;
   try{ghSay('ghrmsg','Restoring…');const f=await ghApi(path),cur=await ghGetFile(),bk=await ghBackup(cur,'restore');
     await ghPut(`${GH.dir}/${GH.file}`,f.content.replace(/\s/g,''),`mahjong: restore ${path.split('/').pop()}`,cur.sha);
-    ghSay('ghrmsg',`Restored. The file before the restore was saved as backups/${bk}. Loading it now…`,true);
+    ghSay('ghrmsg',`Restored. The file before the restore was saved as backups/${bk}. Loading it now…`,true);ghPrune();
     await loadDefault(true)}
   catch(e){ghSay('ghrmsg',e.message,false)}finally{btn.disabled=false}};
 async function makePw(pw){const salt=crypto.getRandomValues(new Uint8Array(16)),it=150000;
@@ -819,7 +904,7 @@ function bRender(){
   return{pat,h};
 }
 function secPage(name){const s=card.secs.find(x=>x.name===name);return s?s.page:1}
-function bShowPage(){const v=$('bsec').value;$('bnewsec').hidden=v!=='__new';if(v!=='__new')$('bsecpage').value=secPage(v);ddRender()}
+function bShowPage(){const v=$('bsec').value;$('bnewsec').hidden=v!=='__new';$('renrow').hidden=v==='__new'||!v;$('renbox').hidden=true;if(v!=='__new')$('bsecpage').value=secPage(v);ddRender()}
 function ddRender(){const v=$('bsec').value,seen=new Set(),secs=card.secs.filter(s=>!seen.has(s.name)&&seen.add(s.name));
   $('ddname').textContent=v==='__new'?'＋ New section…':v;$('ddpage').textContent=v==='__new'||!v?'':'Page '+secPage(v);
   $('ddlist').innerHTML='<div class="ddhead" aria-hidden="true"><span>Section</span><span>Page</span></div>'+secs.map(s=>`<button type="button" role="option" aria-selected="${s.name===v}" class="ddrow ${s.name===v?'on':''}" data-v="${esc(s.name)}"><span>${esc(s.name)}</span><span>${s.page}</span></button>`).join('')+`<button type="button" role="option" aria-selected="${v==='__new'}" class="ddrow new ${v==='__new'?'on':''}" data-v="__new"><span>＋ New section…</span><span></span></button>`}
@@ -872,6 +957,14 @@ $('bsecpage').addEventListener('change',()=>{const sec=$('bsec').value;if(sec===
   if(pg===secPage(sec))return;const lines=$('cardtxt').value.split('\n');const hi=lines.findIndex(l=>/^\s*#/.test(l)&&l.replace(/^\s*#+/,'').split('|')[0].trim()===sec);
   if(hi<0)return;lines[hi]=`# ${sec} | page ${pg}`;const keep=B.edit;bWrite(lines,`Moved the ${sec} section to page ${pg}.`);$('bsec').value=sec;bShowPage();
   if(keep>=0){const i=card.hands.findIndex(h=>h.line===(card.hands[keep]||{}).line);B.edit=keep;$('bedit').value=String(keep)}});
+$('bren').onclick=()=>{const v=$('bsec').value;if(!v||v==='__new')return;$('brenname').value=v;$('renbox').hidden=false;$('renrow').hidden=true;$('brenname').focus();$('brenname').select()};
+$('brencancel').onclick=()=>{$('renbox').hidden=true;$('renrow').hidden=false};
+$('brenname').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('brensave').click()}else if(e.key==='Escape')$('brencancel').click()});
+$('brensave').onclick=()=>{const old=$('bsec').value,nn=$('brenname').value.trim().replace(/\s+/g,' ');const say=(t,ok)=>{$('bmsg').className='bmsg '+(ok?'ok':'err');$('bmsg').textContent=t};
+  if(!nn)return say('Type a name for the section.');if(/[|#]/.test(nn))return say('A section name can\'t contain | or #.');
+  if(nn===old){$('brencancel').click();return}if(card.secs.some(x=>x.name===nn))return say(`There is already a section called ${nn}.`);
+  const lines=$('cardtxt').value.split('\n').map(l=>{if(!/^\s*#/.test(l))return l;const parts=l.replace(/^\s*#+/,'').split('|');if(parts[0].trim()!==old)return l;parts[0]=' '+nn+' ';return '#'+parts.join('|').replace(/\s+$/,'')});
+  const keep=B.edit;bWrite(lines,`Renamed ${old} to ${nn}.`);$('bsec').value=nn;bShowPage();if(keep>=0){B.edit=keep;$('bedit').value=String(keep)}};
 $('bedit').onchange=()=>{const v=+$('bedit').value;if(v<0)bReset();else bLoad(v)};
 $('bchips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const i=+b.dataset.i;B.sel=B.sel===i?-1:i;bRender()};
 $('bchipedit').onclick=e=>{const c=B.chips[B.sel];if(!c)return;const b=e.target.closest('button');if(!b)return;
@@ -925,6 +1018,7 @@ async function check(auto){if(busy||!/^https?:/.test(location.protocol))return;b
   catch(e){}finally{busy=false}}
 function go(){sessionStorage.setItem('mj.upd',nb);location.replace(location.pathname+'?v='+encodeURIComponent(nb))}
 document.getElementById('updbtn').onclick=go;
+if('serviceWorker' in navigator&&/(^|\.)github\.io$|^localhost$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 check(true);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check(false)});}</script>
 </body>
 </html>
