@@ -28,7 +28,8 @@ const strip = (code, file) => {
 };
 
 const js = order.map(f => `/* ---------- ${f} ---------- */\n` + strip(read(f), f)).join('\n\n');
-const html = read('app.html');
+// app.html sits in src/, so it links shared files as ../x; hockey.html sits beside them.
+const html = read('app.html').replace(/(href|src)="\.\.\//g, '$1="');
 const tags = /<script type="module" src="main\.js"><\/script>\n<script type="module" src="dev\.js"><\/script>/;
 if (!tags.test(html)) throw new Error('app.html: module script tags not found');
 const built = html.replace(tags, () =>

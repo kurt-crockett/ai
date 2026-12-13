@@ -54,7 +54,7 @@ export function persist(d,first){
       os.get('plan:'+p.id).onsuccess=ev=>{ const cur=ev.target.result;
         if(!first&&cur&&base!==null&&(cur.rev||0)!==base){ conflicts.push({mine:p,theirs:cur}); return; }
         p.rev=(cur&&cur.rev||0)+1; const j=JSON.stringify(p); os.put(JSON.parse(j),'plan:'+p.id); done.push({id:p.id,j,rev:p.rev});
-        const forced=forceHist.has(p.id); if(!first&&(forced||Date.now()-(store.histT.get(p.id)||0)>HIST_EVERY)){ forceHist.delete(p.id); store.histT.set(p.id,Date.now()); os.get('hist:'+p.id).onsuccess=e2=>{ const h=e2.target.result||[]; if(!forced&&h.length&&Date.now()-h[h.length-1].t<HIST_EVERY) return; if(h.length&&planBody(h[h.length-1].plan)===planBody(JSON.parse(j))) return; h.push({t:Date.now(),plan:JSON.parse(j)}); while(h.length>HIST_MAX) h.shift(); os.put(h,'hist:'+p.id); }; } }; }
+        const forced=forceHist.has(p.id); if(!first&&(forced||Date.now()-(store.histT.get(p.id)||0)>HIST_EVERY)){ forceHist.delete(p.id); store.histT.set(p.id,Date.now()); os.get('hist:'+p.id).onsuccess=e2=>{ const h=e2.target.result||[]; if(!forced&&h.length&&Date.now()-h[h.length-1].t<HIST_EVERY) return; if(h.length&&planBody(h[h.length-1].plan)===planBody(JSON.parse(j))) return; h.push({t:Math.max(Date.now(),h.length?h[h.length-1].t+1:0),plan:JSON.parse(j)}); while(h.length>HIST_MAX) h.shift(); os.put(h,'hist:'+p.id); }; } }; }
     for(const id of dels){ os.delete('plan:'+id); os.delete('hist:'+id); }
     os.put(metaOf(d),'meta'); if(libChanged||first){ os.put(clone(d.library||[]),'library'); os.put(clone(d.templates||[]),'templates'); }
     tx.oncomplete=()=>{

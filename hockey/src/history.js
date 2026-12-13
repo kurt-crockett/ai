@@ -19,7 +19,7 @@ export async function openHistory(){
   modal.querySelector('.mcard').classList.add('wide'); }
 export async function histPick(t,asCopy){ const h=(await store.get('hist:'+G.plan.id))||[]; const v=h.find(x=>x.t===+t); if(!v) return;
   if(asCopy){ const p=freshIds(normPlan(clone(v.plan))); delete p.rev; p.name+=` (${whenTxt(v.t)})`; p.updated=Date.now(); G.db.plans.push(p); G.plan=p; G.drill=p.drills[0]; }
-  else { const keep={id:G.plan.id,rev:G.plan.rev}; const p=normPlan(clone(v.plan)); Object.assign(p,keep); p.updated=Date.now(); G.db.plans[G.db.plans.indexOf(G.plan)]=p; G.plan=p; G.drill=p.drills[0]; forceHist.add(p.id); }
+  else { const keep={id:G.plan.id,rev:G.plan.rev}; const p=normPlan(clone(v.plan)); Object.assign(p,keep); p.updated=Date.now(); G.db.plans[G.db.plans.indexOf(G.plan)]=p; G.plan=p; G.drill=p.drills.find(d=>d.id===G.drill.id)||p.drills[0]; forceHist.add(p.id); }
   clearHistory(); resetEditor(); closeModal(); await saveNow(); renderAll(); toast(asCopy?'Opened the old version as a copy':'Version restored'); }
 
 /* ================= plan templates ================= */
