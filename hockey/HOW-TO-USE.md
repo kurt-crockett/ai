@@ -274,8 +274,8 @@ To get a PDF instead of paper:
 | Setting | What it does |
 |---|---|
 | **Team A / Team B** | Team names and colors |
-| **Rink style** | How the rink looks: **Classic**, **Arena ice** (shaded ice, boards with yellow kickplate, benches), **Whiteboard**, **Night mode** (dark ice), **Chalkboard**, or **Light gray** (faint lines so drawings stand out). On the dark styles, black lines and pucks show as white automatically. |
-| **Print style** | Rink style used when printing or saving a PDF. **Same as rink style**, or pick one, for example plan in Arena ice but print in Light gray to save ink. |
+| **Rink style** | Tap a picture to choose how the rink looks: **Classic**, **Arena ice** (shaded ice, boards with yellow kickplate, benches), **Whiteboard**, **Night mode** (dark ice), **Chalkboard**, or **Light gray** (faint lines so drawings stand out). On the dark styles, black lines and pucks show as white automatically. |
+| **Print style** | Dropdown: the rink style used when printing or saving a PDF. **Same as rink style**, or pick one, for example plan in Arena ice but print in Light gray to save ink. |
 | **Item size** | Small / Medium / Large players, pucks, cones, and lines. Large is easier to read on an iPhone. |
 | **Rink direction** | **Auto** (turn to fit the screen), **Always sideways**, or **Always up and down** |
 | **Show step numbers on lines** | Turns the circled step numbers on or off |
