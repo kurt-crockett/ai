@@ -2,7 +2,7 @@
 
 **Hockey Practice Planner:** a web app for drawing, saving, and animating hockey practice plans on an NHL rink. Works on Mac, iPad, and iPhone.
 
-- **Open the app:** https://kurt-crockett.github.io/ai/hockey/hockey.html
+- **Open the app:** https://kurt-crockett.github.io/ai/hockey
 - **User guide:** [HOW-TO-USE.md](HOW-TO-USE.md)
 
 ## Features
@@ -24,5 +24,8 @@ Open the app link in Safari, tap **Share → Add to Home Screen**. It appears as
 
 | File | Purpose |
 |---|---|
+| `index.html` | Short link: sends `/ai/hockey` to the app |
 | `hockey.html` | The whole app in one file |
 | `HOW-TO-USE.md` | User guide |
+| `apple-touch-icon.png` | Home Screen icon (180 × 180) |
+| `icon.png` | App icon with rounded corners (512 × 512) |

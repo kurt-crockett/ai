@@ -2,7 +2,7 @@
 
 Draw, save, and animate hockey practice plans on an NHL rink. Works on Mac, iPad, and iPhone.
 
-**Open it:** https://kurt-crockett.github.io/ai/hockey/hockey.html
+**Open it:** https://kurt-crockett.github.io/ai/hockey
 
 ---
 
