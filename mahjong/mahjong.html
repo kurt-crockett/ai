@@ -122,6 +122,26 @@ body:not(.admin) .admin-only{display:none!important}
 #apptitle{-webkit-user-select:none;user-select:none;cursor:default}
 .pbar{margin:4px 0 0}.pbar>*{flex:0 1 220px}
 .abar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0;padding:10px 12px;border-radius:10px;background:light-dark(#fff3d6,#3a2f14);border:1px solid light-dark(#ecd27a,#6b5520)}.abar strong{flex:1 1 100%}
+#builder .bgrid{display:grid;gap:12px;margin-top:10px}
+.bf{display:grid;gap:4px;font-size:14px;font-weight:700}
+.bf input,.bf select{font:inherit;font-weight:400;font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.brow2{display:flex;gap:10px;flex-wrap:wrap}.brow2>.bf{flex:1 1 160px}.brow2>.bsm{flex:0 1 110px}
+.bhint{margin:-4px 0 0;font-size:13px;color:var(--mut)}
+.bchips{display:flex;flex-wrap:wrap;gap:8px;min-height:44px}
+.chip{min-height:44px;padding:0 14px;font-size:20px;font-weight:800;letter-spacing:.04em;border-radius:10px;border:2px solid var(--line);background:#fbfaf5}
+.chip.g{color:#178a3a}.chip.r{color:#c8261a}.chip.b{color:#1d4fb8}.chip.n{color:#16213f}
+.chip.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.chip.bad{border-style:dashed;border-color:var(--acc)}
+.chip small{font-size:11px;font-weight:700;margin-left:6px;color:#8a8370}
+.chipor{align-self:center;font-weight:700;color:var(--mut)}
+.bchipedit{display:grid;gap:10px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{min-height:40px;font-size:14px;padding:0 12px}
+.seg button.on{background:var(--felt);border-color:var(--felt);color:#fff}
+.seg .cg.on{background:#178a3a;border-color:#178a3a}.seg .cr.on{background:#c8261a;border-color:#c8261a}.seg .cb.on{background:#1d4fb8;border-color:#1d4fb8}
+.digs{display:flex;gap:6px;flex-wrap:wrap}.digs button{min-width:44px;font-size:18px;font-weight:800}.digs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.bprev{padding:12px;border-radius:12px;background:#fbfaf5;color:#16213f;--cg:#178a3a;--cr:#c8261a;--cn:#16213f;--cb:#1d4fb8;display:grid;gap:6px}
+.bprev .cl{margin:0}.bcount{font-size:13px;font-weight:800;color:#8a8370}.bcount.ok{color:#1f8a57}.bcount.bad{color:#c8261a}
+.bprev code{font-size:12px;color:#8a8370;overflow-wrap:anywhere}
+.bmsg{margin:0;min-height:1.3em;font-weight:600;font-size:14px}.bmsg.err{color:var(--acc)}.bmsg.ok{color:var(--okc)}
 .cbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.cbar>*{flex:1 1 140px}
 #cardmsg{margin:8px 0 0;min-height:1.5em}
 .errs{color:var(--acc);font-size:14px;margin:8px 0 0;padding-left:18px}
@@ -148,6 +168,7 @@ body:not(.admin) .admin-only{display:none!important}
       <li><code>N E W S</code> winds, <code>F</code> flower. Quints like <code>11111/1</code> work; the fifth tile has to be a joker.</li>
       <li><code>-or-</code> between two patterns makes one hand with two ways to make it, e.g. <code>222/1 444/1 6666/1 8888/1 -or- 222/1 444/1 6666/2 8888/2</code>. Use this for "Any 1 or 2 Suits".</li>
     </ul>
+    <p><strong>Hand builder:</strong> the easiest way to add or change hands. Type the hand as it is printed on the card, tap each group to set its color and whether its numbers can change, then tap Add hand. It writes the pattern for you.</p>
     <p><strong>Admin mode:</strong> tap the app title 5 times to sign in. Only signed-in admins see this help, Edit hands and the lock tools; players just see the card name. The admin password is saved into the card file when you use Copy as JSON or Lock with password.</p>
     <p><strong>Locking with a password:</strong> "Lock with password" makes a scrambled copy of your hands that can only be read with the password. Save it as <code>mahjong_hands.json</code> and share it. Whoever opens it is asked for the password once per browser session. Edits made while a locked card is open last only for that session.</p>
     <p><strong>Page and section order:</strong> each section has a <code>"page"</code> (which panel of the card it is on) and a <code>"sectionorder"</code> (its place in the list of sections, 1 = first). In the text box the page goes on the heading line, like <code># 2026 | page 1</code>, and the section order is the order of the headings.</p>
@@ -155,6 +176,38 @@ body:not(.admin) .admin-only{display:none!important}
     <p><strong>Row:</strong> each hand has a <code>"row"</code>, its line number within its section on the card (1 = first hand under the heading). Hands are shown in row order, and the text box keeps them in that order.</p>
     <p><strong>Description:</strong> each hand can have a <code>"description"</code>, like <code>"Any 2 Suits"</code>. It shows in blue after the pattern. In the text box it is the 5th field: <code>Year mix | FF 2026/1 2222/2 6666/3 | X | 25 | Any 3 Suits</code></p>
     <p>Jokers only count in groups of 3 or more of the same tile, so singles, pairs and mixed groups like <code>NEWS</code> or <code>2026</code> need real tiles.</p>
+  </details>
+  <details id="builder" class="admin-only" open>
+    <summary>Hand builder</summary>
+    <div class="bgrid">
+      <label class="bf">Edit a hand<select id="bedit"></select></label>
+      <label class="bf">Section<select id="bsec"></select></label>
+      <div id="bnewsec" class="brow2" hidden>
+        <label class="bf">New section name<input id="bsecname" placeholder="e.g. 2468"></label>
+        <label class="bf bsm">Page<input id="bsecpage" type="number" min="1" max="9" value="1" inputmode="numeric"></label>
+      </div>
+      <label class="bf">Hand name<input id="bname" placeholder="e.g. Evens two suits"></label>
+      <label class="bf">Hand as printed on the card<input id="bprint" placeholder="FF 2026 2222 6666" autocapitalize="characters" autocorrect="off" spellcheck="false"></label>
+      <p class="bhint">Type it like the card, with spaces between groups. Use <b>0</b> for Soap, <b>D</b> for a dragon, <b>-or-</b> between two versions. Then tap each group below to set its color.</p>
+      <div id="bchips" class="bchips"></div>
+      <div id="bchipedit" class="bchipedit" hidden></div>
+      <div class="brow2">
+        <label class="bf">Any-number start<select id="bn"><option value="">Any 1–9</option><option value="1,3,5,7,9">Odd only</option><option value="2,4,6,8">Even only</option><option value="custom">Custom…</option></select></label>
+        <label class="bf" id="bncustomwrap" hidden>Start numbers<input id="bncustom" placeholder="e.g. 1,2,3" inputmode="numeric"></label>
+      </div>
+      <div class="brow2" id="bpqwrap" hidden>
+        <label class="bf">Changing number can be<input id="bp" placeholder="e.g. 3,6,9 (blank = any)" inputmode="numeric"></label>
+        <label class="bf">Second number can be<input id="bq" placeholder="blank = any" inputmode="numeric"></label>
+      </div>
+      <div class="brow2">
+        <div class="bf"><span>Exposed or concealed</span><div class="seg"><button type="button" id="bx" class="on">X Exposed</button><button type="button" id="bc">C Concealed</button></div></div>
+        <label class="bf bsm">Points<input id="bpts" type="number" min="0" step="5" value="25" inputmode="numeric"></label>
+      </div>
+      <label class="bf">Description<input id="bdesc" placeholder="e.g. Any 2 Suits"></label>
+      <div class="bprev"><div class="bcount" id="bcount"></div><div id="bpreview"></div><code id="bpat"></code></div>
+      <p id="bmsg" class="bmsg" aria-live="polite"></p>
+      <div class="cbar"><button id="bsave" class="primary">Add hand</button><button id="bclear">Clear</button><button id="bdel" hidden>Delete hand</button></div>
+    </div>
   </details>
   <details id="edit" class="admin-only">
   <summary>Edit hands <span id="hcount" class="meta"></span></summary>
@@ -446,6 +499,7 @@ function loadCard(txt){
   $('hcount').textContent=`(${card.hands.length} hands${card.errs.length?', '+card.errs.length+' with problems':''})`;
   if(card.errs.length)$('edit').open=true;
   renderResults();
+  if(typeof bFillSelects==='function'&&$('bsec'))bFillSelects();
 }
 /* ---------- mahjong_hands.json <-> text ---------- */
 function jsonToText(j){
@@ -604,6 +658,112 @@ $('adminout').onclick=()=>{setAdmin(false);$('cardmsg').textContent=''};
 $('adminpw').onclick=()=>lockDlg('adminset');
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('lock').hidden)closeLock(null)});
 
+/* ---------- hand builder (admin): type the hand as printed, color the groups, the app writes the pattern ---------- */
+const B={chips:[],sel:-1,edit:-1,conc:false,del:false};
+const needsSuit=r=>/[1-9D]/.test(r);
+function bChips(){
+  const toks=$('bprint').value.replace(/-or-/gi,' | ').toUpperCase().split(/\s+/).filter(Boolean),old=B.chips;
+  B.chips=toks.map((t,i)=>{if(t==='|')return{or:true};const o=old[i];
+    if(o&&!o.or&&o.raw===t)return o;
+    return{raw:t,color:o&&!o.or&&o.color!==undefined&&needsSuit(t)===needsSuit(o.raw)?o.color:(needsSuit(t)?'g':null),mode:o&&!o.or?o.mode:'fixed',pmask:[...t].map(()=>true)}});
+  if(B.sel>=B.chips.length||(B.chips[B.sel]||{}).or)B.sel=-1;
+  bRender();
+}
+function bPattern(){
+  const ch=B.chips,dg=[];ch.forEach(c=>{if(!c.or&&c.mode==='any')[...c.raw].forEach(x=>{if(/[1-9]/.test(x))dg.push(+x)})});
+  const mn=dg.length?Math.min(...dg):1,parts=[[]];let usesP=false,usesQ=false,usesA=false;
+  for(const c of ch){
+    if(c.or){parts.push([]);continue}
+    const body=[...c.raw].map((x,k)=>{
+      if(/[1-9]/.test(x)){if(c.mode==='any'){usesA=true;return String.fromCharCode(97+ +x-mn)}if(c.mode==='p'&&c.pmask[k]){usesP=true;return'p'}if(c.mode==='q'){usesQ=true;return'q'}return x}
+      if(x==='D'&&c.mode==='y')return'y';if('NEWS'.includes(x)&&c.mode==='w')return'w';return x}).join('');
+    const sv={g:'1',r:'2',b:'3'}[c.color];parts[parts.length-1].push(body+(sv?'/'+sv:''));
+  }
+  let opts='';const nv=$('bn').value==='custom'?$('bncustom').value.replace(/[^\d,]/g,''):$('bn').value;
+  if(usesA&&nv)opts+=' n='+nv;
+  const pv=$('bp').value.replace(/[^\d,]/g,''),qv=$('bq').value.replace(/[^\d,]/g,'');
+  if(usesP&&pv)opts+=' p='+pv;if(usesQ&&qv)opts+=' q='+qv;
+  $('bpqwrap').hidden=!(usesP||usesQ);
+  return parts.map(p=>p.join(' ')).join(' -or- ')+opts;
+}
+function bRender(){
+  $('bchips').innerHTML=B.chips.map((c,i)=>c.or?'<span class="chipor">-or-</span>':`<button type="button" class="chip ${c.color||'n'} ${i===B.sel?'sel':''} ${/^[0-9FNEWSDRG]+$/.test(c.raw)?'':'bad'}" data-i="${i}">${esc(c.raw)}${c.mode!=='fixed'?`<small>${{any:'any',p:'changes',q:'2nd',y:'any D',w:'any wind'}[c.mode]}</small>`:''}</button>`).join('')||'<span class="bhint">Groups appear here as you type.</span>';
+  const c=B.chips[B.sel];const ed=$('bchipedit');ed.hidden=!c;
+  if(c){
+    const hasNum=/[1-9]/.test(c.raw),hasD=c.raw.includes('D'),hasW=/[NEWS]/.test(c.raw);
+    const modes=[['fixed','As printed']].concat(hasNum?[['any','Any number / run'],['p','Changing number'],['q','Second number']]:[]).concat(hasD?[['y','Any dragon']]:[]).concat(hasW?[['w','Any wind']]:[]);
+    ed.innerHTML=`<div class="bf"><span>Color of “${esc(c.raw)}” on the card</span><div class="seg">${[['g','Green','cg'],['r','Red','cr'],['b','Blue','cb'],['','No color','']].map(([v,l,k])=>`<button type="button" class="${k} ${(c.color||'')===v?'on':''}" data-color="${v}">${l}</button>`).join('')}</div></div>
+      <div class="bf"><span>Numbers in this group</span><div class="seg">${modes.map(([v,l])=>`<button type="button" class="${c.mode===v?'on':''}" data-mode="${v}">${l}</button>`).join('')}</div></div>
+      ${c.mode==='p'?`<div class="bf"><span>Tap the numbers that change (red = changes)</span><div class="digs">${[...c.raw].map((x,k)=>/[1-9]/.test(x)?`<button type="button" class="${c.pmask[k]?'on':''}" data-k="${k}">${x}</button>`:'').join('')}</div></div>`:''}`;
+  }
+  const pat=bPattern();$('bpat').textContent=pat?'Pattern: '+pat:'';
+  const alts=pat.split(/\s*-or-\s*/).map(a=>a.split(/\s+/).filter(t=>t&&!/^[npq]=/.test(t)).reduce((s,t)=>s+t.split('/')[0].length,0));
+  const okCount=alts.every(n=>n===14);
+  $('bcount').className='bcount '+(pat?(okCount?'ok':'bad'):'');$('bcount').textContent=pat?alts.map(n=>n+' / 14 tiles').join('  ·  ')+(okCount?' ✓':''):'';
+  let h=null;try{if(pat){h=parseHand(pat);Object.assign(h,{conc:B.conc,pts:parseInt($('bpts').value)||0,desc:$('bdesc').value.trim()})}}catch(e){h=null}
+  $('bpreview').innerHTML=h?cardLine(h):'';
+  return{pat,h};
+}
+function bFillSelects(){
+  const secs=[...new Set(card.secs.map(s=>s.name))],cur=$('bsec').value;
+  $('bsec').innerHTML=secs.map(s=>`<option>${esc(s)}</option>`).join('')+'<option value="__new">New section…</option>';
+  if(secs.includes(cur)||cur==='__new')$('bsec').value=cur;
+  $('bnewsec').hidden=$('bsec').value!=='__new';
+  $('bedit').innerHTML='<option value="-1">New hand</option>'+card.hands.map((h,i)=>`<option value="${i}">${esc(h.sec||'Hands')} · ${esc(h.name)}</option>`).join('');
+  $('bedit').value=String(B.edit);
+}
+function bReset(keepSec){B.chips=[];B.sel=-1;B.edit=-1;B.del=false;['bname','bprint','bdesc','bp','bq','bncustom'].forEach(id=>$(id).value='');$('bn').value='';$('bncustomwrap').hidden=true;$('bpts').value=25;setConc(false);
+  $('bsave').textContent='Add hand';$('bdel').hidden=true;$('bdel').textContent='Delete hand';bFillSelects();bRender()}
+function setConc(c){B.conc=c;$('bx').classList.toggle('on',!c);$('bc').classList.toggle('on',c);bRender()}
+function bLoad(i){
+  const h=card.hands[i];if(!h)return bReset();B.edit=i;B.del=false;
+  const toks=h.pat.split(/\s+/),opt=k=>{const t=toks.find(t=>t.toLowerCase().startsWith(k+'='));return t?t.slice(2):''};
+  const nv=opt('n'),pv=opt('p'),qv=opt('q');
+  $('bn').value=['','1,3,5,7,9','2,4,6,8'].includes(nv)?nv:'custom';$('bncustom').value=$('bn').value==='custom'?nv:'';$('bncustomwrap').hidden=$('bn').value!=='custom';
+  $('bp').value=pv;$('bq').value=qv;
+  const base=h.nset&&h.nset.length?h.nset[0]:1,pd=h.pset&&h.pset.length?h.pset[0]:1,qd=(h.qset&&h.qset.length?h.qset:NUMS).find(v=>v!==pd)||2;
+  B.chips=[];
+  h.pat.split(/\s*-or-\s*/i).forEach((alt,ai)=>{if(ai)B.chips.push({or:true});
+    alt.split(/\s+/).filter(t=>t&&!/^[npq]=/i.test(t)).forEach(t=>{const[body,sv]=t.split('/');
+      const mode=/[a-i]/.test(body)?'any':/p/.test(body)?'p':/q/.test(body)?'q':/y/.test(body)?'y':/w/.test(body)?'w':'fixed';
+      const raw=[...body].map(c=>/[a-i]/.test(c)?String(base+c.charCodeAt(0)-97):c==='p'?String(pd):c==='q'?String(qd):c==='y'?'D':c==='w'?'N':c).join('');
+      B.chips.push({raw,color:{1:'g',2:'r',3:'b'}[sv]||null,mode,pmask:[...body].map(c=>c==='p'||mode!=='p')})})});
+  $('bprint').value=B.chips.map(c=>c.or?'-or-':c.raw).join(' ');
+  $('bname').value=h.name;$('bdesc').value=h.desc||'';$('bpts').value=h.pts;setConc(h.conc);
+  $('bsec').value=h.sec;$('bnewsec').hidden=true;$('bsave').textContent='Save changes';$('bdel').hidden=false;$('bdel').textContent='Delete hand';B.sel=-1;bRender();
+  $('bmsg').className='bmsg';$('bmsg').textContent='Editing '+h.name+'. Change anything, then tap Save changes.';
+}
+function bWrite(lines,msg){const txt=lines.join('\n');$('cardtxt').value=txt;saveText(txt);loadCard(txt);bFillSelects();$('bmsg').className='bmsg ok';$('bmsg').textContent=msg}
+$('bprint').addEventListener('input',bChips);
+['bpts','bdesc','bp','bq','bncustom'].forEach(id=>$(id).addEventListener('input',bRender));
+$('bn').onchange=()=>{$('bncustomwrap').hidden=$('bn').value!=='custom';bRender()};
+$('bx').onclick=()=>setConc(false);$('bc').onclick=()=>setConc(true);
+$('bsec').onchange=()=>{$('bnewsec').hidden=$('bsec').value!=='__new'};
+$('bedit').onchange=()=>{const v=+$('bedit').value;if(v<0)bReset();else bLoad(v)};
+$('bchips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const i=+b.dataset.i;B.sel=B.sel===i?-1:i;bRender()};
+$('bchipedit').onclick=e=>{const c=B.chips[B.sel];if(!c)return;const b=e.target.closest('button');if(!b)return;
+  if('color'in b.dataset)c.color=b.dataset.color||null;else if(b.dataset.mode){c.mode=b.dataset.mode;if(c.mode==='p')c.pmask=[...c.raw].map(()=>true)}else if(b.dataset.k)c.pmask[+b.dataset.k]=!c.pmask[+b.dataset.k];bRender()};
+$('bclear').onclick=()=>{bReset();$('bmsg').textContent=''};
+$('bsave').onclick=()=>{
+  const{pat,h}=bRender();const m=$('bmsg');m.className='bmsg err';
+  if(!pat){m.textContent='Type the hand as printed first.';return}
+  if(B.chips.some(c=>!c.or&&!/^[0-9FNEWSDRG]+$/.test(c.raw))){m.textContent='A group has letters the app does not know. Use numbers, 0, F, N, E, W, S and D.';return}
+  if(B.chips.some(c=>!c.or&&needsSuit(c.raw)&&!c.color&&c.mode!=='y')){m.textContent='Give every group with numbers or a dragon a color.';return}
+  try{parseHand(pat)}catch(e){m.textContent='This hand '+e.message+'.';return}
+  const name=($('bname').value.trim()||'Hand').replace(/\|/g,'/'),desc=$('bdesc').value.trim().replace(/\|/g,'/');
+  const line=[name,pat,B.conc?'C':'X',parseInt($('bpts').value)||0].concat(desc?[desc]:[]).join(' | ');
+  const lines=$('cardtxt').value.split('\n');
+  if(B.edit>=0){const old=card.hands[B.edit];lines[old.line]=line;const nm=name;bWrite(lines,`Saved changes to ${nm}.`);bReset();return}
+  let sec=$('bsec').value;
+  if(sec==='__new'){sec=$('bsecname').value.trim().replace(/\|/g,'/');if(!sec){m.textContent='Name the new section.';return}
+    const pg=Math.max(1,parseInt($('bsecpage').value)||1);while(lines.length&&!lines[lines.length-1].trim())lines.pop();lines.push('',`# ${sec} | page ${pg}`,line);bWrite(lines,`Added ${name} to the new ${sec} section.`);$('bsec').value=sec;}
+  else{let hi=lines.findIndex(l=>/^\s*#/.test(l)&&l.replace(/^\s*#+/,'').split('|')[0].trim()===sec);
+    let at=lines.length;if(hi>=0){at=hi+1;while(at<lines.length&&!/^\s*#/.test(lines[at]))at++;while(at>hi+1&&!lines[at-1].trim())at--}
+    lines.splice(at,0,line);bWrite(lines,`Added ${name} to ${sec}.`)}
+  const keep=$('bsec').value;bReset();$('bsec').value=keep;$('bnewsec').hidden=true;
+};
+$('bdel').onclick=()=>{if(B.edit<0)return;if(!B.del){B.del=true;$('bdel').textContent='Tap again to delete';return}
+  const h=card.hands[B.edit],lines=$('cardtxt').value.split('\n');lines.splice(h.line,1);const nm=h.name;bReset();bWrite(lines,`Deleted ${nm}.`)};
 try{localStorage.removeItem('mj.templates');localStorage.removeItem('mj.cardimg');localStorage.removeItem('mj.imgfile')}catch(e){}
 {const lk=store.get('mj.locked'),saved=store.get('mj.card');cardTitle=store.get('mj.title')||cardTitle;
  if(lk){lockedMode=true;const t=sess.get('mj.card');
