@@ -252,7 +252,7 @@ header{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff
     <div class="row" style="margin-top:2px"><button class="btn pri" data-act="runStart">▶︎ Run practice</button><button class="btn" data-act="attend">👥 Attendance &amp; groups</button></div>
     <div class="sech"><span>Drills <small id="totalMin"></small></span><span class="edit-only"><button class="sm" data-act="library">📚 Library</button> <button class="sm" data-act="addDrill">＋ Drill</button></span></div>
     <div id="drillList"></div>
-    <div class="row edit-only"><button class="sm" data-act="dupPlan">Duplicate plan</button><button class="sm" data-act="saveTpl">Save as template</button><button class="sm danger" data-act="delPlan">Delete plan</button></div>
+    <div class="row edit-only"><button class="sm" data-act="dupPlan">Duplicate plan</button><button class="sm" data-act="saveTpl">Save as template</button><button class="sm" data-act="history">🕘 Versions</button><button class="sm danger" data-act="delPlan">Delete plan</button></div>
    </div>
    <div class="sec" style="border-bottom:0">
     <div class="sech"><span>This drill</span></div>
@@ -390,7 +390,8 @@ function loadSettings(){ try{ const s=JSON.parse(localStorage.getItem(SSTORE)); 
 function saveSettings(){ try{ localStorage.setItem(SSTORE,JSON.stringify(settings)); return true; }catch(e){ toast('Could not save settings — storage may be full'); return false; } }
 /* ---- storage: IndexedDB (one record per plan) with a localStorage fallback ---- */
 const TAB_ID=uid();
-const store={ idb:null, cache:new Map(), revs:new Map(), metaJ:'', libJ:'', chan:null, persisted:null,
+const HIST_EVERY=10*60e3, HIST_MAX=30, forceHist=new Set();
+const store={ idb:null, cache:new Map(), revs:new Map(), histT:new Map(), metaJ:'', libJ:'', chan:null, persisted:null,
   open(){ return new Promise(res=>{ try{ if(!window.indexedDB) return res(false); const r=indexedDB.open('hockeyPlanner',1);
       r.onupgradeneeded=()=>{ if(!r.result.objectStoreNames.contains('kv')) r.result.createObjectStore('kv'); };
       r.onsuccess=()=>{ this.idb=r.result; this.idb.onversionchange=()=>this.idb.close(); res(true); }; r.onerror=()=>res(false); r.onblocked=()=>res(false);
@@ -434,8 +435,9 @@ function persist(d,first){
     for(const p of puts){ const base=store.revs.has(p.id)?store.revs.get(p.id):null;
       os.get('plan:'+p.id).onsuccess=ev=>{ const cur=ev.target.result;
         if(!first&&cur&&base!==null&&(cur.rev||0)!==base){ conflicts.push({mine:p,theirs:cur}); return; }
-        p.rev=(cur&&cur.rev||0)+1; const j=JSON.stringify(p); os.put(JSON.parse(j),'plan:'+p.id); done.push({id:p.id,j,rev:p.rev}); }; }
-    for(const id of dels) os.delete('plan:'+id);
+        p.rev=(cur&&cur.rev||0)+1; const j=JSON.stringify(p); os.put(JSON.parse(j),'plan:'+p.id); done.push({id:p.id,j,rev:p.rev});
+        const forced=forceHist.has(p.id); if(!first&&(forced||Date.now()-(store.histT.get(p.id)||0)>HIST_EVERY)){ forceHist.delete(p.id); store.histT.set(p.id,Date.now()); os.get('hist:'+p.id).onsuccess=e2=>{ const h=e2.target.result||[]; if(!forced&&h.length&&Date.now()-h[h.length-1].t<HIST_EVERY) return; if(h.length&&planBody(h[h.length-1].plan)===planBody(JSON.parse(j))) return; h.push({t:Date.now(),plan:JSON.parse(j)}); while(h.length>HIST_MAX) h.shift(); os.put(h,'hist:'+p.id); }; } }; }
+    for(const id of dels){ os.delete('plan:'+id); os.delete('hist:'+id); }
     os.put(metaOf(d),'meta'); if(libChanged||first){ os.put(clone(d.library||[]),'library'); os.put(clone(d.templates||[]),'templates'); }
     tx.oncomplete=()=>{
       for(const id of dels){ store.cache.delete(id); store.revs.delete(id); }
@@ -1385,6 +1387,20 @@ function makeGroups(n,shuffle){ const here=rosterAll().filter(r=>r.team==='A'&&i
   if(shuffle) for(let i=list.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [list[i],list[j]]=[list[j],list[i]]; }
   const g=[...Array(n)].map(()=>[]); list.forEach((id,i)=>g[i%n].push(id)); plan.groups=g; touch(); save(); openAttend(); }
 
+/* ================= plan version history ================= */
+async function openHistory(){
+  if(!store.idb){ toast('Version history needs the browser database, which is not available here'); return; }
+  forceHist.add(plan.id); touch(); await saveNow();
+  const h=((await store.get('hist:'+plan.id))||[]).slice().reverse();
+  openModal(`<div class="shead" style="margin-bottom:6px"><h3>🕘 Versions of “${esc(plan.name)}”</h3><button class="btn" data-act="closeModal">Close</button></div>
+   <p class="note" style="margin-top:0">A version is kept at most every 10 minutes while you edit (the last ${HIST_MAX}). Restoring keeps the current version in this list, so you can switch back.</p>
+   ${h.length?h.map((v,i)=>`<div class="libitem"><div class="li"><b>${esc(whenTxt(v.t))}${i===0?' · current':''}</b><small>${esc(v.plan.name)} · ${v.plan.drills.length} drills · ${v.plan.drills.reduce((a,d)=>a+(+d.minutes||0),0)} min · ${v.plan.drills.reduce((a,d)=>a+d.lines.length+d.objects.length,0)} items</small></div>${i?`<div class="la"><button class="btn pri" data-act="histRestore" data-t="${v.t}">Restore</button><button class="btn" data-act="histCopy" data-t="${v.t}">Open as copy</button></div>`:''}</div>`).join(''):'<p>No versions yet.</p>'}`);
+  modal.querySelector('.mcard').classList.add('wide'); }
+async function histPick(t,asCopy){ const h=(await store.get('hist:'+plan.id))||[]; const v=h.find(x=>x.t===+t); if(!v) return;
+  if(asCopy){ const p=freshIds(normPlan(clone(v.plan))); delete p.rev; p.name+=` (${whenTxt(v.t)})`; p.updated=Date.now(); db.plans.push(p); plan=p; drill=p.drills[0]; }
+  else { const keep={id:plan.id,rev:plan.rev}; const p=normPlan(clone(v.plan)); Object.assign(p,keep); p.updated=Date.now(); db.plans[db.plans.indexOf(plan)]=p; plan=p; drill=p.drills[0]; forceHist.add(p.id); }
+  clearHistory(); resetEditor(); closeModal(); await saveNow(); renderAll(); toast(asCopy?'Opened the old version as a copy':'Version restored'); }
+
 /* ================= plan templates ================= */
 const BUILTIN_TPL=[
   {id:'b60',name:'60 min team practice',drills:[['Warm-up skate',8,'Edges, crossovers, stops and starts.'],['Passing and receiving',10,'Tape-to-tape, give-and-go.'],['Skill station',12,'Shooting or puck control.'],['Rush drill',12,'2-on-1 or 3-on-2, both ends.'],['Small-area game',12,'Battles, quick decisions.'],['Scrimmage or cool-down',6,'']]},
@@ -1712,6 +1728,7 @@ const ACT={
   mkGroups:b=>makeGroups(+b.dataset.v,!!b.dataset.shuffle), clrGroups:()=>{ plan.groups=[]; touch(); save(); openAttend(); },
   newPlanMenu:openNewPlan, newFromTpl:b=>newFromTpl(b.dataset.id), saveTpl:saveTemplate,
   delTpl:b=>{ const t=db.templates.find(x=>x.id===b.dataset.id); if(!t||!confirm(`Delete the template “${t.name}”? Plans made from it are not affected.`)) return; db.templates=db.templates.filter(x=>x!==t); saveNow(); openNewPlan(); },
+  history:openHistory, histRestore:b=>histPick(b.dataset.t,false), histCopy:b=>histPick(b.dataset.t,true),
   backupLater:()=>{ db.snooze=Date.now()+3*864e5; saveNow(); renderNotice(); },
   reloadApp:()=>{ saveNow().then(()=>location.reload()); },
   importPlans:()=>$('#fileIn').click(),
