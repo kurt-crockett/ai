@@ -1211,6 +1211,58 @@ function libAdd(id){ const x=db.library.find(e=>e.id===id); if(!x) return; const
   const map={}; x.drill.objects.forEach((o,i)=>map[o.id]=d.objects[i].id); d.lines.forEach(l=>{ l.id=uid(); if(l.actor) l.actor=map[l.actor]||null; });
   plan.drills.splice(runIdx()+1,0,d); drill=d; resetEditor(); touch(); saveNow(); closeModal(); renderAll(); toast(`Added “${d.name}” to ${plan.name}`); }
 
+/* ================= share a drill by link ================= */
+const LIVE_URL='https://kurt-crockett.github.io/ai/hockey/hockey.html';
+const b64u={ enc:u8=>{ let s=''; for(let i=0;i<u8.length;i+=0x8000) s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); },
+  dec:t=>{ const s=atob(t.replace(/-/g,'+').replace(/_/g,'/')); const u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i); return u; } };
+async function pipeBytes(u8,stream){ return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(stream)).arrayBuffer()); }
+function packDrill(d){ // short keys keep the link small; ids are rebuilt on open
+  const ix={}; d.objects.forEach((o,i)=>ix[o.id]=i);
+  return {n:d.name,m:+d.minutes||0,t:d.notes||'',v:d.view,k:d.nets!==false?1:0,
+    o:d.objects.map(o=>{ const q={...o}; delete q.id; return q; }),
+    l:d.lines.map(l=>{ const q={k:l.kind,c:l.color,s:l.step,p:l.points.map(p=>[R1(p.x),R1(p.y)])}; if(l.stop) q.x=1; if(l.width&&l.width!==1) q.w=l.width; if(l.actor&&ix[l.actor]!=null) q.a=ix[l.actor]; return q; })}; }
+function unpackDrill(p){ const d=newDrill(p.n||'Shared drill'); d.minutes=+p.m||0; d.notes=p.t||''; d.view=p.v||'full'; d.nets=p.k!==0;
+  d.objects=(p.o||[]).map(o=>({...o,id:uid()}));
+  d.lines=(p.l||[]).map(q=>({id:uid(),kind:q.k,color:q.c,step:q.s||1,stop:!!q.x,width:q.w||1,actor:q.a!=null&&d.objects[q.a]?d.objects[q.a].id:null,points:(q.p||[]).map(([x,y])=>({x,y}))}));
+  return normDrill(d); }
+async function drillLink(d){
+  const json=new TextEncoder().encode(JSON.stringify(packDrill(d))); let code;
+  try{ if(!window.CompressionStream) throw 0; code='z'+b64u.enc(await pipeBytes(json,new CompressionStream('deflate-raw'))); }catch(e){ code='j'+b64u.enc(json); }
+  const base=/^https?:$/.test(location.protocol)?location.origin+location.pathname:LIVE_URL;
+  return base+'#drill='+code; }
+async function readDrillCode(text){
+  const m=/drill=([zj][A-Za-z0-9_-]+)/.exec(text||''); if(!m) return null; const code=m[1];
+  let bytes=b64u.dec(code.slice(1)); if(code[0]==='z') bytes=await pipeBytes(bytes,new DecompressionStream('deflate-raw'));
+  return unpackDrill(JSON.parse(new TextDecoder().decode(bytes))); }
+async function shareDrill(){
+  let url; try{ url=await drillLink(drill); }catch(e){ toast('Could not make a link'); return; }
+  const title=`Hockey drill: ${drill.name}`;
+  if(matchMedia('(pointer:coarse)').matches&&navigator.share){ try{ await navigator.share({title,text:title,url}); return; }catch(e){ if(e&&e.name==='AbortError') return; } }
+  openModal(`<h3>🔗 Share this drill</h3><p class="note" style="margin-top:0">Anyone who opens this link sees the drill and can save it to their own plans. It holds the drill only, not your logo or other plans.</p>
+   <textarea id="shareUrl" readonly rows="4" style="width:100%;font-size:13px;border:1px solid #cbd5e1;border-radius:8px;padding:8px">${esc(url)}</textarea>
+   <p class="note">${url.length.toLocaleString()} characters</p><div class="row"><button class="btn" data-act="closeModal">Close</button><button class="btn pri" data-act="copyShare">Copy link</button></div>`);
+  $('#shareUrl').select(); }
+async function showSharedDrill(d){
+  pendingShared=d;
+  openModal(`<h3>Shared drill</h3><div style="border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:8px">${drillSVG(d,'share',0)}</div>
+   <b style="font-size:16px">${esc(d.name)}</b> <span class="note">${+d.minutes||0} min</span>${d.notes?`<p style="white-space:pre-wrap;margin:6px 0">${esc(d.notes)}</p>`:''}
+   <div class="row">${editMode?`<button class="btn" data-act="sharedLib">📚 Add to library</button><button class="btn" data-act="sharedPlan">New plan</button><button class="btn pri" data-act="sharedAdd">＋ Add to “${esc(plan.name)}”</button>`:`<button class="btn pri" data-act="closeModal">Close</button>`}</div>`); }
+let pendingShared=null;
+function sharedInto(where){ const d=pendingShared; if(!d) return; pendingShared=null;
+  if(where==='lib'){ db.library.push({id:uid(),tags:['Shared'],saved:Date.now(),drill:clone(d)}); saveNow(); closeModal(); toast('Added to your drill library'); return; }
+  if(where==='plan'){ const p=newPlan(d.name); p.drills=[d]; db.plans.push(p); plan=p; }
+  else plan.drills.splice(runIdx()+1,0,d);
+  drill=d; resetEditor(); touch(); saveNow(); closeModal(); renderAll(); toast(`Added “${d.name}”`); }
+async function checkHashDrill(){
+  if(!/drill=/.test(location.hash)) return; const h=location.hash; history.replaceState(null,'',location.pathname+location.search);
+  try{ const d=await readDrillCode(h); if(d) showSharedDrill(d); }catch(e){ toast('That drill link is damaged or incomplete'); } }
+function openPasteLink(){
+  openModal(`<h3>🔗 Open a drill link</h3><p class="note" style="margin-top:0">Paste a drill link someone sent you. Handy on iPhone and iPad, where links open in Safari instead of the Home Screen app.</p>
+   <textarea id="pasteUrl" rows="4" style="width:100%;font-size:13px;border:1px solid #cbd5e1;border-radius:8px;padding:8px" placeholder="https://…#drill=…"></textarea>
+   <div class="row"><button class="btn" data-act="closeModal">Cancel</button><button class="btn pri" data-act="pasteGo">Open</button></div>`);
+  setTimeout(()=>$('#pasteUrl').focus(),50); }
+addEventListener('hashchange',()=>{ if(db) checkHashDrill(); });
+
 /* ================= backup reminder & notices ================= */
 const DAY=864e5;
 function backupDue(){ if(!db) return false; const now=Date.now(), last=db.lastBackup||0; if(now<(db.snooze||0)) return false;
@@ -1227,7 +1279,7 @@ async function backupNow(){ const ok=await exportPlans(db.plans,`hockey-plans-al
 /* ================= menu, modals, lock ================= */
 function openMenu(){
   const it=(a,l)=>`<button data-act="${a}">${l}</button>`;
-  let h=it('runStart','▶︎&nbsp; Run practice')+(editMode?it('library','📚&nbsp; Drill library'):'')+'<hr>'+it('img','🖼&nbsp; Download drill as PNG')+it('pdf','📄&nbsp; Download drill as PDF')+it('print','🖨&nbsp; Print / save PDF (whole plan)')+'<hr>'+it('exportPlan','⬆︎&nbsp; Export this plan')+(editMode?it('exportAll','⬆︎&nbsp; Export all plans'):'')+it('importPlans','⬇︎&nbsp; Import plans')+'<hr>';
+  let h=it('runStart','▶︎&nbsp; Run practice')+(editMode?it('library','📚&nbsp; Drill library'):'')+'<hr>'+it('img','🖼&nbsp; Download drill as PNG')+it('pdf','📄&nbsp; Download drill as PDF')+it('print','🖨&nbsp; Print / save PDF (whole plan)')+'<hr>'+it('shareDrill','🔗&nbsp; Share drill link')+it('openLink','🔗&nbsp; Open a drill link…')+'<hr>'+it('exportPlan','⬆︎&nbsp; Export this plan')+(editMode?it('exportAll','⬆︎&nbsp; Export all plans'):'')+it('importPlans','⬇︎&nbsp; Import plans')+'<hr>';
   if(editMode) h+=it('clearDrill','🧹&nbsp; Clear this drill')+it('settings','⚙︎&nbsp; Settings');
   if(settings.pwHash) h+=editMode?it('lock','🔒&nbsp; Lock editing'):it('unlock','🔓&nbsp; Unlock editing');
   h+=it('help','❓&nbsp; How to use');
@@ -1400,6 +1452,10 @@ const ACT={
   libFilter:b=>{ const t=b.dataset.v; libTags=libTags.includes(t)?libTags.filter(x=>x!==t):[...libTags,t]; renderLibList(); },
   libAdd:b=>libAdd(b.dataset.id),
   libDel:b=>{ const x=db.library.find(e=>e.id===b.dataset.id); if(!x||!confirm(`Delete “${x.drill.name}” from the library? Drills already in plans are not affected.`)) return; db.library=db.library.filter(e=>e!==x); saveNow(); renderLibList(); },
+  shareDrill, openLink:openPasteLink,
+  copyShare:async()=>{ const t=$('#shareUrl'); try{ await navigator.clipboard.writeText(t.value); toast('Link copied'); }catch(e){ t.select(); document.execCommand&&document.execCommand('copy'); toast('Link copied'); } },
+  pasteGo:async()=>{ try{ const d=await readDrillCode($('#pasteUrl').value); if(!d){ toast('That is not a drill link'); return; } showSharedDrill(d); }catch(e){ toast('That drill link is damaged or incomplete'); } },
+  sharedAdd:()=>sharedInto('cur'), sharedPlan:()=>sharedInto('plan'), sharedLib:()=>sharedInto('lib'),
   backupLater:()=>{ db.snooze=Date.now()+3*864e5; saveNow(); renderNotice(); },
   reloadApp:()=>{ saveNow().then(()=>location.reload()); },
   importPlans:()=>$('#fileIn').click(),
@@ -1456,7 +1512,7 @@ async function boot(){
   db=await loadDB();
   plan=db.plans.find(p=>p.id===db.cur)||db.plans[0];
   drill=plan.drills.find(d=>d.id===db.curDrill)||plan.drills[0];
-  histDrill=drill; renderAll(); renderNotice(); bootExtras(); runResume();
+  histDrill=drill; renderAll(); renderNotice(); bootExtras(); runResume(); checkHashDrill();
   try{ if(navigator.storage&&navigator.storage.persisted){ store.persisted=await navigator.storage.persisted(); if(!store.persisted&&navigator.storage.persist) store.persisted=await navigator.storage.persist(); } }catch(e){}
 }
 function bootExtras(){
