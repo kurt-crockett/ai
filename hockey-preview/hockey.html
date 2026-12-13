@@ -1833,13 +1833,14 @@ function mergeAll(local,remote,st){
 }
 
 /* ---- running a sync ---- */
-let running=null, again=false, timer=0, poll=0;
+let running=null, queued=null, timer=0, poll=0;
 G.syncMsg='';
 function scheduleSync(ms=6000){ if(!syncOn()||G.syncApplying) return; clearTimeout(timer); timer=setTimeout(()=>syncNow(),ms); }
 function syncNow(quiet=true){
   if(!syncOn()) return Promise.resolve(false);
-  if(running){ again=true; return running; }
-  running=doSync(quiet).finally(()=>{ running=null; if(again){ again=false; scheduleSync(500); } });
+  // A sync asked for while one runs waits for it, then runs once more, so it sees the latest edits.
+  if(running){ if(!queued) queued=running.then(()=>{ queued=null; return syncNow(quiet); }); return queued; }
+  running=doSync(quiet).finally(()=>{ running=null; });
   return running;
 }
 async function doSync(quiet){
@@ -1864,7 +1865,7 @@ async function doSync(quiet){
     let etag=got.etag, copy=got.text;
     if(after!==before){ copy=await seal({...m.data,saved:Date.now()},s.k); etag=await writeGist(s,copy); }
     try{ localStorage.setItem(SYNC.key+'.copy',copy); }catch(e){}
-    Object.assign(s,{etag,base:m.base,last:Date.now(),lastLocal:hashOf({p:G.db.plans.map(strip),l:G.db.library,t:G.db.templates})}); setSyncState(s);
+    Object.assign(s,{etag,base:m.base,last:Date.now(),lastLocal:hashOf({p:m.data.plans,l:m.data.library,t:m.data.templates})}); setSyncState(s); // lastLocal: what this sync saw, so an edit made while it ran still counts as new
     if(m.conflicts.length) toast(`${m.conflicts.length===1?'A plan was':m.conflicts.length+' plans were'} changed on two devices. Both versions were kept.`);
     else if(changedLocal&&!quiet) toast('Synced: updated from your other devices');
     else if(!quiet) toast('Synced');
