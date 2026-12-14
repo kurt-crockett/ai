@@ -198,4 +198,4 @@ Every time something in the `mahjong` folder is pushed to GitHub, GitHub runs `m
 
 After a big update, run `mahjong_iphone_checklist.md` on a real iPhone.
 
-**What's new card:** the list of new features lives in `mahjong.html` (`NEWS`, near the game log code). Changing its `id` (a date) shows the card once more to every returning player, so update the list and the `id` together when adding features.
+**What's new card:** the list of new features lives in `mahjong.html` (`NEWS`, near the game log code). Changing its `id` (a date) shows the card once more to every returning player, so update the list and the `id` together when adding features, and keep the **Features** list in `README.md` the same.

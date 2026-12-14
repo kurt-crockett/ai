@@ -113,6 +113,7 @@ The **Call helper** needs **Dead tiles**: turning the call helper on also turns 
 | `mahjong_icon.png`, `mahjong_guru_*`, `mahjong_guru_voice.mp3` | Icon, Mahjong Guru pictures and sound |
 | `tests/` | Automatic checks GitHub runs on every change |
 | `mahjong_iphone_checklist.md` | A 2-minute check to run on a real iPhone after big updates |
+| `README.md` | Overview: links, the full feature list, files and tests |
 | `mahjong_updating_hands.md` | How to edit, publish, back up and restore the card |
 
 # Mahjong Hand Finder – Pattern Format
