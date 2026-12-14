@@ -81,6 +81,21 @@ await test('mahjong_cards.json (if any) lists files that exist', async () => {
 
 const { ctx, page } = await fresh();
 
+await test("What's new: not on a first visit; shown once to returning players; Settings brings it back", async () => {
+  ok(await page.isHidden('#news'), 'shown on a first visit');
+  await page.evaluate(() => localStorage.setItem('mj.seennews', 'old'));
+  await page.reload(); await page.waitForTimeout(800);
+  ok(await page.isVisible('#news'), 'not shown after an update');
+  ok((await page.locator('#news li').count()) >= 5, 'too few items');
+  await page.click('#newsok');
+  ok(await page.isHidden('#news'), 'Got it did not close it');
+  await page.reload(); await page.waitForTimeout(800);
+  ok(await page.isHidden('#news'), 'shown again after Got it');
+  await page.click('#setbtn'); await page.waitForSelector('#setdlg:not([hidden])'); await page.click('#setnews');
+  ok(await page.isVisible('#news'), 'See what\'s new did not show it');
+  await page.click('#newsok');
+});
+
 await test('page loads the practice card with no errors', async () => {
   ok((await page.textContent('#cardsrc')).includes('Practice hands'), 'card did not load');
   ok(!(await page.$$eval('#errs li', l => l.length)), 'card has pattern errors');

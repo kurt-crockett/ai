@@ -91,6 +91,7 @@ The **Call helper** needs **Dead tiles**: turning the call helper on also turns 
 - **Works without internet** once the app has been opened once.
 - **VoiceOver:** tiles are read by name ("Remove 2 Bam from your rack"), the tile count and the best hand are announced as they change, and the Settings panel keeps keyboard focus inside it while open.
 - **Fast on older phones:** tested with a 70-hand card; each tap takes under about 60 ms even on a phone several times slower than a new one.
+- **What's new:** after an update with new features, a card at the top lists them once. **Got it** closes it; **See what's new** in Settings shows it again. New players don't see it. Features that are switched off are marked "turn on in Settings".
 - **Updates itself** – when a new version of the app or the card is published, the app picks it up the next time it opens. If it's already open, a bar says **A new version is ready** with an **Update** button.
 - **Mahjong Guru** – double-tap the Guru on the lock screen to hear "Let's play… Maaahhh-jooong!".
 - **Admin mode** – tap the title or the gear 5 times quickly. A gold **Admin** button at the top jumps to the admin tabs (Builder, Hands, Publish, Cards, Backups, Help). In admin mode, Settings also has **Use my settings for players**. See `mahjong_updating_hands.md` for editing and publishing the card.

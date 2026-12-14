@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-build" content="20261213-1413">
+<meta name="app-build" content="20261213-2024">
 <meta name="theme-color" content="#0f5a3c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -101,6 +101,7 @@ body.peek .dock{top:var(--hh,0px);padding-top:8px}
 .pk.dead .t{filter:grayscale(.35)}.picker .t s.d{background:#5b5f66}.picker .t s.d2{left:-3px;right:auto;background:#5b5f66}.picker .t s.j{background:var(--jok)}
 </style>
 <section class="wrap picker">
+  <div id="news" class="news" role="region" aria-labelledby="newstitle" hidden></div>
   <h2>Tap tiles to add them</h2>
   <div class="mode" role="group" aria-label="Tapping a tile adds it to"><button type="button" id="mrack" class="on" aria-pressed="true">My rack</button><button type="button" id="mdead" aria-pressed="false">Dead tiles</button><button type="button" id="mjx" aria-pressed="false">Their jokers</button></div>
   <div class="gamerow"><button type="button" id="newgame">New game</button><button type="button" id="share">Share hand</button><button type="button" id="deal">Deal a practice hand</button></div>
@@ -138,6 +139,10 @@ body.big .pass .t b{font-size:clamp(22px,6.4vw,30px)}body.big .pass .t i{font-si
 .pat .t.jk::after{content:"J";position:absolute;top:-6px;right:-5px;background:var(--jok);color:#fff;font-size:10px;font-weight:800;width:15px;height:15px;border-radius:8px;display:grid;place-items:center}
 .leg{font-size:13px;color:var(--mut);margin:0 0 12px}
 .none{color:var(--mut)}
+.news{background:var(--card);border:2px solid #e8be46;border-radius:14px;padding:12px 14px;margin:14px 0 16px;box-shadow:0 6px 16px -10px #0006}
+.news h3{margin:0 0 2px;font-size:18px}.news .nd{color:var(--mut);font-size:13px;margin:0 0 6px}
+.news ul{margin:6px 0 10px;padding-left:20px;line-height:1.4;font-size:15px}.news li{margin-bottom:5px}.news .off{color:var(--mut);font-size:13px;white-space:nowrap}
+.news .cbar{margin:0}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .gamelog{margin-top:14px}.gamelog summary{font-weight:800;font-size:17px;cursor:pointer}.gamelog .lgrid{display:grid;gap:6px;margin-top:10px}
 .gamelog .lrow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
@@ -481,6 +486,7 @@ body.f-no-dead.f-no-jx .mode{display:none!important}
   <div class="presets" role="group" aria-label="Presets"><button type="button" id="psimple" aria-pressed="false"><b>Simple</b><small>Your rack, ranked hands and what you still need</small></button><button type="button" id="pall" aria-pressed="false"><b>Everything</b><small>All the helpers turned on</small></button></div>
   <div id="setlist"></div>
   <p class="setnote" id="setsrc"></p>
+  <div class="cbar"><button type="button" id="setnews">See what's new</button></div>
   <div class="cbar"><button type="button" id="setreset" hidden>Use the card's starting settings</button></div>
   <div class="admin-only setadmin"><h3>Starting settings for players</h3>
     <p class="setnote">Players who haven't changed their own settings get these. They're saved in the card file, so they reach players when you publish the card.</p>
@@ -792,6 +798,22 @@ function drawLog(){const l=getLog(),pts=l.reduce((a,x)=>a+(x.pts||0),0);$('logsu
     <div class="cbar"><button type="button" id="logundo">Remove the last win</button><button type="button" id="logclear">Clear the log</button></div>`;
   $('logundo').onclick=()=>{const k=getLog();k.pop();store.set('mj.log',JSON.stringify(k));drawLog()};
   $('logclear').onclick=()=>{if(!logArm){logArm=true;$('logclear').textContent='Tap again to clear all wins';return}logArm=false;store.set('mj.log','[]');drawLog()}}
+/* ---------- What's new: shown once after an update (not on a first visit) ---------- */
+const NEWS={id:'2026-12-13',date:'December 13, 2026',items:[
+  ['pass3','<b>Best 3 to pass</b> for the Charleston. Tap a suggested tile to take it off your rack.'],
+  ['dead','<b>Dead tiles</b>: mark discards, and hands that can\'t be made are marked Dead. The <b>call helper</b> says whether to call a discard.'],
+  ['jx','<b>Their jokers</b>: tells you when you can swap a tile for a joker on another rack.'],
+  ['pin','<b>Pin</b> keeps your target hand at the top.'],
+  ['share','<b>Share hand</b> sends a link to your rack.'],
+  ['log','<b>Game log</b>: tap <i>I won with this hand</i> to keep track of your wins.'],
+  ['','<b>Settings</b> (the gear): choose <i>Simple</i> or <i>Everything</i>, or pick features one by one. Bigger tiles are there too.'],
+  ['','Scrolled down? <b>Pull the bar under the rack</b> to see the title and gear.'],
+  ['','<b>Works without internet</b> once you\'ve opened it.']]};
+const firstVisit=!store.get('mj.lastfile')&&!store.get('mj.hand')&&!store.get('mj.seennews');
+if(firstVisit)store.set('mj.seennews',NEWS.id);
+function showNews(force){if(!force&&store.get('mj.seennews')===NEWS.id){$('news').hidden=true;return}
+  $('news').innerHTML=`<h3 id="newstitle">What's new</h3><p class="nd">${NEWS.date}</p><ul>${NEWS.items.map(([k,t])=>`<li>${t}${k&&!F[k]?' <span class="off">(turn on in Settings)</span>':''}</li>`).join('')}</ul><div class="cbar"><button type="button" id="newsok" class="primary">Got it</button></div>`;
+  $('news').hidden=false;$('newsok').onclick=()=>{store.set('mj.seennews',NEWS.id);$('news').hidden=true}}
 function tname(t){return /^\d[BCD]$/.test(t)?t[0]+' '+SN[t[1]]:HON[t][1]}
 
 /* ---------- card editor ---------- */
@@ -952,7 +974,8 @@ $('setdlg').addEventListener('click',e=>{if(e.target===$('setdlg'))closeSet()});
 document.addEventListener('keydown',e=>{if($('setdlg').hidden)return;if(e.key==='Escape'){closeSet();return}
   if(e.key==='Tab'){const f=[...$('setdlg').querySelectorAll('button,input,select,[tabindex="0"]')].filter(x=>!x.disabled&&x.offsetParent!==null);if(!f.length)return;
     const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
-applyF();drawLog();openShared();
+applyF();drawLog();openShared();showNews();
+$('setnews').onclick=()=>{closeSet();showNews(true);setTimeout(()=>{const y=$('news').getBoundingClientRect().top+scrollY-document.querySelector('.dock').offsetHeight-8;scrollTo({top:Math.max(0,y)});$('newsok').focus({preventScroll:true})},50)};
 $('hidec').checked=store.get('mj.hidec')==='1';$('hidec').onchange=()=>{store.set('mj.hidec',$('hidec').checked?'1':'0');renderResults()};
 
 

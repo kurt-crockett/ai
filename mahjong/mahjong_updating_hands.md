@@ -197,3 +197,5 @@ Every time something in the `mahjong` folder is pushed to GitHub, GitHub runs `m
 **If a website publish stalls:** GitHub's own publish step sometimes gets stuck copying files and gives up after 10 minutes. A small workflow (`.github/workflows/pages-retry.yml`, **Retry failed website publish** under Actions) re-runs it automatically, up to two more times. If it still fails, open **ai → Actions → pages build and deployment**, pick the failed run and tap **Re-run jobs**.
 
 After a big update, run `mahjong_iphone_checklist.md` on a real iPhone.
+
+**What's new card:** the list of new features lives in `mahjong.html` (`NEWS`, near the game log code). Changing its `id` (a date) shows the card once more to every returning player, so update the list and the `id` together when adding features.
