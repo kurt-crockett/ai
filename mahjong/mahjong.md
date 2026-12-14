@@ -13,6 +13,15 @@
 ### TinyURL (FREE)
 - https://tinyurl.com
 
+## Flyer and QR code
+- **QR code:** `Mahjong Hand Finder QR code.png` (in the MahjongHandFinder project folder on the Mac) opens https://kurt-crockett.github.io/ai/mahjong/
+- **Flyer:** `Mahjong Hand Finder Flyer.pdf` (same folder), a two-sided Letter flyer for the mahjong group.
+  - **Front:** "Find your best hand. Fast.", an app screenshot, How it works (tap in your tiles, see your best hands, pick one and play), the QR code and "Ask the Mahjong Guru for the password."
+  - **Back:** 12 reasons players love it (decide faster, great for learning, easy to use anywhere, built for your group), plus a practice-tool note and an official-card note.
+- **Edit the flyer:** https://claude.ai/artifact/T6cCXkQEerWWPVScQV3wgR (Claude design canvas, private to Kurt). Export a new PDF from there after changes.
+- **Printing:** two-sided, flip on long edge. Use color on heavier paper or cardstock so the QR code scans easily.
+- The flyer leaves out the card year so it stays current. If the app's link ever changes, make a new QR code and update the flyer.
+
 # Mahjong Hand Finder – Features
 
 ## Entering tiles
