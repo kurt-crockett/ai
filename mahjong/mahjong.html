@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-build" content="20261213-2024">
+<meta name="app-build" content="20261213-2033">
 <meta name="theme-color" content="#0f5a3c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -140,7 +140,8 @@ body.big .pass .t b{font-size:clamp(22px,6.4vw,30px)}body.big .pass .t i{font-si
 .leg{font-size:13px;color:var(--mut);margin:0 0 12px}
 .none{color:var(--mut)}
 .news{background:var(--card);border:2px solid #e8be46;border-radius:14px;padding:12px 14px;margin:14px 0 16px;box-shadow:0 6px 16px -10px #0006}
-.news h3{margin:0 0 2px;font-size:18px}.news .nd{color:var(--mut);font-size:13px;margin:0 0 6px}
+.news h3{margin:0;font-size:18px}.news .ntop{display:flex;justify-content:space-between;align-items:center}.news .cx{min-height:36px;min-width:36px;border:0;background:transparent;font-size:18px;color:var(--mut);padding:0}
+.news h4{margin:10px 0 0;font-size:15px;color:#0f5a3c}.news .nd{color:var(--mut);font-size:13px;margin:0 0 6px}
 .news ul{margin:6px 0 10px;padding-left:20px;line-height:1.4;font-size:15px}.news li{margin-bottom:5px}.news .off{color:var(--mut);font-size:13px;white-space:nowrap}
 .news .cbar{margin:0}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
@@ -799,21 +800,42 @@ function drawLog(){const l=getLog(),pts=l.reduce((a,x)=>a+(x.pts||0),0);$('logsu
   $('logundo').onclick=()=>{const k=getLog();k.pop();store.set('mj.log',JSON.stringify(k));drawLog()};
   $('logclear').onclick=()=>{if(!logArm){logArm=true;$('logclear').textContent='Tap again to clear all wins';return}logArm=false;store.set('mj.log','[]');drawLog()}}
 /* ---------- What's new: shown once after an update (not on a first visit) ---------- */
-const NEWS={id:'2026-12-13',date:'December 13, 2026',items:[
-  ['pass3','<b>Best 3 to pass</b> for the Charleston. Tap a suggested tile to take it off your rack.'],
-  ['dead','<b>Dead tiles</b>: mark discards, and hands that can\'t be made are marked Dead. The <b>call helper</b> says whether to call a discard.'],
-  ['jx','<b>Their jokers</b>: tells you when you can swap a tile for a joker on another rack.'],
-  ['pin','<b>Pin</b> keeps your target hand at the top.'],
-  ['share','<b>Share hand</b> sends a link to your rack.'],
-  ['log','<b>Game log</b>: tap <i>I won with this hand</i> to keep track of your wins.'],
-  ['','<b>Settings</b> (the gear): choose <i>Simple</i> or <i>Everything</i>, or pick features one by one. Bigger tiles are there too.'],
-  ['','Scrolled down? <b>Pull the bar under the rack</b> to see the title and gear.'],
-  ['','<b>Works without internet</b> once you\'ve opened it.']]};
+const NEWS={id:'2026-12-13-all',date:'December 13, 2026',intro:'Everything MJ Finder can do:',groups:[
+  ['Entering tiles',[
+    ['','<b>Tap tiles</b> to add them to your rack; tap a rack tile to take it back. <b>Undo</b> and <b>Clear</b> are under the rack.'],
+    ['dead','<b>Dead tiles</b> switch: mark tiles other players discard or expose.'],
+    ['jx','<b>Their jokers</b> switch: mark the tile each exposed joker stands for.'],
+    ['','<b>New game</b> clears everything in one tap; Undo brings the game back.'],
+    ['deal','<b>Deal a practice hand</b>: 14 random tiles for practice.'],
+    ['share','<b>Share hand</b>: send a link to your rack by Messages or email.']]],
+  ['Best hands',[
+    ['','Every hand on the card, <b>ranked by how close you are</b>: <i>N away</i> or <i>Mahjong!</i>'],
+    ['chance','Hands that need tiles that are <b>nearly gone</b> rank lower.'],
+    ['dead','<b>Dead</b>: a hand that can no longer be made moves to the bottom.'],
+    ['need','<b>Still need</b> lists the exact tiles each hand is missing.'],
+    ['pin','<b>Pin</b> keeps your target hand at the top.'],
+    ['conc','<b>Hide concealed (C) hands</b> after you\'ve exposed tiles.'],
+    ['','<b>View</b> shows the whole card with your top 3 hands highlighted.'],
+    ['','<b>Card</b> menu to switch cards when there is more than one (for example 2026 and 2027).']]],
+  ['Helpers',[
+    ['pass3','<b>Best 3 to pass</b> for the Charleston. Tap a tile to take it off your rack.'],
+    ['safe','<b>Safe to pass or discard</b>: tiles none of your top hands use.'],
+    ['call','<b>Call helper</b>: says whether to call the last discard, and why.'],
+    ['jx','<b>Joker swap</b>: tells you when you can trade a tile for a joker on another rack.'],
+    ['log','<b>Game log</b>: tap <i>I won with this hand</i> to track wins, points and the hands you make most.']]],
+  ['Settings and more',[
+    ['','<b>Settings</b> (the gear): <i>Simple</i>, <i>Everything</i>, or features one by one. <b>Bigger tiles</b> are there too.'],
+    ['','Scrolled down? <b>Pull the bar under the rack</b> to see the title and gear.'],
+    ['','<b>Works without internet</b> once opened, and <b>updates itself</b> when a new version or card is published.'],
+    ['','Works with <b>VoiceOver</b>: tiles are read by name.'],
+    ['guru','<b>Mahjong Guru</b>: double-tap the Guru on the lock screen.']]]]};
 const firstVisit=!store.get('mj.lastfile')&&!store.get('mj.hand')&&!store.get('mj.seennews');
 if(firstVisit)store.set('mj.seennews',NEWS.id);
 function showNews(force){if(!force&&store.get('mj.seennews')===NEWS.id){$('news').hidden=true;return}
-  $('news').innerHTML=`<h3 id="newstitle">What's new</h3><p class="nd">${NEWS.date}</p><ul>${NEWS.items.map(([k,t])=>`<li>${t}${k&&!F[k]?' <span class="off">(turn on in Settings)</span>':''}</li>`).join('')}</ul><div class="cbar"><button type="button" id="newsok" class="primary">Got it</button></div>`;
-  $('news').hidden=false;$('newsok').onclick=()=>{store.set('mj.seennews',NEWS.id);$('news').hidden=true}}
+  $('news').innerHTML=`<div class="ntop"><h3 id="newstitle">What's new</h3><button type="button" class="cx" id="newsx" aria-label="Close What's new">✕</button></div><p class="nd">${NEWS.date} · ${NEWS.intro}</p>`
+    +NEWS.groups.map(([g,items])=>`<h4>${g}</h4><ul>${items.map(([k,t])=>`<li>${t}${k&&!F[k]?' <span class="off">(turn on in Settings)</span>':''}</li>`).join('')}</ul>`).join('')
+    +`<div class="cbar"><button type="button" id="newsok" class="primary">Got it</button></div>`;
+  $('news').hidden=false;const done=()=>{store.set('mj.seennews',NEWS.id);$('news').hidden=true};$('newsok').onclick=done;$('newsx').onclick=done}
 function tname(t){return /^\d[BCD]$/.test(t)?t[0]+' '+SN[t[1]]:HON[t][1]}
 
 /* ---------- card editor ---------- */

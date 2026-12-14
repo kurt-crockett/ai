@@ -86,7 +86,7 @@ await test("What's new: not on a first visit; shown once to returning players; S
   await page.evaluate(() => localStorage.setItem('mj.seennews', 'old'));
   await page.reload(); await page.waitForTimeout(800);
   ok(await page.isVisible('#news'), 'not shown after an update');
-  ok((await page.locator('#news li').count()) >= 5, 'too few items');
+  ok((await page.locator('#news li').count()) >= 20, 'too few items');
   await page.click('#newsok');
   ok(await page.isHidden('#news'), 'Got it did not close it');
   await page.reload(); await page.waitForTimeout(800);
