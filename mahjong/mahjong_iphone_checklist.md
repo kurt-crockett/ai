@@ -6,48 +6,48 @@ Open MJ Finder from the **Home Screen icon** (not from Safari) unless a step say
 
 ## 1. Opening
 
-- [ ] The title **Mahjong Hand Finder** sits clearly below the time and battery icons, with space between them.
-- [ ] If the card is locked: the **This App is Locked** screen shows the Mahjong Guru.
+- [X] The title **Mahjong Hand Finder** sits clearly below the time and battery icons, with space between them.
+- [X] If the card is locked: the **This App is Locked** screen shows the Mahjong Guru.
 
 ## 2. Guru sound
 
 The sound only plays where the Guru shows: on the lock screen. To see it, swipe MJ Finder away in the app switcher and open it again.
 
-- [ ] Turn the volume up and the **Ring/Silent switch** (or Action button) to ring.
-- [ ] Double-tap the Guru. You hear **"Let's play… Maaahhh-jooong!"** and the Guru wiggles.
-- [ ] A single tap does nothing.
+- [X] Turn the volume up and the **Ring/Silent switch** (or Action button) to ring.
+- [X] Double-tap the Guru. You hear **"Let's play… Maaahhh-jooong!"** and the Guru wiggles.
+- [X] A single tap does nothing.
 
 ## 3. Tiles and suggestions
 
-- [ ] Tap **Deal a practice hand**. 14 tiles appear on the rack.
-- [ ] Under **Best 3 to pass**, the tiles are the **same size as the rack tiles**.
-- [ ] Tap one of them. It disappears from the rack. **Undo** brings it back.
+- [X] Tap **Deal a practice hand**. 14 tiles appear on the rack.
+- [X] Under **Best 3 to pass**, the tiles are the **same size as the rack tiles**.
+- [X] Tap one of them. It disappears from the rack. **Undo** brings it back.
 
 ## 4. Pull-down bar
 
-- [ ] Scroll down until the title is gone. A small handle shows under **Undo / Clear**.
-- [ ] Pull it down. The title and gear appear above the rack, and the page **doesn't jump**.
-- [ ] Push it up (or tap it). They tuck away.
+- [X] Scroll down until the title is gone. A small handle shows under **Undo / Clear**.
+- [X] Pull it down. The title and gear appear above the rack, and the page **doesn't jump**.
+- [X] Push it up (or tap it). They tuck away.
 
 ## 5. Settings and admin
 
-- [ ] Tap the **gear** once. Settings opens after a moment, with tabs **Display, Charleston, During play, Extras**.
-- [ ] Tap **Simple**, close Settings: the Dead tiles / Their jokers switch and the pass box are gone. Turn **Everything** back on.
-- [ ] Tap the **title 5 times** quickly. The admin password box appears. (Cancel it.)
+- [X] Tap the **gear** once. Settings opens after a moment, with tabs **Display, Charleston, During play, Extras**.
+- [X] Tap **Simple**, close Settings: the Dead tiles / Their jokers switch and the pass box are gone. Turn **Everything** back on.
+- [X] Tap the **title 5 times** quickly. The admin password box appears. (Cancel it.)
 
 ## 6. Share hand
 
-- [ ] With tiles on the rack, tap **Share hand**. The iPhone share sheet opens.
-- [ ] Send it to yourself in Messages and tap the link. The app opens with the same tiles. **Undo** brings back the tiles you had.
+- [X] With tiles on the rack, tap **Share hand**. The iPhone share sheet opens.
+- [X] Send it to yourself in Messages and tap the link. The app opens with the same tiles. **Undo** brings back the tiles you had.
 
 ## 7. Without internet
 
-- [ ] Turn on **Airplane Mode**, swipe MJ Finder away, and open it again. It opens and your rack is still there.
-- [ ] Turn Airplane Mode off.
+- [X] Turn on **Airplane Mode**, swipe MJ Finder away, and open it again. It opens and your rack is still there.
+- [X] Turn Airplane Mode off.
 
 ## 8. VoiceOver (optional)
 
-- [ ] Turn on VoiceOver (**Settings → Accessibility → VoiceOver**, or triple-click the side button if you set that shortcut).
-- [ ] Touch a tile on the rack. You hear something like **"Remove 2 Bam from your rack"**.
-- [ ] Add a tile. You hear the count, like **"13 of 14 tiles"**, and soon after the best hand, like **"Best hand: Year, 2 away"**.
-- [ ] Turn VoiceOver off (same way).
+- [X] Turn on VoiceOver (**Settings → Accessibility → VoiceOver**, or triple-click the side button if you set that shortcut).
+- [X] Touch a tile on the rack. You hear something like **"Remove 2 Bam from your rack"**.
+- [X] Add a tile. You hear the count, like **"13 of 14 tiles"**, and soon after the best hand, like **"Best hand: Year, 2 away"**.
+- [X] Turn VoiceOver off (same way).
