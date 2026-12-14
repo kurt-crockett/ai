@@ -50,7 +50,7 @@
     .eyebrow { color: var(--red); font-size: .78rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; }
     h1 { margin: 12px 0 16px; color: var(--navy); font-size: clamp(2.4rem, 5vw, 4.2rem); line-height: .98; letter-spacing: -.045em; }
     .intro { max-width: 38ch; color: var(--muted); font-size: 1.08rem; line-height: 1.65; }
-    .sports { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 34px; }
+    .sports { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 18px; }
     .sport {
       position: relative;
       min-height: 178px;
@@ -69,8 +69,12 @@
     .sport-icon { position: absolute; top: 20px; right: 20px; width: 88px; height: 88px; }
     .sport .number { color: var(--red); font-size: .78rem; font-weight: 800; letter-spacing: .12em; }
     .sport strong { font-size: 1.5rem; }
+    .sport .app { align-self: flex-start; margin: 6px 0 14px; padding: 4px 11px; border-radius: 999px; background: #fdecef; color: var(--red); font-style: normal; font-size: .74rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
     .sport span:last-child { color: var(--muted); font-size: .92rem; }
-    .soon-head { margin: 56px 0 0; }
+    .group-head { margin: 52px 0 0; }
+    .sports.two { grid-template-columns: repeat(2, 1fr); }
+    .sports .soon-card { justify-content: center; }
+    .sports .soon-card svg { width: 76px; height: 76px; }
     .soon { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-top: 18px; }
     .soon-card { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 22px 12px 18px; border: 1px dashed #cfd9e3; border-radius: 16px; background: rgba(255,255,255,.6); text-align: center; color: var(--navy); }
     .soon-card svg { width: 56px; height: 56px; }
@@ -85,6 +89,7 @@
       .sport { min-height: 140px; }
       .sport-icon { width: 68px; height: 68px; }
       .soon { grid-template-columns: repeat(2, 1fr); }
+      .sports.two, .sports.games { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -102,27 +107,33 @@
         <p class="intro">A home for the sports and games you love. Choose a page below to get started.</p>
       </div>
     </section>
-    <nav class="sports" aria-label="Sports and games">
+    <div class="eyebrow group-head">Sports</div>
+    <nav class="sports two" aria-label="Sports">
       <a class="sport" href="https://centerlinesports.app/hockey/">
         <svg class="sport-icon" viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="14" width="54" height="36" rx="14" fill="#fff" stroke="#0b1f3a" stroke-width="3"/><path d="M22 15.5 V48.5 M42 15.5 V48.5" stroke="#4fa8d8" stroke-width="2.5"/><circle cx="32" cy="32" r="7" fill="none" stroke="#4fa8d8" stroke-width="1.5"/><path d="M32 15.5 V48.5" stroke="#c8102e" stroke-width="3"/><circle cx="32" cy="32" r="2" fill="#c8102e"/></svg>
-        <span class="number">01 / ON THE ICE</span><strong>Hockey</strong><span>News, teams, and the rink.</span>
+        <span class="number">01 / ON THE ICE</span><strong>Hockey</strong><em class="app">Practice Planner</em><span>Draw, save, and animate drills on the rink.</span>
       </a>
       <a class="sport" href="https://centerlinesports.app/soccer/">
         <svg class="sport-icon" viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="12" width="54" height="40" rx="3" fill="#fff" stroke="#0b1f3a" stroke-width="2.5"/><g stroke="#0b1f3a" stroke-width="1.6" fill="none"><path d="M32 12 V52"/><circle cx="32" cy="32" r="7"/><rect x="5" y="22" width="9" height="20"/><rect x="50" y="22" width="9" height="20"/></g><path d="M5 28 V36 M59 28 V36" stroke="#4fa8d8" stroke-width="4"/><circle cx="32" cy="32" r="2.2" fill="#c8102e"/></svg>
-        <span class="number">02 / ON THE PITCH</span><strong>Soccer</strong><span>Matches, clubs, and the game.</span>
-      </a>
-      <a class="sport" href="https://centerlinesports.app/mahjong/">
-        <svg class="sport-icon" viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="5" width="36" height="54" rx="6" fill="#f9f6ee" stroke="#0b1f3a" stroke-width="3"/><g stroke="#c8102e" stroke-width="3.5" fill="none"><rect x="21" y="23" width="22" height="14" rx="1"/><path d="M32 14 V50"/></g></svg>
-        <span class="number">03 / AT THE TABLE</span><strong>Mahjong</strong><span>Tiles, tables, and community.</span>
+        <span class="number">02 / ON THE PITCH</span><strong>Soccer</strong><em class="app">Practice Planner</em><span>Draw, save, and animate drills on the pitch.</span>
       </a>
     </nav>
-    <div class="eyebrow soon-head">More on the way</div>
-    <section class="soon" aria-label="Coming soon">
+    <section class="soon" aria-label="Sports coming soon">
       <div class="soon-card"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-35 32 32)"><ellipse cx="32" cy="32" rx="25" ry="14" fill="#fff" stroke="#0b1f3a" stroke-width="3"/><path d="M12 24 Q10 32 12 40 M52 24 Q54 32 52 40" stroke="#4fa8d8" stroke-width="2.5" fill="none"/><path d="M24 32 H40" stroke="#c8102e" stroke-width="2.5" stroke-linecap="round"/><path d="M26 28.5 V35.5 M30 28.5 V35.5 M34 28.5 V35.5 M38 28.5 V35.5" stroke="#c8102e" stroke-width="2" stroke-linecap="round"/></g></svg><strong>Football</strong><span class="tag">Coming soon</span></div>
       <div class="soon-card"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="23" fill="#fff" stroke="#0b1f3a" stroke-width="3"/><path d="M19 13 Q28 32 19 51 M45 13 Q36 32 45 51" stroke="#c8102e" stroke-width="2" fill="none"/><path d="M19 13 Q28 32 19 51 M45 13 Q36 32 45 51" stroke="#c8102e" stroke-width="6" fill="none" stroke-dasharray="1.5 4"/></svg><strong>Baseball</strong><span class="tag">Coming soon</span></div>
       <div class="soon-card"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="23" fill="#fff" stroke="#0b1f3a" stroke-width="3"/><g stroke="#4fa8d8" stroke-width="2.5" fill="none"><path d="M32 9 V55 M9 32 H55"/><path d="M15 16 Q27 32 15 48 M49 16 Q37 32 49 48"/></g><circle cx="32" cy="32" r="2.5" fill="#c8102e"/></svg><strong>Basketball</strong><span class="tag">Coming soon</span></div>
       <div class="soon-card"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M13 55 L38 24" stroke="#0b1f3a" stroke-width="4" stroke-linecap="round"/><path d="M38 24 Q31 9 44 6 Q58 4 57 17 Q55 27 38 24Z" fill="#fff" stroke="#0b1f3a" stroke-width="2.5" stroke-linejoin="round"/><g stroke="#4fa8d8" stroke-width="1.3"><path d="M41 10 L51 22 M45 7 L54 18 M38 15 L56 12 M38 20 L55 19"/></g><circle cx="47" cy="15" r="4.5" fill="#c8102e"/><path d="M16 51 L20 46" stroke="#c8102e" stroke-width="5"/></svg><strong>Lacrosse</strong><span class="tag">Coming soon</span></div>
       <div class="soon-card"><svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="51" rx="25" ry="7" fill="#eef6fb" stroke="#4fa8d8" stroke-width="2"/><ellipse cx="30" cy="51" rx="4" ry="1.6" fill="#0b1f3a"/><path d="M30 51 V9" stroke="#0b1f3a" stroke-width="2.5" stroke-linecap="round"/><path d="M31 10 L50 16 L31 22Z" fill="#c8102e"/><circle cx="45" cy="47" r="3.5" fill="#fff" stroke="#0b1f3a" stroke-width="1.8"/></svg><strong>Golf</strong><span class="tag">Coming soon</span></div>
+    </section>
+    <div class="eyebrow group-head">Table games</div>
+    <nav class="sports games" aria-label="Table games">
+      <a class="sport" href="https://centerlinesports.app/mahjong/">
+        <svg class="sport-icon" viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="5" width="36" height="54" rx="6" fill="#f9f6ee" stroke="#0b1f3a" stroke-width="3"/><g stroke="#c8102e" stroke-width="3.5" fill="none"><rect x="21" y="23" width="22" height="14" rx="1"/><path d="M32 14 V50"/></g></svg>
+        <span class="number">03 / AT THE TABLE</span><strong>Mahjong</strong><em class="app">Hand Finder</em><span>Tap in your tiles and see which hands fit.</span>
+      </a>
+      <div class="soon-card"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-14 24 33)"><rect x="12" y="16" width="24" height="34" rx="3.5" fill="#fff" stroke="#0b1f3a" stroke-width="2.5"/><text x="17" y="27" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#0b1f3a">Q</text><text x="24" y="42" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#0b1f3a">&#9824;</text></g><g transform="rotate(12 40 31)"><rect x="28" y="14" width="24" height="34" rx="3.5" fill="#fff" stroke="#0b1f3a" stroke-width="2.5"/><text x="33" y="25" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#c8102e">J</text><text x="40" y="40" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#c8102e">&#9830;</text></g></svg><strong>Pinochle</strong><span class="tag">Coming soon</span></div>
+      <div class="soon-card"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-20 20 35)"><rect x="8" y="18" width="24" height="34" rx="3.5" fill="#fff" stroke="#0b1f3a" stroke-width="2.5"/><text x="13" y="29" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#0b1f3a">9</text><text x="20" y="44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#0b1f3a">&#9827;</text></g><g transform="rotate(0 32 30)"><rect x="20" y="13" width="24" height="34" rx="3.5" fill="#fff" stroke="#0b1f3a" stroke-width="2.5"/><text x="25" y="24" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#0b1f3a">A</text><text x="32" y="39" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#0b1f3a">&#9824;</text></g><g transform="rotate(18 44 33)"><rect x="32" y="16" width="24" height="34" rx="3.5" fill="#fff" stroke="#0b1f3a" stroke-width="2.5"/><text x="37" y="27" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#c8102e">J</text><text x="44" y="42" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#c8102e">&#9829;</text></g></svg><strong>Euchre</strong><span class="tag">Coming soon</span></div>
+    </nav>
     </section>
   </main>
   <footer>© <span id="year">2026</span> Center Line Sports · <a href="https://centerlinesports.app/" style="color:inherit">centerlinesports.app</a></footer>
