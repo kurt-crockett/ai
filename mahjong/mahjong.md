@@ -14,7 +14,7 @@
 - https://tinyurl.com
 
 ## Flyer and QR code
-<img width="820" height="820" alt="image" src="https://github.com/user-attachments/assets/c0dbadc0-07e0-495d-9960-da46109b883e" />
+<img width="128" height="128" alt="image" src="https://github.com/user-attachments/assets/c0dbadc0-07e0-495d-9960-da46109b883e" />
 
 - **QR code:** `Mahjong Hand Finder QR code.png` (in the MahjongHandFinder project folder on the Mac) opens https://kurt-crockett.github.io/ai/mahjong/
 - **Flyer:** `Mahjong Hand Finder Flyer.pdf` (same folder), a two-sided Letter flyer for the mahjong group.
