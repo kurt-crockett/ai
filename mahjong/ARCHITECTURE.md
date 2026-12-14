@@ -273,71 +273,64 @@ sequenceDiagram
 
 ### 7.5 End to end: from an edit to players' phones (swim lanes)
 
-One lane per actor. Solid arrows are steps; dotted arrows are waits or "next time".
+One lane per actor, shaded by who owns it. Read top to bottom; numbers mark the order of steps. Boxes show choices (*alt*), steps that run at the same time (*par*) and steps that only happen sometimes (*opt*).
 
 ```mermaid
-flowchart TB
-  subgraph ADMIN["Admin"]
-    direction LR
-    A1["Edit hands<br/>(Builder or Hands tab)"]
-    A2["Publish tab: type the card password,<br/>tap Publish to GitHub"]
-    A3["Read the change list,<br/>tap Confirm publish"]
-    A4["See: Published, old file<br/>saved as a backup"]
-    A1 --> A2
+sequenceDiagram
+  autonumber
+  box rgba(232,190,70,0.18) Admin
+    actor Admin
   end
-  subgraph APP["App on the admin's device"]
-    direction LR
-    B1["Read the current card and its sha<br/>(GitHub API)"]
-    B2{"Password opens<br/>the current card?"}
-    B2N["Ask to type the NEW<br/>password again"]
-    B3["List what changed<br/>(added, removed, moved)"]
-    B4["Save the old file to backups/"]
-    B5["Lock the new card<br/>(AES-256-GCM)"]
-    B6["Upload the card<br/>(PUT with sha)"]
-    B7["Delete backups beyond<br/>the newest 20"]
-    B1 --> B2
-    B2 -- "yes" --> B3
-    B2 -- "no" --> B2N
-    B4 --> B5 --> B6 --> B7
+  box rgba(15,90,60,0.16) Admin's device
+    participant App as MJ Finder (admin)
   end
-  subgraph GH["GitHub"]
-    direction LR
-    G1["New commit in<br/>kurt-crockett/ai"]
-    G2["Mahjong smoke tests<br/>(Chromium + WebKit)"]
-    G3["pages build and deployment<br/>(about 1 to 5 minutes)"]
-    G4{"Publish<br/>succeeded?"}
-    G5["Retry workflow re-runs it<br/>(up to 2 more times)"]
-    G6["Website serves the new card"]
-    G1 --> G2
-    G1 --> G3 --> G4
-    G4 -- "no" --> G5 --> G3
-    G4 -- "yes" --> G6
+  box rgba(47,79,208,0.14) GitHub
+    participant API as REST API
+    participant Repo as Repo + Actions
+    participant Pages as GitHub Pages
   end
-  subgraph PLAYERS["Players' phones"]
-    direction LR
-    P1["Open MJ Finder"]
-    P2["Fetch the card file<br/>(no-store)"]
-    P3{"Different from<br/>the saved copy?"}
-    P4["Use the saved copy"]
-    P5["Ask for the card password<br/>(once per session)"]
-    P6["Show the new hands"]
-    P1 --> P2 --> P3
-    P3 -- "no" --> P4
-    P3 -- "yes" --> P5 --> P6
+  box rgba(124,58,237,0.14) Players
+    participant Phone as Players' phones
   end
-  A2 --> B1
-  B3 --> A3
-  B2N --> A2
-  A3 --> B4
-  B7 --> A4
-  B6 --> G1
-  G6 -. "next time a player opens the app" .-> P2
+  Admin->>App: Edit hands (Builder or Hands tab)
+  Admin->>App: Publish tab: card password, Publish to GitHub
+  App->>API: Read the current card and its sha
+  API-->>App: Card + sha
+  alt password does not open the current card
+    App-->>Admin: Type the NEW password again
+  else password matches
+    App-->>Admin: List of changes (added, removed, moved)
+  end
+  Admin->>App: Confirm publish
+  App->>API: Save the old file to backups/
+  App->>App: Lock the new card (AES-256-GCM)
+  App->>API: Upload the card (PUT with sha)
+  App->>API: Delete backups beyond the newest 20
+  App-->>Admin: Published, old file saved as a backup
+  API->>Repo: New commit
+  par checks
+    Repo->>Repo: Mahjong smoke tests (Chromium + WebKit)
+  and website
+    Repo->>Pages: pages build and deployment (1 to 5 min)
+    opt the publish stalls and fails
+      Repo->>Pages: Retry workflow re-runs it (up to 2 more times)
+    end
+  end
+  Note over Phone: Later: a player opens MJ Finder
+  Phone->>Pages: Fetch the card file (no-store)
+  Pages-->>Phone: Card file
+  alt same as the saved copy
+    Phone->>Phone: Use the saved copy
+  else a new card
+    Phone->>Phone: Ask for the card password (once per session)
+    Phone->>Phone: Show the new hands
+  end
 ```
 
 **What the lanes show**
 
-- **Who waits on whom:** the admin is done within seconds (A4). Players see the change only after GitHub finishes publishing the website (G6), usually 1 to 5 minutes later, and only the next time they open the app.
-- **Where it can stop:** a wrong card password (B2) stops before anything is uploaded. A stalled website publish (G4) is retried automatically (G5). A failed smoke test (G2) does not block the publish, but shows a red ✗ under Actions.
+- **Who waits on whom:** the admin is done within seconds (the "Published" message). Players see the change only after GitHub finishes publishing the website, usually 1 to 5 minutes later, and only the next time they open the app.
+- **Where it can stop:** a wrong card password stops before anything is uploaded. A stalled website publish is retried automatically. A failed smoke test does not block the publish, but shows a red ✗ under Actions.
 - **What players do:** nothing, unless the card file changed, in which case they type the card password once.
 
 ---
