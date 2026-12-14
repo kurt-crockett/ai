@@ -8,6 +8,7 @@
 - **Feature guide and pattern format:** [mahjong.md](mahjong.md)
 - **Editing, publishing and backing up the card (admin):** [mahjong_updating_hands.md](mahjong_updating_hands.md)
 - **2-minute iPhone check after big updates:** [mahjong_iphone_checklist.md](mahjong_iphone_checklist.md)
+- **Technical architecture (how it's built):** [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ## Features
 
@@ -80,6 +81,7 @@ Open the app link in Safari, tap **Share → Add to Home Screen**. It appears as
 | `mahjong_icon.png`, `mahjong_guru_*`, `mahjong_guru_voice.mp3` | Icon, Mahjong Guru pictures and sound |
 | `tests/` | Automatic checks (see below) |
 | `mahjong.md`, `mahjong_updating_hands.md`, `mahjong_iphone_checklist.md` | Guides |
+| `ARCHITECTURE.md` | Technical architecture: data formats, reading and writing the card, ranking engine, offline, tests |
 
 ## Tests
 
