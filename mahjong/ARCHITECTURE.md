@@ -271,6 +271,75 @@ sequenceDiagram
 - Saved only in that device's `localStorage` (`mj.ghtoken`), never in any published file.
 - Sent as `Authorization: Bearer` to `api.github.com` only. **Forget token on this device** removes it.
 
+### 7.5 End to end: from an edit to players' phones (swim lanes)
+
+One lane per actor. Solid arrows are steps; dotted arrows are waits or "next time".
+
+```mermaid
+flowchart LR
+  subgraph ADMIN["Admin"]
+    direction TB
+    A1["Edit hands<br/>(Builder or Hands tab)"]
+    A2["Publish tab: type the card password,<br/>tap Publish to GitHub"]
+    A3["Read the change list,<br/>tap Confirm publish"]
+    A4["See: Published, old file<br/>saved as a backup"]
+    A1 --> A2
+  end
+  subgraph APP["App on the admin's device"]
+    direction TB
+    B1["Read the current card and its sha<br/>(GitHub API)"]
+    B2{"Password opens<br/>the current card?"}
+    B2N["Ask to type the NEW<br/>password again"]
+    B3["List what changed<br/>(added, removed, moved)"]
+    B4["Save the old file to backups/"]
+    B5["Lock the new card<br/>(AES-256-GCM)"]
+    B6["Upload the card<br/>(PUT with sha)"]
+    B7["Delete backups beyond<br/>the newest 20"]
+    B1 --> B2
+    B2 -- "yes" --> B3
+    B2 -- "no" --> B2N
+    B4 --> B5 --> B6 --> B7
+  end
+  subgraph GH["GitHub"]
+    direction TB
+    G1["New commit in<br/>kurt-crockett/ai"]
+    G2["Mahjong smoke tests<br/>(Chromium + WebKit)"]
+    G3["pages build and deployment<br/>(about 1 to 5 minutes)"]
+    G4{"Publish<br/>succeeded?"}
+    G5["Retry workflow re-runs it<br/>(up to 2 more times)"]
+    G6["Website serves the new card"]
+    G1 --> G2
+    G1 --> G3 --> G4
+    G4 -- "no" --> G5 --> G3
+    G4 -- "yes" --> G6
+  end
+  subgraph PLAYERS["Players' phones"]
+    direction TB
+    P1["Open MJ Finder"]
+    P2["Fetch the card file<br/>(no-store)"]
+    P3{"Different from<br/>the saved copy?"}
+    P4["Use the saved copy"]
+    P5["Ask for the card password<br/>(once per session)"]
+    P6["Show the new hands"]
+    P1 --> P2 --> P3
+    P3 -- "no" --> P4
+    P3 -- "yes" --> P5 --> P6
+  end
+  A2 --> B1
+  B3 --> A3
+  B2N --> A2
+  A3 --> B4
+  B7 --> A4
+  B6 --> G1
+  G6 -. "next time a player opens the app" .-> P2
+```
+
+**What the lanes show**
+
+- **Who waits on whom:** the admin is done within seconds (A4). Players see the change only after GitHub finishes publishing the website (G6), usually 1 to 5 minutes later, and only the next time they open the app.
+- **Where it can stop:** a wrong card password (B2) stops before anything is uploaded. A stalled website publish (G4) is retried automatically (G5). A failed smoke test (G2) does not block the publish, but shows a red ✗ under Actions.
+- **What players do:** nothing, unless the card file changed, in which case they type the card password once.
+
 ---
 
 ## 8. Ranking engine
