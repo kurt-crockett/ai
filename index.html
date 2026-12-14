@@ -52,6 +52,7 @@
     .intro { max-width: 38ch; color: var(--muted); font-size: 1.08rem; line-height: 1.65; }
     .sports { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 34px; }
     .sport {
+      position: relative;
       min-height: 178px;
       display: flex;
       flex-direction: column;
@@ -65,6 +66,7 @@
       transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
     }
     .sport:hover, .sport:focus-visible { transform: translateY(-3px); border-color: var(--blue); box-shadow: 0 12px 28px rgba(11,31,58,.1); }
+    .sport-icon { position: absolute; top: 18px; right: 18px; width: 60px; height: 60px; }
     .sport .number { color: var(--red); font-size: .78rem; font-weight: 800; letter-spacing: .12em; }
     .sport strong { font-size: 1.5rem; }
     .sport span:last-child { color: var(--muted); font-size: .92rem; }
@@ -75,6 +77,7 @@
       .logo { width: min(100%, 430px); margin: 0 auto; }
       .sports { grid-template-columns: 1fr; }
       .sport { min-height: 140px; }
+      .sport-icon { width: 52px; height: 52px; }
     }
   </style>
 </head>
@@ -94,12 +97,15 @@
     </section>
     <nav class="sports" aria-label="Sports and games">
       <a class="sport" href="https://centerlinesports.app/hockey/">
+        <svg class="sport-icon" viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="14" width="54" height="36" rx="14" fill="#fff" stroke="#0b1f3a" stroke-width="3"/><path d="M22 15.5 V48.5 M42 15.5 V48.5" stroke="#4fa8d8" stroke-width="2.5"/><circle cx="32" cy="32" r="7" fill="none" stroke="#4fa8d8" stroke-width="1.5"/><path d="M32 15.5 V48.5" stroke="#c8102e" stroke-width="3"/><circle cx="32" cy="32" r="2" fill="#c8102e"/></svg>
         <span class="number">01 / ON THE ICE</span><strong>Hockey</strong><span>News, teams, and the rink.</span>
       </a>
       <a class="sport" href="https://centerlinesports.app/soccer/">
+        <svg class="sport-icon" viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="12" width="54" height="40" rx="3" fill="#0b1f3a"/><g stroke="#fff" stroke-width="1.6" fill="none"><rect x="8" y="15" width="48" height="34"/><path d="M32 15 V49"/><circle cx="32" cy="32" r="7"/><rect x="8" y="23" width="8" height="18"/><rect x="48" y="23" width="8" height="18"/></g><circle cx="32" cy="32" r="2.2" fill="#c8102e"/></svg>
         <span class="number">02 / ON THE PITCH</span><strong>Soccer</strong><span>Matches, clubs, and the game.</span>
       </a>
       <a class="sport" href="https://centerlinesports.app/mahjong/">
+        <svg class="sport-icon" viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="5" width="36" height="54" rx="6" fill="#f9f6ee" stroke="#0b1f3a" stroke-width="3"/><g stroke="#c8102e" stroke-width="3.5" fill="none"><rect x="21" y="23" width="22" height="14" rx="1"/><path d="M32 14 V50"/></g></svg>
         <span class="number">03 / AT THE TABLE</span><strong>Mahjong</strong><span>Tiles, tables, and community.</span>
       </a>
     </nav>
