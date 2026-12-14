@@ -276,9 +276,9 @@ sequenceDiagram
 One lane per actor. Solid arrows are steps; dotted arrows are waits or "next time".
 
 ```mermaid
-flowchart LR
+flowchart TB
   subgraph ADMIN["Admin"]
-    direction TB
+    direction LR
     A1["Edit hands<br/>(Builder or Hands tab)"]
     A2["Publish tab: type the card password,<br/>tap Publish to GitHub"]
     A3["Read the change list,<br/>tap Confirm publish"]
@@ -286,7 +286,7 @@ flowchart LR
     A1 --> A2
   end
   subgraph APP["App on the admin's device"]
-    direction TB
+    direction LR
     B1["Read the current card and its sha<br/>(GitHub API)"]
     B2{"Password opens<br/>the current card?"}
     B2N["Ask to type the NEW<br/>password again"]
@@ -301,7 +301,7 @@ flowchart LR
     B4 --> B5 --> B6 --> B7
   end
   subgraph GH["GitHub"]
-    direction TB
+    direction LR
     G1["New commit in<br/>kurt-crockett/ai"]
     G2["Mahjong smoke tests<br/>(Chromium + WebKit)"]
     G3["pages build and deployment<br/>(about 1 to 5 minutes)"]
@@ -314,7 +314,7 @@ flowchart LR
     G4 -- "yes" --> G6
   end
   subgraph PLAYERS["Players' phones"]
-    direction TB
+    direction LR
     P1["Open MJ Finder"]
     P2["Fetch the card file<br/>(no-store)"]
     P3{"Different from<br/>the saved copy?"}
