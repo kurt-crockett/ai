@@ -233,12 +233,12 @@
         <h2 id="contact-title">Questions or ideas?</h2>
         <p>Ask about the apps, report a problem, or suggest the next sport or game. We read everything.</p>
       </div>
-      <form class="contact-form" id="contact-form" action="https://formsubmit.co/35d89517e414d0e98bc4469242d8cc7d" method="POST" novalidate>
-        <input type="hidden" name="_subject" id="subject" value="[CLS General] New message from centerlinesports.app">
-        <input type="hidden" name="_template" value="table">
-        <input type="hidden" name="_captcha" value="false">
-        <input type="hidden" name="_next" value="https://centerlinesports.app/?sent=1#contact">
-        <div class="honey" aria-hidden="true"><label>Leave this empty <input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></div>
+      <form class="contact-form" id="contact-form" action="https://api.web3forms.com/submit" method="POST" novalidate>
+        <input type="hidden" name="access_key" value="a616cab1-9cc7-42c4-a488-7f4672434845">
+        <input type="hidden" name="subject" id="subject" value="[CLS General] New message from centerlinesports.app">
+        <input type="hidden" name="from_name" value="Center Line Sports website">
+        <input type="hidden" name="redirect" value="https://centerlinesports.app/?sent=1#contact">
+        <div class="honey" aria-hidden="true"><label>Leave this empty <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"></label></div>
         <label>Name<input name="name" autocomplete="name" placeholder="Your name" required></label>
         <label>Email<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
         <label>Topic<select name="topic" id="topic" required>
@@ -254,7 +254,7 @@
           <button class="send-btn" type="submit">Send message</button>
           <span class="form-status" id="form-status" role="status" aria-live="polite"></span>
         </div>
-        <p class="privacy-note">Any contact info you submit is used only to reply to you. It's never sold and never shared. Messages are delivered by our form service, FormSubmit.</p>
+        <p class="privacy-note">Any contact info you submit is used only to reply to you. It's never sold and never shared. Messages are delivered by our form service, Web3Forms.</p>
       </form>
     </section>
   </main>
@@ -300,21 +300,24 @@
           if (!ok) { var e = document.createElement("span"); e.className = "field-error"; e.textContent = f[1]; el.parentNode.appendChild(e); bad = bad || el; }
         });
         if (bad) { bad.focus(); return; }
-        if (form.querySelector('[name="_honey"]').value) { return; }
+        if (form.querySelector('[name="botcheck"]').checked) { return; }
         updateSubject();
         var btn = form.querySelector(".send-btn");
         btn.disabled = true; setStatus("Sending…", "");
-        fetch(form.action.replace("formsubmit.co/", "formsubmit.co/ajax/"), {
+        var ctl = window.AbortController ? new AbortController() : null;
+        var timer = ctl ? setTimeout(function () { ctl.abort(); }, 20000) : null;
+        fetch(form.action, {
           method: "POST",
           headers: { "Accept": "application/json" },
-          body: new FormData(form)
+          body: new FormData(form),
+          signal: ctl ? ctl.signal : undefined
         }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
           .then(function (res) {
-            if (res.ok && String(res.d.success) === "true") { form.reset(); notifySport = ""; updateSubject(); setStatus("Thanks! Your message was sent. We'll reply soon.", "ok"); }
+            if (res.ok && res.d && res.d.success === true) { form.reset(); notifySport = ""; updateSubject(); setStatus("Thanks! Your message was sent. We'll reply soon.", "ok"); }
             else { throw new Error(res.d && res.d.message || "failed"); }
           })
           .catch(function () { setStatus("Couldn't send just now. Please try again in a minute.", "error"); })
-          .then(function () { btn.disabled = false; });
+          .then(function () { if (timer) clearTimeout(timer); btn.disabled = false; });
       });
     })();
   </script>

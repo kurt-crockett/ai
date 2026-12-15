@@ -136,26 +136,29 @@ sequenceDiagram
 
 **Testing tip:** send the test from a *different* account than the Gmail it forwards to. Gmail often files a message you sent to yourself only under Sent, so the forwarding looks broken when it isn't. Check Spam the first time.
 
-### Contact form (FormSubmit)
+### Contact form (Web3Forms)
 
 The homepage contact panel is a form (Name, Email, Topic, Message) instead of a visible email address. **`hello@centerlinesports.app` doesn't appear anywhere in the site's code.**
 
 ```mermaid
 flowchart LR
-    F["Contact form<br/>centerlinesports.app/#contact"] -- "POST (AJAX)" --> FS["FormSubmit<br/>formsubmit.co/&lt;random string&gt;"]
-    FS -- "email" --> IM["ImprovMX<br/>hello@centerlinesports.app"]
+    F["Contact form<br/>centerlinesports.app/#contact"] -- "POST (fetch)" --> W["Web3Forms<br/>api.web3forms.com/submit"]
+    W -- "email" --> IM["ImprovMX<br/>hello@centerlinesports.app"]
     IM -- "forward" --> G["Owner's Gmail<br/>(filtered into labels)"]
 ```
 
 | Item | Detail |
 |---|---|
-| Service | [FormSubmit](https://formsubmit.co), free, no account |
-| Endpoint | `https://formsubmit.co/35d89517e414d0e98bc4469242d8cc7d`, a random string that stands in for the email address (issued after activation) |
-| Sending | The page's script posts to the `/ajax/` version of the endpoint, so visitors stay on the page and see "Thanks! Your message was sent." If the script can't run, the form posts normally and `_next` returns to `/?sent=1#contact`. |
-| Spam | reCAPTCHA off (`_captcha=false`); hidden honeypot field `_honey` |
-| Format | `_template=table`; replies go to the visitor's email |
+| Service | [Web3Forms](https://web3forms.com), free plan: 250 submissions per month |
+| Endpoint | `https://api.web3forms.com/submit` |
+| Access key | `a616cab1-9cc7-42c4-a488-7f4672434845`, in a hidden `access_key` field. The key is public by design: it only routes messages to the inbox it was created for and doesn't reveal the address. |
+| Sending | The page's script posts with `fetch`, so visitors stay on the page and see "Thanks! Your message was sent." It gives up after 20 seconds with "Couldn't send just now." If the script can't run, the form posts normally and `redirect` returns to `/?sent=1#contact`. |
+| Spam | Hidden honeypot checkbox `botcheck` |
+| Email | `subject` (set from the topic), `from_name` "Center Line Sports website"; replies go to the visitor's `email` |
 | Checks | Name, a valid email, a topic, and a message are required; errors appear under each field |
-| Privacy line | "Any contact info you submit is used only to reply to you. It's never sold and never shared. Messages are delivered by our form service, FormSubmit." |
+| Privacy line | "Any contact info you submit is used only to reply to you. It's never sold and never shared. Messages are delivered by our form service, Web3Forms." |
+
+**Why not FormSubmit:** FormSubmit was tried first, but its activation for the live domain kept timing out, and its replies took over a minute. Web3Forms needs no per-site activation: the key is emailed when you create it on web3forms.com.
 
 **Topic → subject tag** (for Gmail filters, e.g. Subject `"CLS Hockey"` → label Hockey):
 
@@ -168,8 +171,6 @@ flowchart LR
 | Website or something else | `[CLS General] New message from centerlinesports.app` |
 
 **Notify me:** tapping a coming-soon card scrolls to the form, picks the "Coming soon" topic, and fills in the message.
-
-**Activation (already done):** FormSubmit only accepts forms served from a web address (not a file opened from disk). The one-time activation was sent from a local server (`python3 -m http.server 8000`), confirmed by email, and FormSubmit then emailed the random string. If FormSubmit ever stops working, [Web3Forms](https://web3forms.com) is a drop-in alternative (public access key, 250 free submissions per month).
 
 ---
 
@@ -318,7 +319,7 @@ Each app is a static single-page web app. Details are in each folder's own READM
 | "This Connection Is Not Private" on some devices, while the Mac works | A stray GoDaddy A record or Forwarding sends some lookups to GoDaddy; no valid certificate | Keep only the four GitHub A records, turn off Forwarding, then fix HTTPS below |
 | Settings → Pages: "certificate has not yet been issued" | GitHub's DNS check failed | Fix DNS, wait 10–15 min, clear the custom domain and Save, re-enter `centerlinesports.app` and Save, wait for the green check, then tick **Enforce HTTPS** |
 | Email to `hello@` doesn't arrive | MX/SPF records wrong, an old MX record remains, or Gmail's self-send quirk | ImprovMX → **Check again**; test from a different account; check Spam |
-| Contact form says "Couldn't send just now" | FormSubmit is down or blocking the request | Try again later; check ImprovMX logs; consider Web3Forms |
+| Contact form says "Couldn't send just now" | Web3Forms is down, the monthly limit was reached, or the access key changed | Try again later; check the Web3Forms dashboard and email; check ImprovMX logs |
 | A change isn't showing | Publish still running or stalled, or the browser cache | Check the repo's Actions tab (the retry workflow re-runs a stalled publish); hard-refresh |
 | A Home Screen icon opens partway down the page | The icon saved an address with `#section`, or iOS resumed the last scroll position | Delete the icon, open the page at the top in Safari, then Add to Home Screen again |
 | New icon or link preview not showing | Browsers and messaging apps cache them | Usually clears within a day |
@@ -340,3 +341,4 @@ Each app is a static single-page web app. Details are in each folder's own READM
 | `centerlinesports.app` domain | GoDaddy annual renewal |
 | GitHub Pages hosting and HTTPS | Free |
 | ImprovMX forwarding | Free plan |
+| Web3Forms contact form | Free plan (250 submissions per month) |
