@@ -428,6 +428,9 @@ struct ContentView: View {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(statsText).font(.caption.monospacedDigit())
+                    if let d = partDetailsText {
+                        Text(d).font(.caption).foregroundColor(.secondary)
+                    }
                     ForEach(warnings, id: \.self) { w in
                         Text("⚠︎ " + w).font(.caption).foregroundColor(.orange)
                     }
@@ -459,6 +462,47 @@ struct ContentView: View {
             }
             .padding(10)
         }
+    }
+
+    /// Rough numbers: filament is 1.75 mm; time = layers (0.2 mm) x (4 s + 2 s per part) + volume / 8 mm³/s.
+    private func usageText(volumeCm3: Double, height: Double, parts: Int) -> String {
+        let mm3 = volumeCm3 * 1000
+        let metres = mm3 / 2.405 / 1000
+        let mins = ((height / 0.2) * (4 + 2 * Double(parts)) + mm3 / 8) / 60
+        let time = mins < 60
+            ? "\(Int(Swift.max(1, mins.rounded()))) min"
+            : "\(Int(mins / 60)) h \(Int(mins.truncatingRemainder(dividingBy: 60).rounded())) min"
+        return String(format: "%.1f g %@ · %.2f m filament · print time ≈ ", volumeCm3 * material.density, material.rawValue, metres) + time + " (rough, solid)"
+    }
+
+    private var partDetailsText: String? {
+        guard let mesh, let b = mesh.bounds else { return nil }
+        let c = config
+        var s: String
+        if c.kind == .washer {
+            s = String(format: "Washer %g mm", c.diameter)
+        } else {
+            s = String(format: "Ø%g × %g pitch · %@", c.diameter, c.pitch, c.leftHand ? "left-hand" : "right-hand")
+            if c.kind == .bolt {
+                s += String(format: " · %g mm long, thread %@", c.length, c.threadLength >= c.length ? "full" : String(format: "%g mm", c.threadLength))
+            }
+        }
+        s += String(format: " · nut clearance %.2f", c.clearance)
+        let dx = b.max.x - b.min.x, dy = b.max.y - b.min.y
+        let fits = (dx <= plateSettings.width && dy <= plateSettings.depth) || (dy <= plateSettings.width && dx <= plateSettings.depth)
+        s += " · " + usageText(volumeCm3: mesh.signedVolume / 1000, height: b.max.z - b.min.z, parts: c.splitBolt ? 4 : 1)
+        s += fits ? " · ✓ fits the plate" : " · ✗ too big for the plate"
+        return s
+    }
+
+    private var plateDetailsText: String? {
+        guard let pb = plateBuild, !pb.parts.isEmpty else { return nil }
+        var vol = 0.0, height = 0.0
+        for p in pb.parts {
+            vol += p.mesh.signedVolume / 1000
+            if let b = p.mesh.bounds { height = Swift.max(height, b.max.z - b.min.z) }
+        }
+        return usageText(volumeCm3: vol, height: height, parts: pb.parts.count) + (pb.fits ? " · ✓ everything fits" : " · ✗ not everything fits")
     }
 
     private var statsText: String {
@@ -611,6 +655,9 @@ struct ContentView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(String(format: "%d parts · plate %g × %g mm", plateCount, plateSettings.width, plateSettings.depth))
                         .font(.caption.monospacedDigit())
+                    if let d = plateDetailsText {
+                        Text(d).font(.caption).foregroundColor(.secondary)
+                    }
                     if let b = plateBuild, !b.fits {
                         Text("⚠︎ Not everything fits on the plate. Remove parts or enlarge the plate.")
                             .font(.caption)
