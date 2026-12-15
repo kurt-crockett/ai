@@ -1,0 +1,24 @@
+# BoltForge versions
+
+Current version: **4.2** (shown next to the name in the web app, and as the version of BoltForge.app in Finder > Get Info).
+"Mac" = the Swift app. "Web" = BoltForge.html / index.html. A dash means not in that app.
+
+| Version | Date | What it added | Mac | Web |
+|---|---|---|---|---|
+| 1.0 | Dec 2026 | Hex, socket cap and threaded rod bolts, hex and thin nuts, washers. Metric M2-M24, imperial #6 to 1/2", coarse or fine, custom size. Left-hand, partial thread, center hole. Live 3D preview, binary STL export | yes | yes |
+| 1.1 | Dec 2026 | Color picker, flat print mode (bolt lies on its side), Reset all, app icon, build script for the .app | yes | yes |
+| 2.0 | Dec 2026 | Heads: button, countersunk, pan, knurled thumb, wing, set screw. Drives: hex key, Torx, Phillips, slot, square. Nuts: square, flange, cap, wing, knurled, star knob. Round or square washers. Plate of up to 10 parts, 3MF export, JSON presets | yes | yes |
+| 2.1 | Dec 2026 | Split bolt: two lengthwise halves plus two dowel pins | yes | yes |
+| 3.0 | Dec 2026 | Web version: one self-contained HTML file, runs in any browser with no install | - | yes |
+| 3.1 | Dec 2026 | iPhone layout (responsive), "3D view" on/off button, bottom export bar | - | yes |
+| 4.0 | Dec 2026 | Fit and printability: nut clearance default 0.3 mm, material picker (PLA+, PLA, PETG, ABS/ASA, Resin), fit test strip, fit warnings, remembered clearance, smoother hex chamfers, wider nut thread lead-in | yes | yes |
+| 4.0 | Dec 2026 | Carriage bolt head, lock nut, smooth thread runout, tip taper, matching-nut preview on the bolt, favorites, home-screen icon | - | yes |
+| 4.1 | Dec 2026 | Trapezoidal (Acme-like) and square thread profiles, weight estimate, plate bill of materials, bolt + nut + washer quick set, favorites export and import, strength warnings, offline service worker for hosted use | - | yes |
+| 4.2 | Dec 2026 | Fit test strip widened to 7 nuts: 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45 mm | yes | yes |
+
+## Not built
+Eye bolt, click-to-measure, print-in-place, washer-faced hex head, standoffs and couplings, T-slot and square-head bolts, web worker, print-time estimate.
+
+## Known status
+- The Mac app's changes since 2.1 have not been compiled by the author (no Swift toolchain in the cloud). Build in Xcode and report errors.
+- Not yet checked on a real printer: the best nut clearance for a Bambu P1S with Sunlu PLA+ 2.0 (0.4 mm nozzle). Print the fit test strip and set the default.
