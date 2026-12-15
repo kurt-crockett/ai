@@ -186,6 +186,8 @@ To create each one: Gmail search bar → filter icon → put the text (with quot
 
 **Notify me:** each coming-soon card links to `/contact/?topic=Coming%20soon&sport=<Sport>`. The Contact page reads those values, picks the "Coming soon" topic, and fills in the message. This works without any script on the homepage. The page also accepts `?topic=Hockey` (or Soccer, Mahjong, General) to preselect a topic.
 
+**Contact list from Gmail:** [`tools/gmail-contact-list/`](tools/gmail-contact-list/) holds a Google Apps Script that searches Gmail for the `[CLS …]` form messages and builds a private Google Sheet of everyone who wrote (with a "Notify me" list per sport). The list itself lives only in Google Sheets. Never commit names or email addresses to this public repo.
+
 ---
 
 ## 5. Repository layout
@@ -219,6 +221,7 @@ To create each one: Gmail search bar → filter icon → put the text (with quot
 ├── centerlineice/        Center Line Ice brand files (logo, business card, letterhead)
 ├── spotify/              Song-clip player page
 ├── flag/                 Flag mounting ring design notes
+├── tools/gmail-contact-list/  Google Apps Script: build a private contact list from the form emails in Gmail
 └── .github/workflows/    hockey-, soccer-, mahjong-tests.yml; pages-retry.yml
 ```
 
