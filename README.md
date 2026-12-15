@@ -138,11 +138,11 @@ sequenceDiagram
 
 ### Contact form (Web3Forms)
 
-The homepage contact panel is a form (Name, Email, Topic, Message) instead of a visible email address. **`hello@centerlinesports.app` doesn't appear anywhere in the site's code.**
+The contact form lives on its own page, [`/contact/`](https://centerlinesports.app/contact/) (Name, Email, Topic, Message), instead of a visible email address. **`hello@centerlinesports.app` doesn't appear anywhere in the site's code.**
 
 ```mermaid
 flowchart LR
-    F["Contact form<br/>centerlinesports.app/#contact"] -- "POST (fetch)" --> W["Web3Forms<br/>api.web3forms.com/submit"]
+    F["Contact form<br/>centerlinesports.app/contact/"] -- "POST (fetch)" --> W["Web3Forms<br/>api.web3forms.com/submit"]
     W -- "email" --> IM["ImprovMX<br/>hello@centerlinesports.app"]
     IM -- "forward" --> G["Owner's Gmail<br/>(filtered into labels)"]
 ```
@@ -152,7 +152,7 @@ flowchart LR
 | Service | [Web3Forms](https://web3forms.com), free plan: 250 submissions per month |
 | Endpoint | `https://api.web3forms.com/submit` |
 | Access key | `a616cab1-9cc7-42c4-a488-7f4672434845`, in a hidden `access_key` field. The key is public by design: it only routes messages to the inbox it was created for and doesn't reveal the address. |
-| Sending | The page's script posts with `fetch`, so visitors stay on the page and see "Thanks! Your message was sent." It gives up after 20 seconds with "Couldn't send just now." If the script can't run, the form posts normally and `redirect` returns to `/?sent=1#contact`. |
+| Sending | The page's script posts with `fetch`, so visitors stay on the page and see "Thanks! Your message was sent." It gives up after 20 seconds with "Couldn't send just now." If the script can't run, the form posts normally and `redirect` returns to `/contact/?sent=1`. |
 | Spam | Hidden honeypot checkbox `botcheck` |
 | Email | `subject` (set from the topic), `from_name` "Center Line Sports website"; replies go to the visitor's `email` |
 | Checks | Name, a valid email, a topic, and a message are required; errors appear under each field |
@@ -184,7 +184,7 @@ The values and tags are set in `index.html` on each `<option>` (`value` and `dat
 
 To create each one: Gmail search bar → filter icon → put the text (with quotes) in **Subject** → **Create filter** → **Apply the label** (and optionally **Also apply filter to matching conversations**) → **Create filter**.
 
-**Notify me:** tapping a coming-soon card scrolls to the form, picks the "Coming soon" topic, and fills in the message.
+**Notify me:** each coming-soon card links to `/contact/?topic=Coming%20soon&sport=<Sport>`. The Contact page reads those values, picks the "Coming soon" topic, and fills in the message. This works without any script on the homepage. The page also accepts `?topic=Hockey` (or Soccer, Mahjong, General) to preselect a topic.
 
 ---
 
@@ -194,9 +194,12 @@ To create each one: Gmail search bar → filter icon → put the text (with quot
 /
 ├── index.html            Homepage (centerlinesports.app)
 ├── 404.html              "Offside: That page isn't here" page
+├── about/index.html      About page (story, at-a-glance facts, values)
+├── faq/index.html        FAQ page (tap-to-open questions)
+├── contact/index.html    Contact page with the Web3Forms form
 ├── blog/                 Blog (centerlinesports.app/blog/), see section 7
 │   ├── index.html        Blog home: "From the bench" with a card per post
-│   ├── blog.css          Shared styles for the blog home and every post
+│   ├── blog.css          Shared styles for the blog, About, FAQ, and Contact pages (linked as blog.css?v=N; raise N whenever it changes so browsers fetch the new copy)
 │   ├── feed.xml          RSS feed
 │   └── <slug>/index.html One folder per post (welcome, practice-planners, mahjong-hand-finder)
 ├── CNAME                 Custom domain for GitHub Pages
@@ -229,24 +232,33 @@ One self-contained HTML file with inline CSS and a small inline script. No frame
 
 | Section | Notes |
 |---|---|
-| Header | Wordmark plus a menu: Sports · Table games · Apps · Blog · FAQ · Contact (smooth-scroll links; Blog goes to `/blog/`) |
+| Header | Wordmark plus a menu: Sports · Games · Apps · Blog · About · FAQ · Contact (Sports, Games, and Apps scroll on the page; the rest open their own pages) |
 | Hero | Logo, "Play at Center Line.", one-line intro |
 | Sports | Hockey and Soccer cards (with "Practice Planner" tags), then 5 coming-soon cards |
 | Table games | Mahjong card ("Hand Finder" tag), then Pinochle and Euchre coming-soon cards |
 | See the apps | Screenshots. Hockey and Soccer open the apps; Mahjong opens its how-to video. |
-| Questions | 6 tap-to-open FAQ items (`<details>`) |
-| Contact | Navy panel with the contact form (see section 4) |
-| Footer | © year (filled in automatically), Blog, FAQ, and Contact links |
+| Help strip | Two cards: **Read the FAQ** → `/faq/` and **Send us a message** → `/contact/` |
+| Footer | © year (filled in automatically), Blog, About, FAQ, and Contact links |
 
 - **Brand colors:** navy `#0b1f3a`, red `#c8102e`, ice blue `#4fa8d8`, ink `#172536`, muted `#627184`, paper `#f4f7fa`.
 - **Sport icons** are inline SVG in the page, with no image files, so they stay sharp at any size.
 - **Responsive:** one breakpoint at 760px. Below it, cards stack, coming-soon cards show two per row, and the contact panel stacks.
 - **`<head>`:** description, favicon and Home Screen icon, `theme-color`, Open Graph and Twitter tags (link previews use `assets/share.png`).
-- **Script (end of page):** sets the footer year, runs the contact form (checks, topic → subject tag, sending, thank-you message), and makes the coming-soon cards fill in the form.
+- **Script (end of page):** sets the footer year, labels the coming-soon cards, and redirects old `/#faq` and `/#contact` links to the new pages.
 
 ---
 
-## 7. Blog (`/blog/`)
+## 7. Blog, About, FAQ, and Contact pages
+
+These pages share one look (`blog/blog.css`): the same header menu, a navy hero with the red center-line stripe, and the same footer (Home · Blog · RSS · About · FAQ · Contact).
+
+| Page | Path | Contents |
+|---|---|---|
+| About | [`/about/`](https://centerlinesports.app/about/) | The story (retired software engineer, 10 years coaching hockey, mahjong with friends), at-a-glance facts, values, contact panel |
+| FAQ | [`/faq/`](https://centerlinesports.app/faq/) | Six tap-to-open questions, then "Didn't find your answer?" linking to Contact |
+| Contact | [`/contact/`](https://centerlinesports.app/contact/) | Helpful links (FAQ, MJ Finder video, blog) and the contact form (section 4) |
+
+### Blog (`/blog/`)
 
 Plain HTML pages, like the rest of the site, with no blog engine and no build step.
 

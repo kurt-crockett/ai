@@ -111,38 +111,16 @@
     .shot img.top { object-position: top; }
     .shot span { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; }
     .shot em { color: var(--red); font-style: normal; font-size: .88rem; font-weight: 700; }
-    .faq-list { margin-top: 18px; border: 1px solid #e1e8ef; border-radius: 18px; background: white; overflow: hidden; }
-    .faq-list details { border-top: 1px solid #e1e8ef; }
-    .faq-list details:first-child { border-top: 0; }
-    .faq-list summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 24px; color: var(--navy); font-weight: 700; cursor: pointer; list-style: none; }
-    .faq-list summary::-webkit-details-marker { display: none; }
-    .faq-list summary::after { content: "+"; color: var(--red); font-size: 1.4rem; font-weight: 400; line-height: 1; }
-    .faq-list details[open] summary::after { content: "\2212"; }
-    .faq-list details p { margin: 0; padding: 0 24px 20px; max-width: 70ch; color: var(--muted); line-height: 1.65; }
-    .faq-list a, .contact a.text-link { color: var(--navy); }
-    .contact { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(24px, 4vw, 48px); align-items: start; margin-top: 56px; padding: clamp(24px, 4vw, 44px); border-radius: 24px; background: var(--navy); color: var(--white); }
-    .contact h2 { margin: 8px 0 10px; font-size: clamp(1.5rem, 3vw, 2rem); letter-spacing: -.02em; }
-    .contact p { margin: 0; color: #c9d6e4; line-height: 1.6; }
-    .contact .eyebrow { color: var(--blue); }
-    .contact-form { display: grid; gap: 14px; }
-    .contact-form label { display: grid; gap: 6px; color: white; font-size: .9rem; font-weight: 700; }
-    .contact-form input, .contact-form textarea, .contact-form select { width: 100%; padding: 12px 14px; border: 1px solid rgba(255,255,255,.18); border-radius: 12px; background: rgba(255,255,255,.06); color: white; font: inherit; font-weight: 400; }
-    .contact-form textarea { min-height: 130px; resize: vertical; }
-    .contact-form select { appearance: none; -webkit-appearance: none; padding-right: 40px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23c9d6e4' stroke-width='2' fill='none'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; cursor: pointer; }
-    .contact-form select:invalid { color: #8fa3ba; }
-    .contact-form option { color: #172536; background: white; }
-    .contact-form input::placeholder, .contact-form textarea::placeholder { color: #8fa3ba; }
-    .contact-form input:focus, .contact-form textarea:focus, .contact-form select:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(79,168,216,.35); }
-    .contact-form .honey { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-    .form-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
-    .send-btn { padding: 13px 24px; border: 0; border-radius: 999px; background: var(--red); color: white; font: inherit; font-weight: 700; cursor: pointer; }
-    .send-btn:hover, .send-btn:focus-visible { background: #a50d26; }
-    .send-btn[disabled] { opacity: .7; cursor: wait; }
-    .form-status { color: #c9d6e4; font-size: .92rem; }
-    .form-status.error { color: #ff9aa8; }
-    .form-status.ok { color: #9fe0b5; }
-    .privacy-note { margin-top: 4px !important; color: #8fa3ba !important; font-size: .85rem; line-height: 1.5 !important; }
-    .field-error { color: #ff9aa8; font-size: .82rem; font-weight: 400; }
+    .help-strip { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 56px; }
+    .help-card { display: flex; flex-direction: column; gap: 6px; padding: 28px; border: 1px solid #e1e8ef; border-radius: 20px; background: white; color: var(--navy); text-decoration: none; transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease; }
+    .help-card:hover, .help-card:focus-visible { transform: translateY(-3px); border-color: var(--blue); box-shadow: 0 12px 28px rgba(11,31,58,.1); }
+    .help-card strong { font-size: 1.4rem; letter-spacing: -.02em; }
+    .help-card span:not(.eyebrow) { color: var(--muted); line-height: 1.6; }
+    .help-card em { margin-top: 8px; color: var(--red); font-style: normal; font-weight: 700; }
+    .help-card.dark { background: var(--navy); border-color: var(--navy); color: white; }
+    .help-card.dark .eyebrow { color: var(--blue); }
+    .help-card.dark span:not(.eyebrow) { color: #c9d6e4; }
+    .help-card.dark em { color: #ff8094; }
     footer { padding: 24px; text-align: center; color: var(--muted); font-size: .9rem; }
     @media (max-width: 760px) {
       header { align-items: flex-start; flex-direction: column; gap: 12px; }
@@ -156,9 +134,7 @@
       .soon { grid-template-columns: repeat(2, 1fr); }
       .shots { grid-template-columns: 1fr; }
       .sports.two, .sports.games { grid-template-columns: 1fr; }
-      .contact { grid-template-columns: 1fr; }
-      .faq-list summary { padding: 16px 18px; }
-      .faq-list details p { padding: 0 18px 18px; }
+      .help-strip { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -171,8 +147,8 @@
       <a href="#see-apps">Apps</a>
       <a href="/blog/">Blog</a>
       <a href="/about/">About</a>
-      <a href="#faq">FAQ</a>
-      <a href="#contact">Contact</a>
+      <a href="/faq/">FAQ</a>
+      <a href="/contact/">Contact</a>
     </nav>
   </header>
   <main>
@@ -196,11 +172,11 @@
       </a>
     </nav>
     <section class="soon" aria-label="Sports coming soon">
-      <a class="soon-card" href="#contact" data-sport="Football" aria-label="Football, coming soon. Email to be notified"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-35 32 32)"><ellipse cx="32" cy="32" rx="25" ry="14" fill="#fff" stroke="#0b1f3a" stroke-width="3"/><path d="M12 24 Q10 32 12 40 M52 24 Q54 32 52 40" stroke="#4fa8d8" stroke-width="2.5" fill="none"/><path d="M24 32 H40" stroke="#c8102e" stroke-width="2.5" stroke-linecap="round"/><path d="M26 28.5 V35.5 M30 28.5 V35.5 M34 28.5 V35.5 M38 28.5 V35.5" stroke="#c8102e" stroke-width="2" stroke-linecap="round"/></g></svg><strong>Football</strong><span class="tag">Coming soon</span><span class="notify">Notify me</span></a>
-      <a class="soon-card" href="#contact" data-sport="Baseball" aria-label="Baseball, coming soon. Email to be notified"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="23" fill="#fff" stroke="#0b1f3a" stroke-width="3"/><path d="M19 13 Q28 32 19 51 M45 13 Q36 32 45 51" stroke="#c8102e" stroke-width="2" fill="none"/><path d="M19 13 Q28 32 19 51 M45 13 Q36 32 45 51" stroke="#c8102e" stroke-width="6" fill="none" stroke-dasharray="1.5 4"/></svg><strong>Baseball</strong><span class="tag">Coming soon</span><span class="notify">Notify me</span></a>
-      <a class="soon-card" href="#contact" data-sport="Basketball" aria-label="Basketball, coming soon. Email to be notified"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="23" fill="#fff" stroke="#0b1f3a" stroke-width="3"/><g stroke="#4fa8d8" stroke-width="2.5" fill="none"><path d="M32 9 V55 M9 32 H55"/><path d="M15 16 Q27 32 15 48 M49 16 Q37 32 49 48"/></g><circle cx="32" cy="32" r="2.5" fill="#c8102e"/></svg><strong>Basketball</strong><span class="tag">Coming soon</span><span class="notify">Notify me</span></a>
-      <a class="soon-card" href="#contact" data-sport="Lacrosse" aria-label="Lacrosse, coming soon. Email to be notified"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M13 55 L38 24" stroke="#0b1f3a" stroke-width="4" stroke-linecap="round"/><path d="M38 24 Q31 9 44 6 Q58 4 57 17 Q55 27 38 24Z" fill="#fff" stroke="#0b1f3a" stroke-width="2.5" stroke-linejoin="round"/><g stroke="#4fa8d8" stroke-width="1.3"><path d="M41 10 L51 22 M45 7 L54 18 M38 15 L56 12 M38 20 L55 19"/></g><circle cx="47" cy="15" r="4.5" fill="#c8102e"/><path d="M16 51 L20 46" stroke="#c8102e" stroke-width="5"/></svg><strong>Lacrosse</strong><span class="tag">Coming soon</span><span class="notify">Notify me</span></a>
-      <a class="soon-card" href="#contact" data-sport="Golf" aria-label="Golf, coming soon. Email to be notified"><svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="51" rx="25" ry="7" fill="#eef6fb" stroke="#4fa8d8" stroke-width="2"/><ellipse cx="30" cy="51" rx="4" ry="1.6" fill="#0b1f3a"/><path d="M30 51 V9" stroke="#0b1f3a" stroke-width="2.5" stroke-linecap="round"/><path d="M31 10 L50 16 L31 22Z" fill="#c8102e"/><circle cx="45" cy="47" r="3.5" fill="#fff" stroke="#0b1f3a" stroke-width="1.8"/></svg><strong>Golf</strong><span class="tag">Coming soon</span><span class="notify">Notify me</span></a>
+      <a class="soon-card" href="/contact/?topic=Coming%20soon&amp;sport=Football" data-sport="Football" aria-label="Football, coming soon. Email to be notified"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-35 32 32)"><ellipse cx="32" cy="32" rx="25" ry="14" fill="#fff" stroke="#0b1f3a" stroke-width="3"/><path d="M12 24 Q10 32 12 40 M52 24 Q54 32 52 40" stroke="#4fa8d8" stroke-width="2.5" fill="none"/><path d="M24 32 H40" stroke="#c8102e" stroke-width="2.5" stroke-linecap="round"/><path d="M26 28.5 V35.5 M30 28.5 V35.5 M34 28.5 V35.5 M38 28.5 V35.5" stroke="#c8102e" stroke-width="2" stroke-linecap="round"/></g></svg><strong>Football</strong><span class="tag">Coming soon</span><span class="notify">Notify me</span></a>
+      <a class="soon-card" href="/contact/?topic=Coming%20soon&amp;sport=Baseball" data-sport="Baseball" aria-label="Baseball, coming soon. Email to be notified"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="23" fill="#fff" stroke="#0b1f3a" stroke-width="3"/><path d="M19 13 Q28 32 19 51 M45 13 Q36 32 45 51" stroke="#c8102e" stroke-width="2" fill="none"/><path d="M19 13 Q28 32 19 51 M45 13 Q36 32 45 51" stroke="#c8102e" stroke-width="6" fill="none" stroke-dasharray="1.5 4"/></svg><strong>Baseball</strong><span class="tag">Coming soon</span><span class="notify">Notify me</span></a>
+      <a class="soon-card" href="/contact/?topic=Coming%20soon&amp;sport=Basketball" data-sport="Basketball" aria-label="Basketball, coming soon. Email to be notified"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="23" fill="#fff" stroke="#0b1f3a" stroke-width="3"/><g stroke="#4fa8d8" stroke-width="2.5" fill="none"><path d="M32 9 V55 M9 32 H55"/><path d="M15 16 Q27 32 15 48 M49 16 Q37 32 49 48"/></g><circle cx="32" cy="32" r="2.5" fill="#c8102e"/></svg><strong>Basketball</strong><span class="tag">Coming soon</span><span class="notify">Notify me</span></a>
+      <a class="soon-card" href="/contact/?topic=Coming%20soon&amp;sport=Lacrosse" data-sport="Lacrosse" aria-label="Lacrosse, coming soon. Email to be notified"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M13 55 L38 24" stroke="#0b1f3a" stroke-width="4" stroke-linecap="round"/><path d="M38 24 Q31 9 44 6 Q58 4 57 17 Q55 27 38 24Z" fill="#fff" stroke="#0b1f3a" stroke-width="2.5" stroke-linejoin="round"/><g stroke="#4fa8d8" stroke-width="1.3"><path d="M41 10 L51 22 M45 7 L54 18 M38 15 L56 12 M38 20 L55 19"/></g><circle cx="47" cy="15" r="4.5" fill="#c8102e"/><path d="M16 51 L20 46" stroke="#c8102e" stroke-width="5"/></svg><strong>Lacrosse</strong><span class="tag">Coming soon</span><span class="notify">Notify me</span></a>
+      <a class="soon-card" href="/contact/?topic=Coming%20soon&amp;sport=Golf" data-sport="Golf" aria-label="Golf, coming soon. Email to be notified"><svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="51" rx="25" ry="7" fill="#eef6fb" stroke="#4fa8d8" stroke-width="2"/><ellipse cx="30" cy="51" rx="4" ry="1.6" fill="#0b1f3a"/><path d="M30 51 V9" stroke="#0b1f3a" stroke-width="2.5" stroke-linecap="round"/><path d="M31 10 L50 16 L31 22Z" fill="#c8102e"/><circle cx="45" cy="47" r="3.5" fill="#fff" stroke="#0b1f3a" stroke-width="1.8"/></svg><strong>Golf</strong><span class="tag">Coming soon</span><span class="notify">Notify me</span></a>
     </section>
     <div class="eyebrow group-head" id="games">Table games</div>
     <nav class="sports games" aria-label="Table games">
@@ -208,8 +184,8 @@
         <svg class="sport-icon" viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="5" width="36" height="54" rx="6" fill="#f9f6ee" stroke="#0b1f3a" stroke-width="3"/><g stroke="#c8102e" stroke-width="3.5" fill="none"><rect x="21" y="23" width="22" height="14" rx="1"/><path d="M32 14 V50"/></g></svg>
         <span class="number">03 / AT THE TABLE</span><strong>Mahjong</strong><em class="app">Hand Finder</em><span>Tap in your tiles and see which hands fit.</span>
       </a>
-      <a class="soon-card" href="#contact" data-sport="Pinochle" aria-label="Pinochle, coming soon. Email to be notified"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-14 24 33)"><rect x="12" y="16" width="24" height="34" rx="3.5" fill="#fff" stroke="#0b1f3a" stroke-width="2.5"/><text x="17" y="27" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#0b1f3a">Q</text><text x="24" y="42" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#0b1f3a">&#9824;</text></g><g transform="rotate(12 40 31)"><rect x="28" y="14" width="24" height="34" rx="3.5" fill="#fff" stroke="#0b1f3a" stroke-width="2.5"/><text x="33" y="25" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#c8102e">J</text><text x="40" y="40" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#c8102e">&#9830;</text></g></svg><strong>Pinochle</strong><span class="tag">Coming soon</span><span class="notify">Notify me</span></a>
-      <a class="soon-card" href="#contact" data-sport="Euchre" aria-label="Euchre, coming soon. Email to be notified"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-20 20 35)"><rect x="8" y="18" width="24" height="34" rx="3.5" fill="#fff" stroke="#0b1f3a" stroke-width="2.5"/><text x="13" y="29" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#0b1f3a">9</text><text x="20" y="44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#0b1f3a">&#9827;</text></g><g transform="rotate(0 32 30)"><rect x="20" y="13" width="24" height="34" rx="3.5" fill="#fff" stroke="#0b1f3a" stroke-width="2.5"/><text x="25" y="24" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#0b1f3a">A</text><text x="32" y="39" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#0b1f3a">&#9824;</text></g><g transform="rotate(18 44 33)"><rect x="32" y="16" width="24" height="34" rx="3.5" fill="#fff" stroke="#0b1f3a" stroke-width="2.5"/><text x="37" y="27" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#c8102e">J</text><text x="44" y="42" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#c8102e">&#9829;</text></g></svg><strong>Euchre</strong><span class="tag">Coming soon</span><span class="notify">Notify me</span></a>
+      <a class="soon-card" href="/contact/?topic=Coming%20soon&amp;sport=Pinochle" data-sport="Pinochle" aria-label="Pinochle, coming soon. Email to be notified"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-14 24 33)"><rect x="12" y="16" width="24" height="34" rx="3.5" fill="#fff" stroke="#0b1f3a" stroke-width="2.5"/><text x="17" y="27" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#0b1f3a">Q</text><text x="24" y="42" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#0b1f3a">&#9824;</text></g><g transform="rotate(12 40 31)"><rect x="28" y="14" width="24" height="34" rx="3.5" fill="#fff" stroke="#0b1f3a" stroke-width="2.5"/><text x="33" y="25" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#c8102e">J</text><text x="40" y="40" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#c8102e">&#9830;</text></g></svg><strong>Pinochle</strong><span class="tag">Coming soon</span><span class="notify">Notify me</span></a>
+      <a class="soon-card" href="/contact/?topic=Coming%20soon&amp;sport=Euchre" data-sport="Euchre" aria-label="Euchre, coming soon. Email to be notified"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-20 20 35)"><rect x="8" y="18" width="24" height="34" rx="3.5" fill="#fff" stroke="#0b1f3a" stroke-width="2.5"/><text x="13" y="29" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#0b1f3a">9</text><text x="20" y="44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#0b1f3a">&#9827;</text></g><g transform="rotate(0 32 30)"><rect x="20" y="13" width="24" height="34" rx="3.5" fill="#fff" stroke="#0b1f3a" stroke-width="2.5"/><text x="25" y="24" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#0b1f3a">A</text><text x="32" y="39" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#0b1f3a">&#9824;</text></g><g transform="rotate(18 44 33)"><rect x="32" y="16" width="24" height="34" rx="3.5" fill="#fff" stroke="#0b1f3a" stroke-width="2.5"/><text x="37" y="27" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#c8102e">J</text><text x="44" y="42" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#c8102e">&#9829;</text></g></svg><strong>Euchre</strong><span class="tag">Coming soon</span><span class="notify">Notify me</span></a>
     </nav>
     </section>
     <div class="eyebrow group-head" id="see-apps">See the apps</div>
@@ -218,106 +194,19 @@
       <a class="shot" href="https://centerlinesports.app/soccer/"><img src="assets/soccer-preview.jpg" alt="Soccer Practice Planner showing a dribbling drill through cones on half a field" loading="lazy" width="800" height="445"><span><strong>Soccer Practice Planner</strong><em>Open the app →</em></span></a>
       <a class="shot" href="https://centerlinesports.app/mahjong/howtouseapp.html"><img class="top" src="assets/mahjong-preview.jpg" alt="Mahjong Hand Finder with tiles entered on the rack" loading="lazy" width="556" height="820"><span><strong>Mahjong Hand Finder</strong><em>Watch how it works →</em></span></a>
     </section>
-    <div class="eyebrow group-head" id="faq">Questions</div>
-    <section class="faq-list" aria-label="Frequently asked questions">
-      <details><summary>Is it free? Do I need an account?</summary><p>Yes, every app is free, and there's nothing to sign up for. The practice planners open straight away. Mahjong Hand Finder asks once for the card password, which you get from whoever shared the app with you.</p></details>
-      <details><summary>Where are my practice plans saved?</summary><p>On the device and browser you're using. Plans save automatically as you work and aren't sent anywhere. To move plans to another device, or to keep a backup, use Export in the app, then Import on the other device. The app reminds you to back up now and then.</p></details>
-      <details><summary>Can I put an app on my iPhone or iPad Home Screen?</summary><p>Yes. Open the app in Safari, tap Share, then Add to Home Screen. It then opens like any other app. On a Mac, bookmark it, or choose Install in Chrome's address bar. There's also a <a href="https://centerlinesports.app/mahjong/installapp.html">short install video</a>.</p></details>
-      <details><summary>Do the apps work without internet?</summary><p>Yes. After you've opened an app once with internet, it keeps a copy on your device, so it works at a rink or field with no signal. When there's a new version, you'll see a Reload banner.</p></details>
-      <details><summary>Can I share a drill with another coach?</summary><p>Yes. Each drill can be shared as a link. Opening the link shows the drill, and player names from your roster are left out.</p></details>
-      <details><summary>When are football, pinochle, and the other games coming?</summary><p>Each one goes live here as soon as it's ready, and its card switches from Coming soon to a link. If there's one you'd like first, email us.</p></details>
-    </section>
-    <section class="contact" id="contact" aria-labelledby="contact-title">
-      <div>
-        <div class="eyebrow">Get in touch</div>
-        <h2 id="contact-title">Questions or ideas?</h2>
-        <p>Ask about the apps, report a problem, or suggest the next sport or game. We read everything.</p>
-      </div>
-      <form class="contact-form" id="contact-form" action="https://api.web3forms.com/submit" method="POST" novalidate>
-        <input type="hidden" name="access_key" value="a616cab1-9cc7-42c4-a488-7f4672434845">
-        <input type="hidden" name="subject" id="subject" value="[CLS General] New message from centerlinesports.app">
-        <input type="hidden" name="from_name" value="Center Line Sports website">
-        <input type="hidden" name="redirect" value="https://centerlinesports.app/?sent=1#contact">
-        <div class="honey" aria-hidden="true"><label>Leave this empty <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"></label></div>
-        <label>Name<input name="name" autocomplete="name" placeholder="Your name" required></label>
-        <label>Email<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
-        <label>Topic<select name="topic" id="topic" required>
-          <option value="" selected disabled>Choose a topic</option>
-          <option value="Hockey" data-tag="CLS Hockey">Hockey Practice Planner</option>
-          <option value="Soccer" data-tag="CLS Soccer">Soccer Practice Planner</option>
-          <option value="Mahjong" data-tag="CLS Mahjong">Mahjong Hand Finder</option>
-          <option value="Coming soon" data-tag="CLS Coming Soon">Coming soon: notify me or suggest a game</option>
-          <option value="General" data-tag="CLS General">Website or something else</option>
-        </select></label>
-        <label>Message<textarea name="message" id="message" placeholder="How can we help?" required></textarea></label>
-        <div class="form-row">
-          <button class="send-btn" type="submit">Send message</button>
-          <span class="form-status" id="form-status" role="status" aria-live="polite"></span>
-        </div>
-        <p class="privacy-note">Any contact info you submit is used only to reply to you. It's never sold and never shared. Messages are delivered by our form service, Web3Forms.</p>
-      </form>
+    <section class="help-strip" aria-label="Help">
+      <a class="help-card" href="/faq/"><span class="eyebrow">Questions?</span><strong>Read the FAQ</strong><span>Cost, saving plans, installing, offline use, and more.</span><em>Open the FAQ →</em></a>
+      <a class="help-card dark" href="/contact/"><span class="eyebrow">Get in touch</span><strong>Send us a message</strong><span>Ask a question, report a problem, or suggest the next sport or game.</span><em>Contact us →</em></a>
     </section>
   </main>
-  <footer>© <span id="year">2026</span> Center Line Sports · <a href="/blog/" style="color:inherit">Blog</a> · <a href="/about/" style="color:inherit">About</a> · <a href="#faq" style="color:inherit">FAQ</a> · <a href="#contact" style="color:inherit">Contact</a></footer>
+  <footer>© <span id="year">2026</span> Center Line Sports · <a href="/blog/" style="color:inherit">Blog</a> · <a href="/about/" style="color:inherit">About</a> · <a href="/faq/" style="color:inherit">FAQ</a> · <a href="/contact/" style="color:inherit">Contact</a></footer>
   <script>
     (function () {
       document.getElementById("year").textContent = new Date().getFullYear();
-      var form = document.getElementById("contact-form");
-      var status = document.getElementById("form-status");
-      var message = document.getElementById("message");
-      var topic = document.getElementById("topic");
-      var subject = document.getElementById("subject");
-      var notifySport = "";
-      function updateSubject() {
-        var opt = topic.options[topic.selectedIndex];
-        var tag = (opt && opt.getAttribute("data-tag")) || "CLS General";
-        subject.value = "[" + tag + "] " + (notifySport && topic.value === "Coming soon" ? "Notify me: " + notifySport : "New message from centerlinesports.app");
-      }
-      topic.addEventListener("change", function () { if (topic.value !== "Coming soon") notifySport = ""; updateSubject(); });
-      function setStatus(text, kind) { status.textContent = text; status.className = "form-status" + (kind ? " " + kind : ""); }
-      if (/[?&]sent=1/.test(location.search)) { setStatus("Thanks! Your message was sent. We'll reply soon.", "ok"); }
+      if (location.hash === "#faq") location.replace("/faq/");
+      if (location.hash === "#contact") location.replace("/contact/" + location.search);
       document.querySelectorAll("a.soon-card[data-sport]").forEach(function (card) {
         card.setAttribute("aria-label", card.getAttribute("data-sport") + ", coming soon. Ask to be notified");
-        card.addEventListener("click", function () {
-          var sport = card.getAttribute("data-sport");
-          message.value = "Please let me know when " + sport + " is ready on Center Line Sports.";
-          topic.value = "Coming soon"; notifySport = sport; updateSubject();
-          setStatus("", "");
-          setTimeout(function () { form.querySelector('[name="name"]').focus({ preventScroll: true }); }, 400);
-        });
-      });
-      form.querySelectorAll("input, textarea, select").forEach(function (el) {
-        el.addEventListener(el.tagName === "SELECT" ? "change" : "input", function () { var e = el.parentNode.querySelector(".field-error"); if (e) e.remove(); setStatus("", ""); });
-      });
-      form.addEventListener("submit", function (ev) {
-        ev.preventDefault();
-        form.querySelectorAll(".field-error").forEach(function (e) { e.remove(); });
-        var bad = null;
-        [["name", "Enter your name"], ["email", "Enter a valid email"], ["topic", "Choose a topic"], ["message", "Add a message"]].forEach(function (f) {
-          var el = form.querySelector('[name="' + f[0] + '"]');
-          var v = el.value.trim();
-          var ok = v && (f[0] !== "email" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v));
-          if (!ok) { var e = document.createElement("span"); e.className = "field-error"; e.textContent = f[1]; el.parentNode.appendChild(e); bad = bad || el; }
-        });
-        if (bad) { bad.focus(); return; }
-        if (form.querySelector('[name="botcheck"]').checked) { return; }
-        updateSubject();
-        var btn = form.querySelector(".send-btn");
-        btn.disabled = true; setStatus("Sending…", "");
-        var ctl = window.AbortController ? new AbortController() : null;
-        var timer = ctl ? setTimeout(function () { ctl.abort(); }, 20000) : null;
-        fetch(form.action, {
-          method: "POST",
-          headers: { "Accept": "application/json" },
-          body: new FormData(form),
-          signal: ctl ? ctl.signal : undefined
-        }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
-          .then(function (res) {
-            if (res.ok && res.d && res.d.success === true) { form.reset(); notifySport = ""; updateSubject(); setStatus("Thanks! Your message was sent. We'll reply soon.", "ok"); }
-            else { throw new Error(res.d && res.d.message || "failed"); }
-          })
-          .catch(function () { setStatus("Couldn't send just now. Please try again in a minute.", "error"); })
-          .then(function () { if (timer) clearTimeout(timer); btn.disabled = false; });
       });
     })();
   </script>
