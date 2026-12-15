@@ -1084,7 +1084,7 @@ const BF = (() => {
     if (config.kind === 'Bolt' && c.head === 'Carriage') w.push('Carriage bolt: the length does not include the square neck under the head.');
     return w;
   }
-  const FIT_CLEARANCES = [0.15, 0.2, 0.25, 0.3, 0.35];
+  const FIT_CLEARANCES = [0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45];
   function fitTestItems(config) {
     const base = Object.assign(defaultConfig(), config), s = nearestMetric(base.diameter);
     const bolt = Object.assign({}, base, { kind: 'Bolt', head: 'Hex', splitBolt: false, printMode: 'Upright', holeDiameter: 0, taper: 0, threadRunout: false });
@@ -1449,14 +1449,14 @@ if (typeof module !== 'undefined') module.exports = BF;
         }),
         field('Nut clearance (radial)', 'clearance', { onChange: v => { if (v >= 0 && v <= 1) LS.set('bf.clearance', String(v)); } }),
         h('button', { type: 'button', class: 'wide', onclick: addFitStrip }, 'Add fit test strip to plate'),
-        note('Prints a short bolt and 5 nuts at clearances 0.15 to 0.35 mm. Pick the one that spins on smoothly, then type that value above. It is remembered on this device.')));
+        note('Prints a short bolt and 7 nuts at clearances 0.15 to 0.45 mm. Pick the one that spins on smoothly, then type that value above. It is remembered on this device.')));
     }
     return out;
   }
   function addFitStrip() {
     const items = BF.fitTestItems(S.cfg);
     if (plateCount() + items.length > Plate.maxParts) { S.plate = S.plate.filter(i => !/^(Fit test|Nut c=)/.test(i.label)); }
-    if (plateCount() + items.length > Plate.maxParts) { alert('The plate needs room for 6 parts. Remove some parts first.'); return; }
+    if (plateCount() + items.length > Plate.maxParts) { alert('The plate needs room for 8 parts. Remove some parts first.'); return; }
     for (const it of items) S.plate.push(it);
     S.mode = 'plate'; viewer.plateMode = undefined; renderControls(); schedule();
   }

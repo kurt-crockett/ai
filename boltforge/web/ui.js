@@ -227,14 +227,14 @@
         }),
         field('Nut clearance (radial)', 'clearance', { onChange: v => { if (v >= 0 && v <= 1) LS.set('bf.clearance', String(v)); } }),
         h('button', { type: 'button', class: 'wide', onclick: addFitStrip }, 'Add fit test strip to plate'),
-        note('Prints a short bolt and 5 nuts at clearances 0.15 to 0.35 mm. Pick the one that spins on smoothly, then type that value above. It is remembered on this device.')));
+        note('Prints a short bolt and 7 nuts at clearances 0.15 to 0.45 mm. Pick the one that spins on smoothly, then type that value above. It is remembered on this device.')));
     }
     return out;
   }
   function addFitStrip() {
     const items = BF.fitTestItems(S.cfg);
     if (plateCount() + items.length > Plate.maxParts) { S.plate = S.plate.filter(i => !/^(Fit test|Nut c=)/.test(i.label)); }
-    if (plateCount() + items.length > Plate.maxParts) { alert('The plate needs room for 6 parts. Remove some parts first.'); return; }
+    if (plateCount() + items.length > Plate.maxParts) { alert('The plate needs room for 8 parts. Remove some parts first.'); return; }
     for (const it of items) S.plate.push(it);
     S.mode = 'plate'; viewer.plateMode = undefined; renderControls(); schedule();
   }

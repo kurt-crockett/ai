@@ -187,7 +187,7 @@ struct ContentView: View {
                             if v >= 0 && v <= 1 { UserDefaults.standard.set(v, forKey: "bf.clearance") }
                         }
                     Button("Add fit test strip to plate") { addFitStrip() }
-                    Text("Prints a short bolt and 5 nuts at clearances 0.15 to 0.35 mm. Pick the one that spins on smoothly and type it above.")
+                    Text("Prints a short bolt and 7 nuts at clearances 0.15 to 0.45 mm. Pick the one that spins on smoothly and type it above.")
                         .font(.caption).foregroundColor(.secondary)
                 }
             }
@@ -689,7 +689,7 @@ struct ContentView: View {
         let items = Fastener.fitTestItems(config)
         plate.removeAll { $0.label == "Fit test bolt" || $0.label.hasPrefix("Nut c=") }
         guard plateCount + items.count <= Plate.maxParts else {
-            status = "The plate needs room for 6 parts. Remove some parts first."
+            status = "The plate needs room for 8 parts. Remove some parts first."
             return
         }
         plate.append(contentsOf: items)

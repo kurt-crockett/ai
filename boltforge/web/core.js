@@ -941,7 +941,7 @@ const BF = (() => {
     if (config.kind === 'Bolt' && c.head === 'Carriage') w.push('Carriage bolt: the length does not include the square neck under the head.');
     return w;
   }
-  const FIT_CLEARANCES = [0.15, 0.2, 0.25, 0.3, 0.35];
+  const FIT_CLEARANCES = [0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45];
   function fitTestItems(config) {
     const base = Object.assign(defaultConfig(), config), s = nearestMetric(base.diameter);
     const bolt = Object.assign({}, base, { kind: 'Bolt', head: 'Hex', splitBolt: false, printMode: 'Upright', holeDiameter: 0, taper: 0, threadRunout: false });
