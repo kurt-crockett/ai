@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **App** | Mahjong Hand Finder (MJ Finder) |
-| **Live** | https://kurt-crockett.github.io/ai/mahjong/ |
+| **Live** | https://centerlinesports.app/mahjong/ |
 | **Repo** | `kurt-crockett/ai`, folder `mahjong/` |
 | **Owner** | Kurt Crockett |
 | **Last updated** | December 13, 2026 |

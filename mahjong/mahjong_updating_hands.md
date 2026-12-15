@@ -27,7 +27,7 @@ Changes made in the **Builder** or **Hands** tab are saved only in the browser o
 
 | Where you edited | Where it's kept |
 |---|---|
-| iPhone / iPad – Safari | Safari's website data for `kurt-crockett.github.io` |
+| iPhone / iPad – Safari | Safari's website data for `centerlinesports.app` |
 | iPhone / iPad – Home Screen icon | That web app's own storage (separate from Safari) |
 | Mac | The website data of the browser you used (Safari, Chrome…) |
 
@@ -48,7 +48,7 @@ Changes made in the **Builder** or **Hands** tab are saved only in the browser o
 Players' apps load the card from:
 
 ```
-https://kurt-crockett.github.io/ai/mahjong/mahjong_hands.json
+https://centerlinesports.app/mahjong/mahjong_hands.json
 ```
 
 They only see your changes after that file is replaced with your new version.
@@ -80,7 +80,7 @@ Both buttons are in admin mode on the **Hands** tab.
      - **iPhone / iPad:** goes to **Files → Downloads**
      - **Mac:** goes to your **Downloads** folder
 
-> **Download only works on the GitHub site** (`kurt-crockett.github.io/ai/mahjong/`). In the Claude preview, downloads are blocked – use **Copy locked JSON** there.
+> **Download only works on the GitHub site** (`centerlinesports.app/mahjong/`). In the Claude preview, downloads are blocked – use **Copy locked JSON** there.
 >
 > If copying is blocked, the text in the box is selected for you – press and hold (or **Cmd+C**) to copy it.
 

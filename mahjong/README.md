@@ -2,9 +2,9 @@
 
 **Mahjong Hand Finder (MJ Finder):** a phone web app for American mahjong. Tap in your tiles and it ranks the hands on the card by how close you are, with help for the Charleston, calling, dead tiles and joker swaps. Works on iPhone, iPad and Mac.
 
-- **Open the app:** https://kurt-crockett.github.io/ai/mahjong/
-- **How to install (video):** https://kurt-crockett.github.io/ai/mahjong/installapp.html
-- **How to use (video):** https://kurt-crockett.github.io/ai/mahjong/howtouseapp.html
+- **Open the app:** https://centerlinesports.app/mahjong/
+- **How to install (video):** https://centerlinesports.app/mahjong/installapp.html
+- **How to use (video):** https://centerlinesports.app/mahjong/howtouseapp.html
 - **Feature guide and pattern format:** [mahjong.md](mahjong.md)
 - **Editing, publishing and backing up the card (admin):** [mahjong_updating_hands.md](mahjong_updating_hands.md)
 - **2-minute iPhone check after big updates:** [mahjong_iphone_checklist.md](mahjong_iphone_checklist.md)

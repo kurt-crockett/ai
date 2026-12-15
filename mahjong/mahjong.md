@@ -1,13 +1,13 @@
 # Mahjong URLs
 ## Mahjong App
-- https://kurt-crockett.github.io/ai/mahjong
+- https://centerlinesports.app/mahjong
 - https://tinyurl.com/4hs6e6xk
   ## Mahjong Install App
-- https://kurt-crockett.github.io/ai/mahjong/installapp.html
+- https://centerlinesports.app/mahjong/installapp.html
 - https://tinyurl.com/jhthtxjx
 
 - ## Mahjong How to Use App
-- https://kurt-crockett.github.io/ai/mahjong/howtouseapp.html
+- https://centerlinesports.app/mahjong/howtouseapp.html
 - https://tinyurl.com/2t4rfkxm
 
 ### TinyURL (FREE)
@@ -16,7 +16,7 @@
 ## Flyer and QR code
 <img width="128" height="128" alt="image" src="https://github.com/user-attachments/assets/c0dbadc0-07e0-495d-9960-da46109b883e" />
 
-- **QR code:** `Mahjong Hand Finder QR code.png` (in the MahjongHandFinder project folder on the Mac) opens https://kurt-crockett.github.io/ai/mahjong/
+- **QR code:** `Mahjong Hand Finder QR code.png` (in the MahjongHandFinder project folder on the Mac) opens https://centerlinesports.app/mahjong/
 - **Flyer:** `Mahjong Hand Finder Flyer.pdf` (same folder), a two-sided Letter flyer for the mahjong group.
   - **Front:** "Find your best hand. Fast.", an app screenshot, How it works (tap in your tiles, see your best hands, pick one and play), the QR code and "Ask the Mahjong Guru for the password."
   - **Back:** 12 reasons players love it (decide faster, great for learning, easy to use anywhere, built for your group), plus a practice-tool note and an official-card note.
