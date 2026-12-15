@@ -1068,7 +1068,7 @@ const BF = (() => {
   }
 
   return {
-    VERSION: '4.3', MATERIALS, setItems, fitTestItems, generateAll, FIT_CLEARANCES, Mesh, PROFILE, HEADS, DRIVES, NUTS, metric, imperial, nearestMetric, defaultConfig, applyStandard, applyHeadDefaults, applyDriveDefaults,
+    VERSION: '4.4', MATERIALS, setItems, fitTestItems, generateAll, FIT_CLEARANCES, Mesh, PROFILE, HEADS, DRIVES, NUTS, metric, imperial, nearestMetric, defaultConfig, applyStandard, applyHeadDefaults, applyDriveDefaults,
     applyNutDefaults, applyWasher, supportsDrive, driveSizeLabel, nutSizeLabel, nutHasFlats, sanitized, generate, generateParts, warnings,
     suggestedFileName, Plate, threeMF, presetJSON, loadPreset, SplitBolt, boltSkeleton, crc32, zipStore,
   };

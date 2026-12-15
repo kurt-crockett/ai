@@ -45,6 +45,7 @@ struct ContentView: View {
 
     @State private var mode: AppMode = .part
     @State private var plate: [PlateItem] = []
+    @State private var showDetails = false
     @State private var material: PrintMaterial = PrintMaterial(rawValue: UserDefaults.standard.string(forKey: "bf.material") ?? "") ?? .plaPlus
     @State private var plateSettings = PlateSettings()
     @State private var plateBuild: PlateBuild?
@@ -427,10 +428,16 @@ struct ContentView: View {
             Divider()
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(statsText).font(.caption.monospacedDigit())
-                    if let d = partDetailsText {
-                        Text(d).font(.caption).foregroundColor(.secondary)
+                    Text(partSummaryText).font(.caption.weight(.medium))
+                    DisclosureGroup("Details", isExpanded: $showDetails) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(statsText).font(.caption.monospacedDigit())
+                            if let d = partDetailsText {
+                                Text(d).font(.caption).foregroundColor(.secondary)
+                            }
+                        }
                     }
+                    .font(.caption)
                     ForEach(warnings, id: \.self) { w in
                         Text("⚠︎ " + w).font(.caption).foregroundColor(.orange)
                     }
@@ -466,13 +473,44 @@ struct ContentView: View {
 
     /// Rough numbers: filament is 1.75 mm; time = layers (0.2 mm) x (4 s + 2 s per part) + volume / 8 mm³/s.
     private func usageText(volumeCm3: Double, height: Double, parts: Int) -> String {
+        let u = usage(volumeCm3: volumeCm3, height: height, parts: parts)
+        return String(format: "%.1f g %@ · %.2f m filament · print time ≈ ", u.grams, material.rawValue, u.metres) + u.time + " (rough, solid)"
+    }
+
+    /// One short line: "M8 × 30 bolt · 2.5 g · ≈ 22 min · ✓ fits plate". The rest sits under Details.
+    private var partSummaryText: String {
+        guard let mesh, let b = mesh.bounds else { return "Generating…" }
+        let c = config
+        let name: String
+        switch c.kind {
+        case .washer: name = String(format: "Washer %g mm", c.diameter)
+        case .bolt: name = String(format: "M%g × %g bolt", c.diameter, c.length)
+        case .nut: name = String(format: "M%g nut", c.diameter)
+        }
+        let dx = b.max.x - b.min.x, dy = b.max.y - b.min.y
+        let fits = (dx <= plateSettings.width && dy <= plateSettings.depth) || (dy <= plateSettings.width && dx <= plateSettings.depth)
+        let u = usage(volumeCm3: mesh.signedVolume / 1000, height: b.max.z - b.min.z, parts: c.splitBolt ? 4 : 1)
+        return String(format: "%@ · %.1f g · ≈ %@", name, u.grams, u.time) + (fits ? " · ✓ fits plate" : " · ✗ too big for the plate")
+    }
+
+    private var plateSummaryText: String {
+        guard let pb = plateBuild, !pb.parts.isEmpty else { return String(format: "%d parts on the plate", plateCount) }
+        var vol = 0.0, height = 0.0
+        for p in pb.parts {
+            vol += p.mesh.signedVolume / 1000
+            if let b = p.mesh.bounds { height = Swift.max(height, b.max.z - b.min.z) }
+        }
+        let u = usage(volumeCm3: vol, height: height, parts: pb.parts.count)
+        return String(format: "%d on plate · %.1f g · ≈ %@", plateCount, u.grams, u.time) + (pb.fits ? " · ✓ fits" : " · ✗ not everything fits")
+    }
+
+    private func usage(volumeCm3: Double, height: Double, parts: Int) -> (grams: Double, metres: Double, time: String) {
         let mm3 = volumeCm3 * 1000
-        let metres = mm3 / 2.405 / 1000
         let mins = ((height / 0.2) * (4 + 2 * Double(parts)) + mm3 / 8) / 60
         let time = mins < 60
             ? "\(Int(Swift.max(1, mins.rounded()))) min"
             : "\(Int(mins / 60)) h \(Int(mins.truncatingRemainder(dividingBy: 60).rounded())) min"
-        return String(format: "%.1f g %@ · %.2f m filament · print time ≈ ", volumeCm3 * material.density, material.rawValue, metres) + time + " (rough, solid)"
+        return (volumeCm3 * material.density, mm3 / 2.405 / 1000, time)
     }
 
     private var partDetailsText: String? {
@@ -653,11 +691,17 @@ struct ContentView: View {
             Divider()
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(String(format: "%d parts · plate %g × %g mm", plateCount, plateSettings.width, plateSettings.depth))
-                        .font(.caption.monospacedDigit())
-                    if let d = plateDetailsText {
-                        Text(d).font(.caption).foregroundColor(.secondary)
+                    Text(plateSummaryText).font(.caption.weight(.medium))
+                    DisclosureGroup("Details", isExpanded: $showDetails) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(String(format: "%d parts · plate %g × %g mm", plateCount, plateSettings.width, plateSettings.depth))
+                                .font(.caption.monospacedDigit())
+                            if let d = plateDetailsText {
+                                Text(d).font(.caption).foregroundColor(.secondary)
+                            }
+                        }
                     }
+                    .font(.caption)
                     if let b = plateBuild, !b.fits {
                         Text("⚠︎ Not everything fits on the plate. Remove parts or enlarge the plate.")
                             .font(.caption)

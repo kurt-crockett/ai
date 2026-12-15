@@ -364,7 +364,7 @@
   // ------------------------------------------------------------ generation + preview
   const viewer = new Viewer(document.getElementById('gl'), true);
   document.getElementById('ver').textContent = 'BoltForge v' + BF.VERSION;
-  const status2El = document.getElementById('status2'), statusEl = document.getElementById('status'), warnEl = document.getElementById('warn');
+  const statusEl = document.getElementById('status'), warnEl = document.getElementById('warn');
   let timer = 0, gen = 0;
   function schedule() { if (S.skipDirty) S.skipDirty = false; else S.modified = true; clearTimeout(timer); statusEl.textContent = 'Updating…'; timer = setTimeout(() => requestAnimationFrame(regenerate), 120); }
   function fileSize(bytes) { return bytes > 1e6 ? (bytes / 1e6).toFixed(1) + ' MB' : Math.round(bytes / 1e3) + ' kB'; }
@@ -385,22 +385,29 @@
   function usage(volCm3, height, nParts) {
     const mm3 = volCm3 * 1000, metres = mm3 / 2.405 / 1000, mins = ((height / 0.2) * (4 + 2 * nParts) + mm3 / 8) / 60;
     const t = mins < 60 ? Math.max(1, Math.round(mins)) + ' min' : Math.floor(mins / 60) + ' h ' + Math.round(mins % 60) + ' min';
-    return [`${metres.toFixed(2)} m filament`, `print time ≈ ${t} (rough, solid)`];
+    return { metres: metres.toFixed(2), time: t };
   }
   function fitMark(ok, yes, no) { return { ok, text: (ok ? '✓ ' + yes : '✗ ' + no) }; }
   function dirtyText() { return S.loaded ? S.loaded + (S.modified ? ' ●' : '') : (S.modified ? 'Unsaved ●' : ''); }
-  function setStatus2(parts) {
-    status2El.textContent = '';
-    parts.filter(Boolean).forEach((p, i) => {
-      if (i) status2El.append(' · ');
-      status2El.append(typeof p === 'string' ? p : h('span', { class: p.ok ? 'ok' : 'bad' }, p.text));
-    });
+  // Status bar: a labeled panel on wide screens (rows), a short summary with a Details toggle on phones.
+  function renderStatus(d) {
+    statusEl.textContent = '';
+    const rows = document.getElementById('sbRows'), sum = document.getElementById('sbSum');
+    rows.textContent = '';
+    for (const [k, v] of d.rows) {
+      const val = typeof v === 'string' ? v : h('span', { class: v.ok ? 'ok' : 'bad' }, v.text);
+      rows.append(h('div', { class: 'sbrow' }, h('span', { class: 'sbk' }, k), h('span', { class: 'sbv' }, val)));
+    }
+    sum.textContent = '';
+    sum.append(d.summary, ' ', h('span', { class: d.fit.ok ? 'ok' : 'bad' }, d.fit.ok ? '✓ fits plate' : '✗ too big'), d.dirty ? ' ' + d.dirty : '');
+    sum.append(h('button', { type: 'button', class: 'sbtoggle', onclick: () => document.getElementById('hud').classList.toggle('open') }, 'Details'));
   }
+  function clearStatus(msg) { statusEl.textContent = msg; document.getElementById('sbRows').textContent = ''; document.getElementById('sbSum').textContent = ''; }
   function regenerate() {
     const my = ++gen; const t0 = performance.now(); const color = hexToRgb(S.color);
     try {
       if (S.mode === 'plate') {
-        if (!S.plate.length) { S.plateBuild = null; viewer.setItems([], false); statusEl.textContent = 'The plate is empty.'; status2El.textContent = ''; warnEl.textContent = ''; return; }
+        if (!S.plate.length) { S.plateBuild = null; viewer.setItems([], false); clearStatus('The plate is empty.'); warnEl.textContent = ''; return; }
         const parts = [];
         for (const it of S.plate) { const shells = itemShells(it.config); for (let k = 0; k < it.count; k++) for (const s of shells) parts.push({ name: (it.count > 1 ? `${it.label} #${k + 1}` : it.label) + (shells.length > 1 ? ' ' + s.name : ''), mesh: s.mesh }); }
         const pb = S.plateBuild = Plate.build(parts, S.plateSettings);
@@ -409,10 +416,16 @@
         const first = !viewer.items.length || viewer.plateMode !== true; viewer.plateMode = true;
         viewer.setItems(items, first); if (first) { viewer.el = 1.0; viewer.fit(); viewer.target = [ps.width / 2, ps.depth / 2, 0]; viewer.rad = Math.hypot(ps.width, ps.depth) / 2; viewer.dist = viewer.rad * 3.2; viewer.draw(); }
         const tri = pb.parts.reduce((a, p) => a + p.mesh.triangleCount, 0);
-        statusEl.textContent = `${pb.parts.length} shells · ${(tri / 1000).toFixed(0)}k triangles · ${(performance.now() - t0).toFixed(0)} ms`;
         warnEl.textContent = pb.fits ? '' : 'Not everything fits on the plate. Remove parts or enlarge the plate.';
         let pv = 0; for (const p of pb.parts) pv += p.mesh.signedVolume() / 1000;
-        setStatus2([`${S.material}, nut clearance ${S.cfg.clearance.toFixed(2)}`, ...usage(pv, Math.max(...pb.parts.map(p => { const bz = p.mesh.bounds(); return bz.max[2] - bz.min[2]; })), pb.parts.length), fitMark(pb.fits, 'Everything fits on the plate', 'Not everything fits on the plate'), dirtyText()]);
+        const u = usage(pv, Math.max(...pb.parts.map(p => { const bz = p.mesh.bounds(); return bz.max[2] - bz.min[2]; })), pb.parts.length), g = (pv * BF.MATERIALS[S.material].density).toFixed(1);
+        renderStatus({
+          summary: `${S.plate.reduce((a2, it) => a2 + it.count, 0)} on plate · ${g} g · ≈ ${u.time}`, fit: { ok: pb.fits }, dirty: dirtyText(),
+          rows: [['Plate', `${pb.parts.length} shells on a ${S.plateSettings.width} × ${S.plateSettings.depth} mm plate`],
+            ['Print', `${S.material} · nut clearance ${S.cfg.clearance.toFixed(2)} · ${g} g · ${u.metres} m filament · ≈ ${u.time}`],
+            ['Fit', fitMark(pb.fits, 'Everything fits on the plate', 'Not everything fits on the plate')],
+            ['File', `${(tri / 1000).toFixed(0)}k triangles · built in ${(performance.now() - t0).toFixed(0)} ms`]].concat(dirtyText() ? [['State', dirtyText()]] : []),
+        });
         return;
       }
       const c = BF.sanitized(S.cfg), shells = shellsFor(S.cfg), merged = BF.generate(S.cfg);
@@ -435,12 +448,19 @@
       const first = viewer.plateMode !== false || !viewer.items.length || S.refit; viewer.plateMode = false; S.refit = false;
       viewer.setItems(items, first); if (first) { viewer.el = 0.5; viewer.az = -0.9; viewer.fit(); viewer.draw(); }
       const bb = merged.bounds(), vol = merged.signedVolume() / 1000;
-      statusEl.textContent = `${(merged.triangleCount / 1000).toFixed(0)}k triangles · ${(bb.max[0] - bb.min[0]).toFixed(1)} × ${(bb.max[1] - bb.min[1]).toFixed(1)} × ${(bb.max[2] - bb.min[2]).toFixed(1)} mm · ${vol.toFixed(2)} cm³ · STL ${fileSize(84 + 50 * merged.triangleCount)} · ${(performance.now() - t0).toFixed(0)} ms`;
       warnEl.textContent = BF.warnings(S.cfg).join('\n');
-      statusEl.textContent += ' · ≈' + (vol * BF.MATERIALS[S.material].density).toFixed(1) + ' g ' + S.material;
-      const dx = bb.max[0] - bb.min[0], dy = bb.max[1] - bb.min[1], ps2 = S.plateSettings;
+      const dx = bb.max[0] - bb.min[0], dy = bb.max[1] - bb.min[1], dz = bb.max[2] - bb.min[2], ps2 = S.plateSettings;
       const okFit = (dx <= ps2.width && dy <= ps2.depth) || (dy <= ps2.width && dx <= ps2.depth);
-      setStatus2([threadSummary(c), `${S.material}, nut clearance ${c.clearance.toFixed(2)}`, ...usage(vol, bb.max[2] - bb.min[2], S.shells.length), fitMark(okFit, `Fits the ${ps2.width} × ${ps2.depth} plate`, `Too big for the ${ps2.width} × ${ps2.depth} plate`), dirtyText()]);
+      const u = usage(vol, dz, S.shells.length), g = (vol * BF.MATERIALS[S.material].density).toFixed(1);
+      const nm = c.kind === 'Washer' ? `Washer ${c.diameter} mm` : `${S.system === 'Imperial' ? S.sizeName : 'M' + +c.diameter.toFixed(2)}${c.kind === 'Bolt' ? ' × ' + c.length : ''} ${c.kind.toLowerCase()}`;
+      renderStatus({
+        summary: `${nm} · ${g} g · ≈ ${u.time}`, fit: { ok: okFit }, dirty: dirtyText(),
+        rows: [['Part', threadSummary(c)],
+          ['Size', `${dx.toFixed(1)} × ${dy.toFixed(1)} × ${dz.toFixed(1)} mm · ${vol.toFixed(2)} cm³`],
+          ['Print', `${S.material} · nut clearance ${c.clearance.toFixed(2)} · ${g} g · ${u.metres} m filament · ≈ ${u.time} (rough, solid)`],
+          ['Plate', fitMark(okFit, `Fits the ${ps2.width} × ${ps2.depth} plate`, `Too big for the ${ps2.width} × ${ps2.depth} plate`)],
+          ['File', `STL ${fileSize(84 + 50 * merged.triangleCount)} · ${(merged.triangleCount / 1000).toFixed(0)}k triangles · built in ${(performance.now() - t0).toFixed(0)} ms`]].concat(dirtyText() ? [['State', dirtyText()]] : []),
+      });
     } catch (err) { statusEl.textContent = 'Could not build this part: ' + err.message; console.error(err); }
   }
 

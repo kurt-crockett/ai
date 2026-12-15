@@ -1,6 +1,6 @@
 # BoltForge versions
 
-Current version: **4.3** (shown next to the name in the web app, and as the version of BoltForge.app in Finder > Get Info).
+Current version: **4.4** (shown next to the name in the web app, and as the version of BoltForge.app in Finder > Get Info).
 "Mac" = the Swift app. "Web" = BoltForge.html / index.html. A dash means not in that app.
 
 | Version | Date | What it added | Mac | Web |
@@ -16,6 +16,7 @@ Current version: **4.3** (shown next to the name in the web app, and as the vers
 | 4.1 | Dec 2026 | Trapezoidal (Acme-like) and square thread profiles, weight estimate, plate bill of materials, bolt + nut + washer quick set, favorites export and import, strength warnings, offline service worker for hosted use | - | yes |
 | 4.2 | Dec 2026 | Fit test strip widened to 7 nuts: 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45 mm | yes | yes |
 | 4.3 | Dec 2026 | Richer status bar: thread summary, material and clearance in use, filament length, rough print time, plate fit marker (green check or red cross); web also shows the loaded favorite and an unsaved-changes dot | yes | yes (unsaved dot web only) |
+| 4.4 | Dec 2026 | Status bar layouts: labeled rows (Part, Size, Print, Plate, File) in the web app on wide screens; a one-line summary with a Details toggle on phones and in the Mac app | yes (summary + Details) | yes (both) |
 
 ## Not built
 Eye bolt, click-to-measure, print-in-place, washer-faced hex head, standoffs and couplings, T-slot and square-head bolts, web worker, print-time estimate.

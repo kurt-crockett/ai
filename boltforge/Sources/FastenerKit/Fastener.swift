@@ -110,7 +110,7 @@ public enum PrintMaterial: String, CaseIterable, Identifiable {
 }
 
 public enum Fastener {
-    public static let version = "4.3"
+    public static let version = "4.4"
     public static let fitClearances: [Double] = [0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45]
 
     /// A short test bolt plus five nuts at different clearances, to find the right fit for a printer.
