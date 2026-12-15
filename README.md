@@ -136,11 +136,40 @@ sequenceDiagram
 
 **Testing tip:** send the test from a *different* account than the Gmail it forwards to. Gmail often files a message you sent to yourself only under Sent, so the forwarding looks broken when it isn't. Check Spam the first time.
 
-### Where the site uses the address
+### Contact form (FormSubmit)
 
-- **Contact panel** ("Email us" button) and the footer **Contact** link.
-- **Notify me** on each coming-soon card. It opens an email with the subject `Notify me: <Sport>`.
-- The address is assembled by a small script when the page loads, not written into the HTML, so simple spam bots that scrape pages don't find it.
+The homepage contact panel is a form (Name, Email, Topic, Message) instead of a visible email address. **`hello@centerlinesports.app` doesn't appear anywhere in the site's code.**
+
+```mermaid
+flowchart LR
+    F["Contact form<br/>centerlinesports.app/#contact"] -- "POST (AJAX)" --> FS["FormSubmit<br/>formsubmit.co/&lt;random string&gt;"]
+    FS -- "email" --> IM["ImprovMX<br/>hello@centerlinesports.app"]
+    IM -- "forward" --> G["Owner's Gmail<br/>(filtered into labels)"]
+```
+
+| Item | Detail |
+|---|---|
+| Service | [FormSubmit](https://formsubmit.co), free, no account |
+| Endpoint | `https://formsubmit.co/35d89517e414d0e98bc4469242d8cc7d`, a random string that stands in for the email address (issued after activation) |
+| Sending | The page's script posts to the `/ajax/` version of the endpoint, so visitors stay on the page and see "Thanks! Your message was sent." If the script can't run, the form posts normally and `_next` returns to `/?sent=1#contact`. |
+| Spam | reCAPTCHA off (`_captcha=false`); hidden honeypot field `_honey` |
+| Format | `_template=table`; replies go to the visitor's email |
+| Checks | Name, a valid email, a topic, and a message are required; errors appear under each field |
+| Privacy line | "Any contact info you submit is used only to reply to you. It's never sold and never shared. Messages are delivered by our form service, FormSubmit." |
+
+**Topic → subject tag** (for Gmail filters, e.g. Subject `"CLS Hockey"` → label Hockey):
+
+| Topic | Subject |
+|---|---|
+| Hockey Practice Planner | `[CLS Hockey] New message from centerlinesports.app` |
+| Soccer Practice Planner | `[CLS Soccer] New message from centerlinesports.app` |
+| Mahjong Hand Finder | `[CLS Mahjong] New message from centerlinesports.app` |
+| Coming soon: notify me or suggest a game | `[CLS Coming Soon] …`, or `[CLS Coming Soon] Notify me: <Sport>` from a card |
+| Website or something else | `[CLS General] New message from centerlinesports.app` |
+
+**Notify me:** tapping a coming-soon card scrolls to the form, picks the "Coming soon" topic, and fills in the message.
+
+**Activation (already done):** FormSubmit only accepts forms served from a web address (not a file opened from disk). The one-time activation was sent from a local server (`python3 -m http.server 8000`), confirmed by email, and FormSubmit then emailed the random string. If FormSubmit ever stops working, [Web3Forms](https://web3forms.com) is a drop-in alternative (public access key, 250 free submissions per month).
 
 ---
 
@@ -191,14 +220,14 @@ One self-contained HTML file with inline CSS and a small inline script. No frame
 | Table games | Mahjong card ("Hand Finder" tag), then Pinochle and Euchre coming-soon cards |
 | See the apps | Screenshots. Hockey and Soccer open the apps; Mahjong opens its how-to video. |
 | Questions | 6 tap-to-open FAQ items (`<details>`) |
-| Contact | Navy panel with the email button |
+| Contact | Navy panel with the contact form (see section 4) |
 | Footer | © year (filled in automatically), Blog, FAQ, and Contact links |
 
 - **Brand colors:** navy `#0b1f3a`, red `#c8102e`, ice blue `#4fa8d8`, ink `#172536`, muted `#627184`, paper `#f4f7fa`.
 - **Sport icons** are inline SVG in the page, with no image files, so they stay sharp at any size.
 - **Responsive:** one breakpoint at 760px. Below it, cards stack, coming-soon cards show two per row, and the contact panel stacks.
 - **`<head>`:** description, favicon and Home Screen icon, `theme-color`, Open Graph and Twitter tags (link previews use `assets/share.png`).
-- **Script (end of page):** sets the footer year, builds the email address, and sets each coming-soon card's `mailto:` link.
+- **Script (end of page):** sets the footer year, runs the contact form (checks, topic → subject tag, sending, thank-you message), and makes the coming-soon cards fill in the form.
 
 ---
 
@@ -289,6 +318,7 @@ Each app is a static single-page web app. Details are in each folder's own READM
 | "This Connection Is Not Private" on some devices, while the Mac works | A stray GoDaddy A record or Forwarding sends some lookups to GoDaddy; no valid certificate | Keep only the four GitHub A records, turn off Forwarding, then fix HTTPS below |
 | Settings → Pages: "certificate has not yet been issued" | GitHub's DNS check failed | Fix DNS, wait 10–15 min, clear the custom domain and Save, re-enter `centerlinesports.app` and Save, wait for the green check, then tick **Enforce HTTPS** |
 | Email to `hello@` doesn't arrive | MX/SPF records wrong, an old MX record remains, or Gmail's self-send quirk | ImprovMX → **Check again**; test from a different account; check Spam |
+| Contact form says "Couldn't send just now" | FormSubmit is down or blocking the request | Try again later; check ImprovMX logs; consider Web3Forms |
 | A change isn't showing | Publish still running or stalled, or the browser cache | Check the repo's Actions tab (the retry workflow re-runs a stalled publish); hard-refresh |
 | A Home Screen icon opens partway down the page | The icon saved an address with `#section`, or iOS resumed the last scroll position | Delete the icon, open the page at the top in Safari, then Add to Home Screen again |
 | New icon or link preview not showing | Browsers and messaging apps cache them | Usually clears within a day |
@@ -300,7 +330,6 @@ Each app is a static single-page web app. Details are in each folder's own READM
 - **GoatCounter** (privacy-friendly visit counts, free for non-commercial sites): sign up, pick a site code, and add its one-line script to `index.html`.
 - **Pages for the coming-soon sports and games**, as they're built, each with a launch post on the blog.
 - **A "Latest from the blog" strip** on the homepage showing the newest 2–3 posts.
-- **Contact form** (Formspree or Web3Forms) as an alternative to the email button, if wanted.
 
 ---
 
