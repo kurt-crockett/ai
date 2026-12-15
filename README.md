@@ -222,6 +222,23 @@ Plain HTML pages, like the rest of the site, with no blog engine and no build st
 - **Styles:** everything lives in `blog/blog.css`, with the same brand colors as the homepage.
 - **Each page's `<head>`:** title, description, canonical URL, site icons, a link to the RSS feed, and link-preview tags using the post's image.
 
+### Blog name (under consideration)
+
+The blog's headline is currently **"From the bench"**. These alternatives are being considered:
+
+| Option | Why it fits |
+|---|---|
+| Center Ice | Plays on the Center Line name and hockey's center line; reads as the heart of the site |
+| The Huddle | Works for every sport; feels like news shared with the team |
+| Notes from the Line | Direct nod to Center Line, and less tied to one sport than "the bench" |
+| Chalk Talk | The coaching term for drawing plays on a board, which is what the planners do |
+| Game Notes | Simple and neutral; fits hockey, soccer, and mahjong equally |
+| Between Plays | Casual; suggests tips and updates in the moments between games |
+
+Top picks so far: **Notes from the Line** (ties to the brand) and **Chalk Talk** (suits the practice planners).
+
+To change it, update the `<h1>` in `blog/index.html`. Optionally also update the blog home's `<title>` and the feed `<title>` in `blog/feed.xml`.
+
 ### Adding a post
 
 1. Pick a short slug, such as `drill-of-the-week-1`, and create `blog/<slug>/index.html`. Copy an existing post as a starting point.
