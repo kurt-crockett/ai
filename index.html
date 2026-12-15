@@ -129,8 +129,8 @@
     footer { padding: 24px; text-align: center; color: var(--muted); font-size: .9rem; }
     @media (max-width: 760px) {
       header { align-items: flex-start; flex-direction: column; gap: 12px; }
-      .site-nav { gap: 6px 14px; }
-      .site-nav a { font-size: .86rem; }
+      .site-nav { gap: 6px 12px; }
+      .site-nav a { font-size: .82rem; }
       .hero { grid-template-columns: 1fr; gap: 24px; }
       .logo { width: min(100%, 430px); margin: 0 auto; }
       .sports { grid-template-columns: 1fr; }
@@ -150,9 +150,10 @@
     <a class="wordmark" href="https://centerlinesports.app/">CENTER LINE SPORTS</a>
     <nav class="site-nav" aria-label="Page sections">
       <a href="#sports">Sports</a>
-      <a href="#games">Table games</a>
+      <a href="#games">Games</a>
       <a href="#see-apps">Apps</a>
       <a href="/blog/">Blog</a>
+      <a href="/about/">About</a>
       <a href="#faq">FAQ</a>
       <a href="#contact">Contact</a>
     </nav>
@@ -218,7 +219,7 @@
       <a class="email-btn" id="email-link" href="#contact">Email us</a>
     </section>
   </main>
-  <footer>© <span id="year">2026</span> Center Line Sports · <a href="/blog/" style="color:inherit">Blog</a> · <a href="#faq" style="color:inherit">FAQ</a> · <a href="#contact" id="footer-email" style="color:inherit">Contact</a></footer>
+  <footer>© <span id="year">2026</span> Center Line Sports · <a href="/blog/" style="color:inherit">Blog</a> · <a href="/about/" style="color:inherit">About</a> · <a href="#faq" style="color:inherit">FAQ</a> · <a href="#contact" id="footer-email" style="color:inherit">Contact</a></footer>
   <script>
     (function () {
       document.getElementById("year").textContent = new Date().getFullYear();
