@@ -297,6 +297,8 @@ await test('starting settings in the card file reach a new player', async () => 
   ok(!(await page.isVisible('.mode')), 'did not follow the card settings');
   await page.click('#setbtn'); await page.waitForSelector('#setdlg:not([hidden])');
   ok((await page.getAttribute('#psimple', 'aria-pressed')) === 'true', 'Simple not shown as chosen');
+  const ver = await page.textContent('#setver');
+  ok(/^Mahjong Hand Finder v\d+\.\d+ · build \d{8}-\d{4}$/.test(ver), 'version not shown in Settings: ' + ver);
   ok(!page.errors.length, page.errors.join(' | '));
   await ctx.close();
 });

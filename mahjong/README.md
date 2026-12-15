@@ -9,6 +9,7 @@
 - **Editing, publishing and backing up the card (admin):** [mahjong_updating_hands.md](mahjong_updating_hands.md)
 - **2-minute iPhone check after big updates:** [mahjong_iphone_checklist.md](mahjong_iphone_checklist.md)
 - **Technical architecture (how it's built):** [ARCHITECTURE.md](ARCHITECTURE.md)
+- **Version history:** [VERSIONS.md](VERSIONS.md) (the version is shown at the bottom of Settings)
 
 ## Features
 
