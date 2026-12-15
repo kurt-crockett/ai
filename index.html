@@ -80,6 +80,21 @@
     .soon-card svg { width: 56px; height: 56px; }
     .soon-card strong { font-size: 1.05rem; }
     .soon-card .tag { padding: 3px 10px; border-radius: 999px; background: #e8f3fa; color: #1f6f99; font-size: .7rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .faq-list { margin-top: 18px; border: 1px solid #e1e8ef; border-radius: 18px; background: white; overflow: hidden; }
+    .faq-list details { border-top: 1px solid #e1e8ef; }
+    .faq-list details:first-child { border-top: 0; }
+    .faq-list summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 24px; color: var(--navy); font-weight: 700; cursor: pointer; list-style: none; }
+    .faq-list summary::-webkit-details-marker { display: none; }
+    .faq-list summary::after { content: "+"; color: var(--red); font-size: 1.4rem; font-weight: 400; line-height: 1; }
+    .faq-list details[open] summary::after { content: "\2212"; }
+    .faq-list details p { margin: 0; padding: 0 24px 20px; max-width: 70ch; color: var(--muted); line-height: 1.65; }
+    .faq-list a, .contact a.text-link { color: var(--navy); }
+    .contact { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 56px; padding: clamp(24px, 4vw, 40px); border-radius: 24px; background: var(--navy); color: var(--white); }
+    .contact h2 { margin: 8px 0 8px; font-size: clamp(1.5rem, 3vw, 2rem); letter-spacing: -.02em; }
+    .contact p { margin: 0; color: #c9d6e4; line-height: 1.6; }
+    .contact .eyebrow { color: var(--blue); }
+    .email-btn { flex-shrink: 0; padding: 14px 22px; border-radius: 999px; background: var(--red); color: white; font-weight: 700; text-decoration: none; white-space: nowrap; }
+    .email-btn:hover, .email-btn:focus-visible { background: #a50d26; }
     footer { padding: 24px; text-align: center; color: var(--muted); font-size: .9rem; }
     @media (max-width: 760px) {
       header { align-items: flex-start; flex-direction: column; }
@@ -90,6 +105,9 @@
       .sport-icon { width: 68px; height: 68px; }
       .soon { grid-template-columns: repeat(2, 1fr); }
       .sports.two, .sports.games { grid-template-columns: 1fr; }
+      .contact { flex-direction: column; align-items: flex-start; }
+      .faq-list summary { padding: 16px 18px; }
+      .faq-list details p { padding: 0 18px 18px; }
     }
   </style>
 </head>
@@ -135,7 +153,33 @@
       <div class="soon-card"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-20 20 35)"><rect x="8" y="18" width="24" height="34" rx="3.5" fill="#fff" stroke="#0b1f3a" stroke-width="2.5"/><text x="13" y="29" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#0b1f3a">9</text><text x="20" y="44" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#0b1f3a">&#9827;</text></g><g transform="rotate(0 32 30)"><rect x="20" y="13" width="24" height="34" rx="3.5" fill="#fff" stroke="#0b1f3a" stroke-width="2.5"/><text x="25" y="24" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#0b1f3a">A</text><text x="32" y="39" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#0b1f3a">&#9824;</text></g><g transform="rotate(18 44 33)"><rect x="32" y="16" width="24" height="34" rx="3.5" fill="#fff" stroke="#0b1f3a" stroke-width="2.5"/><text x="37" y="27" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#c8102e">J</text><text x="44" y="42" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#c8102e">&#9829;</text></g></svg><strong>Euchre</strong><span class="tag">Coming soon</span></div>
     </nav>
     </section>
+    <div class="eyebrow group-head" id="faq">Questions</div>
+    <section class="faq-list" aria-label="Frequently asked questions">
+      <details><summary>Is it free? Do I need an account?</summary><p>Yes, every app is free, and there's nothing to sign up for. The practice planners open straight away. Mahjong Hand Finder asks once for the card password, which you get from whoever shared the app with you.</p></details>
+      <details><summary>Where are my practice plans saved?</summary><p>On the device and browser you're using. Plans save automatically as you work and aren't sent anywhere. To move plans to another device, or to keep a backup, use Export in the app, then Import on the other device. The app reminds you to back up now and then.</p></details>
+      <details><summary>Can I put an app on my iPhone or iPad Home Screen?</summary><p>Yes. Open the app in Safari, tap Share, then Add to Home Screen. It then opens like any other app. On a Mac, bookmark it, or choose Install in Chrome's address bar. There's also a <a href="https://centerlinesports.app/mahjong/installapp.html">short install video</a>.</p></details>
+      <details><summary>Do the apps work without internet?</summary><p>Yes. After you've opened an app once with internet, it keeps a copy on your device, so it works at a rink or field with no signal. When there's a new version, you'll see a Reload banner.</p></details>
+      <details><summary>Can I share a drill with another coach?</summary><p>Yes. Each drill can be shared as a link. Opening the link shows the drill, and player names from your roster are left out.</p></details>
+      <details><summary>When are football, pinochle, and the other games coming?</summary><p>Each one goes live here as soon as it's ready, and its card switches from Coming soon to a link. If there's one you'd like first, email us.</p></details>
+    </section>
+    <section class="contact" id="contact" aria-labelledby="contact-title">
+      <div>
+        <div class="eyebrow">Get in touch</div>
+        <h2 id="contact-title">Questions or ideas?</h2>
+        <p>Ask about the apps, report a problem, or suggest the next sport or game.</p>
+      </div>
+      <a class="email-btn" id="email-link" href="#contact">Email us</a>
+    </section>
   </main>
-  <footer>© <span id="year">2026</span> Center Line Sports · <a href="https://centerlinesports.app/" style="color:inherit">centerlinesports.app</a></footer>
+  <footer>© <span id="year">2026</span> Center Line Sports · <a href="#faq" style="color:inherit">FAQ</a> · <a href="#contact" id="footer-email" style="color:inherit">Contact</a></footer>
+  <script>
+    (function () {
+      var addr = ["hello", "centerlinesports.app"].join("@");
+      var link = document.getElementById("email-link");
+      link.href = "mailto:" + addr + "?subject=" + encodeURIComponent("Center Line Sports");
+      link.textContent = "Email " + addr;
+      document.getElementById("footer-email").href = link.href;
+    })();
+  </script>
 </body>
 </html>
