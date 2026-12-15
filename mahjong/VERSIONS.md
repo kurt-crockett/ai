@@ -1,6 +1,6 @@
 # Mahjong Hand Finder versions
 
-Current version: **2.5** (shown at the bottom of **Settings**, with the build stamp, for example *Mahjong Hand Finder v2.5 · build 20261215-1200*).
+Current version: **2.6** (shown at the bottom of **Settings**, with the build stamp, for example *Mahjong Hand Finder v2.6 · build 20261215-1240*).
 
 The version number changes for each release. The build stamp changes every time the page is published, and phones use it to offer the update.
 
@@ -16,6 +16,7 @@ The version number changes for each release. The build stamp changes every time 
 | 2.3 | Dec 13, 2026 | Pass suggestions as rack-size tiles (tap one to take it off the rack); pull-down bar under the rack shows the title and gear after scrolling |
 | 2.4 | Dec 13, 2026 | Faster ranking, Share hand link, game log, VoiceOver labels, What's new card after updates, smaller videos |
 | 2.5 | Dec 15, 2026 | New address centerlinesports.app/mahjong (offline and updates work there); no empty space under short Settings tabs; on phones each hand's title has its own line; version shown in Settings |
+| 2.6 | Dec 15, 2026 | Help and sharing at the bottom of Settings: How to use and How to install videos, the printable flyer (PDF), and Share the app |
 
 ## How to release a new version
 

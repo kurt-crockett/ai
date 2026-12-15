@@ -50,6 +50,7 @@ These match the **What's new** card in the app.
 - Scrolled down? **Pull the bar under the rack** to see the title and gear.
 - **Works without internet** once opened, and **updates itself** when a new version or card is published.
 - Works with **VoiceOver**: tiles are read by name.
+- **Help and sharing** at the bottom of Settings: the how-to videos, the printable flyer, and **Share the app**.
 - **Mahjong Guru**: double-tap the Guru on the lock screen.
 
 ### For the admin

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-build" content="20261215-1154">
+<meta name="app-build" content="20261215-1233">
 <meta name="theme-color" content="#0f5a3c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -449,7 +449,7 @@ body:not(.admin) .admin-only{display:none!important}
 .stabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:light-dark(#e7e1d2,#2a2a26);padding:4px;border-radius:12px;margin:8px 0 6px}
 .stab{min-height:52px;flex-direction:column;gap:1px;padding:4px 2px;border:0;border-radius:9px;background:transparent;font-size:13px;font-weight:700;line-height:1.1;text-align:center;color:var(--ink)}
 .stab .cnt{font-size:11px;font-weight:600;color:var(--mut)}.stab[aria-selected=true]{background:var(--card);box-shadow:0 1px 3px #0003;color:#0f5a3c}.stab[aria-selected=true] .cnt{color:#0f5a3c}
-#spanel{min-height:0}.setver{text-align:center;font-size:13px;margin-top:12px}#setsrc{margin-top:14px}
+#spanel{min-height:0}.setver{text-align:center;font-size:13px;margin-top:12px}.helpgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.helpgrid .btn,#shareapp{font-size:15px}.helpgrid .btn{text-decoration:none;text-align:center;padding:6px 10px;line-height:1.2}#sharemsg:empty{display:none}#setsrc{margin-top:14px}
 .setgrp{margin:14px 0 4px;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
 .sw{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line);cursor:pointer}.sw span{flex:1}.sw b{display:block;font-size:16px}.sw small{display:block;color:var(--mut);font-size:13px;line-height:1.3}
 .sw input{appearance:none;-webkit-appearance:none;width:50px;height:30px;border-radius:15px;background:#c9c3b3;position:relative;flex:none;cursor:pointer;transition:background .15s;margin:0}
@@ -489,6 +489,14 @@ body.f-no-dead.f-no-jx .mode{display:none!important}
   <p class="setnote" id="setsrc"></p>
   <div class="cbar"><button type="button" id="setnews">See what's new</button></div>
   <div class="cbar"><button type="button" id="setreset" hidden>Use the card's starting settings</button></div>
+  <p class="setgrp">Help and sharing</p>
+  <div class="helpgrid">
+    <a class="btn" href="https://centerlinesports.app/mahjong/howtouseapp.html" target="_blank" rel="noopener">How to use (video)</a>
+    <a class="btn" href="https://centerlinesports.app/mahjong/installapp.html" target="_blank" rel="noopener">How to install (video)</a>
+    <a class="btn" href="https://centerlinesports.app/mahjong/flyer.pdf" target="_blank" rel="noopener">Printable flyer (PDF)</a>
+    <button type="button" id="shareapp">Share the app</button>
+  </div>
+  <p id="sharemsg" class="bmsg" aria-live="polite"></p>
   <p class="setnote setver" id="setver"></p>
   <div class="admin-only setadmin"><h3>Starting settings for players</h3>
     <p class="setnote">Players who haven't changed their own settings get these. They're saved in the card file, so they reach players when you publish the card.</p>
@@ -829,6 +837,7 @@ const NEWS={id:'2026-12-13-all',date:'December 13, 2026',intro:'Everything MJ Fi
     ['','Scrolled down? <b>Pull the bar under the rack</b> to see the title and gear.'],
     ['','<b>Works without internet</b> once opened, and <b>updates itself</b> when a new version or card is published.'],
     ['','Works with <b>VoiceOver</b>: tiles are read by name.'],
+    ['','<b>Help and sharing</b> at the bottom of Settings: the how-to videos, a printable flyer, and <b>Share the app</b>.'],
     ['guru','<b>Mahjong Guru</b>: double-tap the Guru on the lock screen.']]]]};
 const firstVisit=!store.get('mj.lastfile')&&!store.get('mj.hand')&&!store.get('mj.seennews');
 if(firstVisit)store.set('mj.seennews',NEWS.id);
@@ -930,6 +939,10 @@ $('mrack').onclick=()=>setMode('rack');$('mdead').onclick=()=>setMode('dead');$(
 $('newgame').onclick=()=>{if(!hand.length&&!dead.length&&!jx.length&&!store.get('mj.pin'))return;snap();hand=[];dead=[];jx=[];setDisc('');store.set('mj.pin','');setMode('rack');
   $('phint').textContent='New game started. Undo brings back the last game.'};
 const WALL=ORDER.flatMap(t=>Array(maxOf(t)).fill(t));
+/* ---------- share the app (Settings > Help and sharing) ---------- */
+$('shareapp').onclick=async()=>{const url='https://centerlinesports.app/mahjong/',m=$('sharemsg');m.textContent='';
+  try{if(navigator.share){await navigator.share({title:'Mahjong Hand Finder',text:'Tap in your mahjong tiles and see the best hands on the card.',url});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(url);m.textContent='Link copied. Paste it in a message to share the app.'}catch(e){m.textContent='Share this link: '+url}};
 /* ---------- share a hand: a link with the rack (and dead tiles) after # ---------- */
 function handLink(){let u=location.origin+location.pathname+'#hand='+hand.join('.');if(F.dead&&dead.length)u+='&dead='+dead.join('.');return u}
 $('share').onclick=async()=>{if(!hand.length){$('phint').textContent='Add your tiles first, then tap Share hand.';return}
@@ -1380,7 +1393,7 @@ renderRack();
 </script>
 <div id="updbar" class="updbar" role="status" hidden><span>A new version is ready.</span><button type="button" id="updbtn">Update</button></div>
 <script>{/* App version: bump with each release and add a line to VERSIONS.md. */
-const APP_VERSION='2.5';const bs=(document.querySelector('meta[name=app-build]')||{}).content||'';
+const APP_VERSION='2.6';const bs=(document.querySelector('meta[name=app-build]')||{}).content||'';
 const v=document.getElementById('setver');if(v)v.textContent='Mahjong Hand Finder v'+APP_VERSION+(bs?' · build '+bs:'');window.APP_VERSION=APP_VERSION}</script>
 <script>{/* Update check: Home Screen apps keep the old page; this fetches the page fresh and reloads when the build stamp changes. */
 const cur=(document.querySelector('meta[name=app-build]')||{}).content||'';let busy=false,nb='';
