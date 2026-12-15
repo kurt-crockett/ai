@@ -1,74 +1,254 @@
-# Project Title
+# Center Line Sports
 
-Simple overview of use/purpose.
+**Live site:** https://centerlinesports.app
+**Repository:** `kurt-crockett/ai` (GitHub Pages, `main` branch, repo root)
 
-## Render Webpage on GitHub
-Syntax URL:
+Center Line Sports is a free, static website that links to a set of web apps for sports and table games:
+
+| App | Path | What it does |
+|---|---|---|
+| Hockey Practice Planner | [`/hockey/`](https://centerlinesports.app/hockey/) | Draw, save, and animate drills on an NHL rink |
+| Soccer Practice Planner | [`/soccer/`](https://centerlinesports.app/soccer/) | Draw, save, and animate drills on a soccer field |
+| Mahjong Hand Finder (MJ Finder) | [`/mahjong/`](https://centerlinesports.app/mahjong/) | Tap in tiles and rank the hands on the card |
+
+Coming soon (listed on the homepage, not built yet): Football, Baseball, Basketball, Lacrosse, Golf, Pinochle, Euchre.
+
+There are no servers, databases, or accounts. Everything is static files served by GitHub Pages, and each app keeps its data in the visitor's own browser.
+
+---
+
+## 1. System overview
+
+```mermaid
+flowchart LR
+    V["Visitor<br/>iPhone · iPad · Mac"]
+
+    subgraph GD["GoDaddy (domain registrar and DNS)"]
+        DNS["DNS zone<br/>centerlinesports.app"]
+    end
+
+    subgraph GH["GitHub"]
+        REPO["Repo kurt-crockett/ai<br/>branch main"]
+        PAGES["GitHub Pages<br/>static hosting"]
+        LE["Let's Encrypt certificate<br/>(issued by GitHub)"]
+        ACT["GitHub Actions<br/>tests and publish retry"]
+    end
+
+    subgraph IM["ImprovMX (free plan)"]
+        FWD["Email forwarding<br/>hello@centerlinesports.app"]
+    end
+
+    INBOX["Owner's Gmail inbox"]
+
+    V -- "1. Look up name" --> DNS
+    DNS -- "A records → GitHub" --> PAGES
+    DNS -- "MX records → ImprovMX" --> FWD
+    V -- "2. HTTPS request" --> PAGES
+    LE -. "certificate" .-> PAGES
+    REPO -- "push to main publishes" --> PAGES
+    REPO --> ACT
+    V -- "Email us / Notify me<br/>(visitor's mail app)" --> FWD
+    FWD -- "forwards" --> INBOX
 ```
-https://<username>.github.io/<repo-name>/your-file.html
+
+| Layer | Provider | Role |
+|---|---|---|
+| Domain | GoDaddy | Owns `centerlinesports.app` and hosts its DNS zone |
+| Website hosting | GitHub Pages | Serves the files in this repo |
+| HTTPS | GitHub Pages (Let's Encrypt) | Free certificate, renewed automatically |
+| Email | ImprovMX (free plan) | Forwards `hello@centerlinesports.app` to the owner's Gmail |
+| Automation | GitHub Actions | App smoke tests; retries a stalled Pages publish |
+
+---
+
+## 2. Domain and DNS (GoDaddy)
+
+The domain is registered at GoDaddy, and its DNS records are managed there (GoDaddy → My Products → the domain → **DNS**).
+
+### Required records
+
+| Type | Name | Value | Priority | Purpose |
+|---|---|---|---|---|
+| A | `@` | `185.199.108.153` | | Website (GitHub Pages) |
+| A | `@` | `185.199.109.153` | | Website (GitHub Pages) |
+| A | `@` | `185.199.110.153` | | Website (GitHub Pages) |
+| A | `@` | `185.199.111.153` | | Website (GitHub Pages) |
+| CNAME | `www` | `kurt-crockett.github.io` | | `www.centerlinesports.app` → site |
+| MX | `@` | `mx1.improvmx.com` | 10 | Email (ImprovMX) |
+| MX | `@` | `mx2.improvmx.com` | 20 | Email (ImprovMX, backup) |
+| TXT | `@` | `v=spf1 include:spf.improvmx.com ~all` | | SPF for forwarded mail |
+
+### Rules
+
+- **No other A records for `@`.** GoDaddy sometimes adds a "Parked" A record or turns on **Forwarding**. Either one sends some visitors to a GoDaddy server that has no certificate for this domain, which shows "This Connection Is Not Private" (see [Troubleshooting](#9-troubleshooting)).
+- **No other MX records.** Old GoDaddy mail records (for example `*.secureserver.net`) must be removed, or some mail goes there.
+- **Only one SPF (`v=spf1`) TXT record.** If another service needs SPF, merge its `include:` into this one line.
+- **CAA records**, if any, must allow `letsencrypt.org`, or GitHub can't issue the certificate.
+- Website records (A, CNAME) and email records (MX, TXT) are independent. Changing one doesn't affect the other.
+
+---
+
+## 3. Web hosting (GitHub Pages)
+
+| Setting | Value |
+|---|---|
+| Source | Deploy from branch `main`, folder `/` (root) |
+| Custom domain | `centerlinesports.app` (stored in the [`CNAME`](CNAME) file) |
+| Enforce HTTPS | On |
+
+- **Publishing:** every push to `main` triggers GitHub's "pages build and deployment" workflow. Changes are usually live in 1–2 minutes.
+- **`CNAME` file:** holds the custom domain. Don't delete it. Clearing and re-saving the custom domain in Settings → Pages removes and re-creates it.
+- **Old address:** `https://kurt-crockett.github.io/ai/...` redirects to `https://centerlinesports.app/...`.
+- **[`.github/workflows/pages-retry.yml`](.github/workflows/pages-retry.yml):** GitHub's own publish step sometimes stalls and fails. This workflow re-runs a failed publish automatically, up to 2 more times.
+
+### HTTPS and the `.app` domain
+
+Every `.app` domain is on the browsers' HSTS preload list, so Safari, Chrome, and others **only** connect over HTTPS. The site doesn't work at all without a valid certificate.
+
+GitHub issues the certificate (Let's Encrypt) after its DNS check passes, then renews it automatically. If the check fails (usually because of a stray DNS record), no certificate is issued, and **Enforce HTTPS** shows "certificate has not yet been issued". To fix it, see [Troubleshooting](#9-troubleshooting).
+
+---
+
+## 4. Email (ImprovMX)
+
+```mermaid
+sequenceDiagram
+    participant S as Sender (visitor)
+    participant DNS as GoDaddy DNS
+    participant IM as ImprovMX
+    participant G as Owner's Gmail
+    S->>DNS: Where does mail for centerlinesports.app go?
+    DNS-->>S: MX → mx1 / mx2.improvmx.com
+    S->>IM: Message to hello@centerlinesports.app
+    IM->>G: Forward to the owner's Gmail
+    Note over G: Replies come from the Gmail address<br/>(sending as hello@ needs a paid plan)
 ```
-Actual URL:
+
+| Item | Detail |
+|---|---|
+| Address | `hello@centerlinesports.app` |
+| Plan | ImprovMX Free: 1 domain, up to 25 aliases, 500 forwarded emails per day, 7-day logs |
+| Destination | The owner's Gmail inbox (set in the ImprovMX dashboard) |
+| Sending as `hello@` | Not on the free plan. Replies go out from the Gmail address. Sending as `hello@` needs a paid ImprovMX plan (SMTP) and Gmail's "Send mail as". |
+| Dashboard check | ImprovMX → domain → **Check again** shows a green check when MX and SPF are correct |
+
+**Testing tip:** send the test from a *different* account than the Gmail it forwards to. Gmail often files a message you sent to yourself only under Sent, so the forwarding looks broken when it isn't. Check Spam the first time.
+
+### Where the site uses the address
+
+- **Contact panel** ("Email us" button) and the footer **Contact** link.
+- **Notify me** on each coming-soon card. It opens an email with the subject `Notify me: <Sport>`.
+- The address is assembled by a small script when the page loads, not written into the HTML, so simple spam bots that scrape pages don't find it.
+
+---
+
+## 5. Repository layout
+
 ```
-https://kurt-crockett.github.io/ai/BoltForge.html
+/
+├── index.html            Homepage (centerlinesports.app)
+├── 404.html              "Offside: That page isn't here" page
+├── CNAME                 Custom domain for GitHub Pages
+├── README.md             This file
+├── assets/
+│   ├── center-line-sports-logo.png   Logo used on the homepage and 404
+│   ├── favicon.svg, favicon-32.png   Browser tab icon
+│   ├── apple-touch-icon.png          iPhone/iPad Home Screen icon (180×180)
+│   ├── share.png                     Link-preview image (1200×630)
+│   └── hockey-/soccer-/mahjong-preview.jpg   "See the apps" screenshots
+├── hockey/               Hockey Practice Planner (live)
+├── soccer/               Soccer Practice Planner (live)
+├── mahjong/              Mahjong Hand Finder (live)
+├── hockey-preview/       Test copy of the hockey app for a pull request (separate data)
+├── soccer-preview/       Test copy of the soccer app for a pull request (separate data)
+├── boltforge/            BoltForge: macOS STL fastener generator (+ web version)
+├── centerlineice/        Center Line Ice brand files (logo, business card, letterhead)
+├── spotify/              Song-clip player page
+├── flag/                 Flag mounting ring design notes
+└── .github/workflows/    hockey-, soccer-, mahjong-tests.yml; pages-retry.yml
 ```
 
-* [Resource Article](https://www.google.com/search?q=how+do+i+get+the+link+to+an+html+file+on+github&oq=how+do+i+get+the+link+to+an+html+file+on+git&gs_lcrp=EgZjaHJvbWUqBwgBECEYoAEyBggAEEUYOTIHCAEQIRigATIHCAIQIRigATIHCAMQIRigATIHCAQQIRigAdIBCTEzNzA3ajBqNKgCAbACAQ&sourceid=chrome&source=chrome.ob&ie=UTF-8)
+Everything in the repo is public and reachable at `centerlinesports.app/<path>`, including the folders that aren't linked from the homepage.
 
-## Description
+---
 
-An in-depth paragraph about your project and overview of use.
+## 6. Homepage design (`index.html`)
 
-## Getting Started
+One self-contained HTML file with inline CSS and a small inline script. No frameworks, no build step.
 
-### Dependencies
+| Section | Notes |
+|---|---|
+| Header | Wordmark plus a menu: Sports · Table games · Apps · FAQ · Contact (smooth-scroll links) |
+| Hero | Logo, "Play at Center Line.", one-line intro |
+| Sports | Hockey and Soccer cards (with "Practice Planner" tags), then 5 coming-soon cards |
+| Table games | Mahjong card ("Hand Finder" tag), then Pinochle and Euchre coming-soon cards |
+| See the apps | Screenshots. Hockey and Soccer open the apps; Mahjong opens its how-to video. |
+| Questions | 6 tap-to-open FAQ items (`<details>`) |
+| Contact | Navy panel with the email button |
+| Footer | © year (filled in automatically), FAQ and Contact links |
 
-* Describe any prerequisites, libraries, OS version, etc., needed before installing program.
-* ex. Windows 10
+- **Brand colors:** navy `#0b1f3a`, red `#c8102e`, ice blue `#4fa8d8`, ink `#172536`, muted `#627184`, paper `#f4f7fa`.
+- **Sport icons** are inline SVG in the page, with no image files, so they stay sharp at any size.
+- **Responsive:** one breakpoint at 760px. Below it, cards stack, coming-soon cards show two per row, and the contact panel stacks.
+- **`<head>`:** description, favicon and Home Screen icon, `theme-color`, Open Graph and Twitter tags (link previews use `assets/share.png`).
+- **Script (end of page):** sets the footer year, builds the email address, and sets each coming-soon card's `mailto:` link.
 
-### Installing
+---
 
-* How/where to download your program
-* Any modifications needed to be made to files/folders
+## 7. App architecture (summary)
 
-### Executing program
+Each app is a static single-page web app. Details are in each folder's own README and docs.
 
-* How to run the program
-* Step-by-step bullets
-```
-code blocks for commands
-```
+| | Hockey / Soccer planners | Mahjong Hand Finder |
+|---|---|---|
+| Code | ES modules in `src/`, joined into one `hockey.html` / `soccer.html` by `build.mjs` (Node, no dependencies) | `mahjong.html` plus JSON card files |
+| Data | IndexedDB in the visitor's browser; settings in localStorage. Nothing is sent to a server. | The card file is encrypted (AES-GCM, key from the card password via PBKDF2). Players need the card password once per session. |
+| Moving data | Export/Import JSON files; drill links pack the drill into the URL after `#drill=` (never sent to a server) | Admin publishes card updates to GitHub from inside the app |
+| Offline | `sw.js` service worker keeps a copy; shows a Reload banner when a new version is posted | `sw.js` service worker; updates itself when a new version or card is published |
+| Home Screen | `manifest.webmanifest` (`start_url` = the app page, `display: standalone`) | Add to Home Screen from Safari |
+| Tests | Playwright smoke tests in `tests/`, run by GitHub Actions | Playwright smoke tests with a made-up practice card |
+| Docs | `README.md`, `HOW-TO-USE.md` | `README.md`, `ARCHITECTURE.md`, `mahjong.md`, help videos |
 
-## Help
+---
 
-Any advise for common problems or issues.
-```
-command to run if program contains helper info
-```
+## 8. Making changes
 
-## Authors
+1. Edit files locally (the owner keeps a copy in `~/Documents/ai`), or edit on GitHub.
+2. Commit and push to `main`, or use **Add file → Upload files** on GitHub.
+3. GitHub Pages publishes in about 1–2 minutes. Hard-refresh the page to see the change (Cmd+Shift+R on Mac).
+4. For the planners, edit `src/`, run `node hockey/build.mjs` (or `soccer/build.mjs`), and commit both the source and the built HTML.
 
-Contributors names and contact info
+**Adding a coming-soon sport as a live app:** add its folder (for example `/football/`), then in `index.html` replace its `soon-card` with a full `sport` card linking to it, and add a screenshot under "See the apps".
 
-ex. Dominique Pizzie  
-ex. [@DomPizzie](https://twitter.com/dompizzie)
+**Keep the local copy in sync.** After changes are pushed from elsewhere, download the updated files so an old local copy doesn't overwrite them.
 
-## Version History
+---
 
-* 0.2
-    * Various bug fixes and optimizations
-    * See [commit change]() or See [release history]()
-* 0.1
-    * Initial Release
+## 9. Troubleshooting
 
-## License
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| "This Connection Is Not Private" on some devices, while the Mac works | A stray GoDaddy A record or Forwarding sends some lookups to GoDaddy; no valid certificate | Keep only the four GitHub A records, turn off Forwarding, then fix HTTPS below |
+| Settings → Pages: "certificate has not yet been issued" | GitHub's DNS check failed | Fix DNS, wait 10–15 min, clear the custom domain and Save, re-enter `centerlinesports.app` and Save, wait for the green check, then tick **Enforce HTTPS** |
+| Email to `hello@` doesn't arrive | MX/SPF records wrong, an old MX record remains, or Gmail's self-send quirk | ImprovMX → **Check again**; test from a different account; check Spam |
+| A change isn't showing | Publish still running or stalled, or the browser cache | Check the repo's Actions tab (the retry workflow re-runs a stalled publish); hard-refresh |
+| A Home Screen icon opens partway down the page | The icon saved an address with `#section`, or iOS resumed the last scroll position | Delete the icon, open the page at the top in Safari, then Add to Home Screen again |
+| New icon or link preview not showing | Browsers and messaging apps cache them | Usually clears within a day |
 
-This project is licensed under the [NAME HERE] License - see the LICENSE.md file for details
+---
 
-## Acknowledgments
+## 10. Planned / optional
 
-Inspiration, code snippets, etc.
-* [awesome-readme](https://github.com/matiassingers/awesome-readme)
-* [PurpleBooth](https://gist.github.com/PurpleBooth/109311bb0361f32d87a2)
-* [dbader](https://github.com/dbader/readme-template)
-* [zenorocha](https://gist.github.com/zenorocha/4526327)
-* [fvcproductions](https://gist.github.com/fvcproductions/1bfc2d4aecb01a834b46)
+- **GoatCounter** (privacy-friendly visit counts, free for non-commercial sites): sign up, pick a site code, and add its one-line script to `index.html`.
+- **Pages for the coming-soon sports and games**, as they're built.
+- **Contact form** (Formspree or Web3Forms) as an alternative to the email button, if wanted.
+
+---
+
+## Costs
+
+| Item | Cost |
+|---|---|
+| `centerlinesports.app` domain | GoDaddy annual renewal |
+| GitHub Pages hosting and HTTPS | Free |
+| ImprovMX forwarding | Free plan |
