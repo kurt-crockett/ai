@@ -160,15 +160,29 @@ flowchart LR
 
 **Why not FormSubmit:** FormSubmit was tried first, but its activation for the live domain kept timing out, and its replies took over a minute. Web3Forms needs no per-site activation: the key is emailed when you create it on web3forms.com.
 
-**Topic → subject tag** (for Gmail filters, e.g. Subject `"CLS Hockey"` → label Hockey):
+**Topic → email values.** The dropdown shows the full name, but the email's **Topic** row shows the option's short *value*, and the subject starts with a tag:
 
-| Topic | Subject |
+| Dropdown shows | Topic row in the email (value) | Subject |
+|---|---|---|
+| Hockey Practice Planner | `Hockey` | `[CLS Hockey] New message from centerlinesports.app` |
+| Soccer Practice Planner | `Soccer` | `[CLS Soccer] New message from centerlinesports.app` |
+| Mahjong Hand Finder | `Mahjong` | `[CLS Mahjong] New message from centerlinesports.app` |
+| Coming soon: notify me or suggest a game | `Coming soon` | `[CLS Coming Soon] …`, or `[CLS Coming Soon] Notify me: <Sport>` from a card |
+| Website or something else | `General` | `[CLS General] New message from centerlinesports.app` |
+
+The values and tags are set in `index.html` on each `<option>` (`value` and `data-tag`).
+
+**Gmail filters (recommended setup).** Filter on the **subject tag**, not the Topic value. The tag is always at the start of the subject, while a plain word like "Hockey" could also appear in the body of an unrelated message.
+
+| Gmail filter: Subject | Apply label |
 |---|---|
-| Hockey Practice Planner | `[CLS Hockey] New message from centerlinesports.app` |
-| Soccer Practice Planner | `[CLS Soccer] New message from centerlinesports.app` |
-| Mahjong Hand Finder | `[CLS Mahjong] New message from centerlinesports.app` |
-| Coming soon: notify me or suggest a game | `[CLS Coming Soon] …`, or `[CLS Coming Soon] Notify me: <Sport>` from a card |
-| Website or something else | `[CLS General] New message from centerlinesports.app` |
+| `"CLS Hockey"` | Hockey |
+| `"CLS Soccer"` | Soccer |
+| `"CLS Mahjong"` | Mahjong |
+| `"CLS Coming Soon"` | Coming Soon |
+| `"CLS General"` | General |
+
+To create each one: Gmail search bar → filter icon → put the text (with quotes) in **Subject** → **Create filter** → **Apply the label** (and optionally **Also apply filter to matching conversations**) → **Create filter**.
 
 **Notify me:** tapping a coming-soon card scrolls to the form, picks the "Coming soon" topic, and fills in the message.
 
