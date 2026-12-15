@@ -13,7 +13,7 @@ Center Line Sports is a free, static website that links to a set of web apps for
 
 The site also has a **[blog](https://centerlinesports.app/blog/)** (`/blog/`) for news, app updates, and tips.
 
-Coming soon (listed on the homepage, not built yet): Football, Baseball, Basketball, Lacrosse, Golf, Pinochle, Euchre.
+Coming soon (listed on the homepage, not built yet): Football, Baseball, Basketball, Lacrosse, Golf, Volleyball, Pinochle, Euchre.
 
 There are no servers, databases, or accounts. Everything is static files served by GitHub Pages, and each app keeps its data in the visitor's own browser.
 
@@ -234,7 +234,7 @@ One self-contained HTML file with inline CSS and a small inline script. No frame
 |---|---|
 | Header | Wordmark plus a menu: Sports · Games · Apps · Blog · About · FAQ · Contact (Sports, Games, and Apps scroll on the page; the rest open their own pages) |
 | Hero | Logo, "Play at Center Line.", one-line intro |
-| Sports | Hockey and Soccer cards (with "Practice Planner" tags), then 5 coming-soon cards |
+| Sports | Hockey and Soccer cards (with "Practice Planner" tags), then 6 coming-soon cards |
 | Table games | Mahjong card ("Hand Finder" tag), then Pinochle and Euchre coming-soon cards |
 | See the apps | Screenshots. Hockey and Soccer open the apps; Mahjong opens its how-to video. |
 | Help strip | Two cards: **Read the FAQ** → `/faq/` and **Send us a message** → `/contact/` |
