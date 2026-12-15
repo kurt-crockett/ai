@@ -434,6 +434,7 @@ struct ContentView: View {
                     if !status.isEmpty {
                         Text(status).font(.caption).foregroundColor(.secondary)
                     }
+                    Text("BoltForge v\(Fastener.version)").font(.caption2).foregroundColor(.secondary)
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 6) {
@@ -618,6 +619,7 @@ struct ContentView: View {
                     if !status.isEmpty {
                         Text(status).font(.caption).foregroundColor(.secondary)
                     }
+                    Text("BoltForge v\(Fastener.version)").font(.caption2).foregroundColor(.secondary)
                 }
                 Spacer()
                 HStack {

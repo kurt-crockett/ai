@@ -348,6 +348,7 @@
       ctl.append(...sizeGroup());
       ctl.append(...(S.cfg.kind === 'Bolt' ? boltControls() : S.cfg.kind === 'Nut' ? nutControls() : washerControls()));
       ctl.append(favoritesGroup());
+      ctl.append(h('div', { class: 'note ver' }, 'BoltForge v' + BF.VERSION + ' · what\'s new is in VERSIONS.md'));
     }
     ctl.scrollTop = y;
     document.getElementById('modePart').classList.toggle('on', S.mode === 'part'); document.getElementById('modePlate').classList.toggle('on', S.mode === 'plate');
@@ -362,6 +363,7 @@
 
   // ------------------------------------------------------------ generation + preview
   const viewer = new Viewer(document.getElementById('gl'), true);
+  document.getElementById('ver').textContent = 'BoltForge v' + BF.VERSION;
   const statusEl = document.getElementById('status'), warnEl = document.getElementById('warn');
   let timer = 0, gen = 0;
   function schedule() { clearTimeout(timer); statusEl.textContent = 'Updating…'; timer = setTimeout(() => requestAnimationFrame(regenerate), 120); }
