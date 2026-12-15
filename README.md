@@ -11,6 +11,8 @@ Center Line Sports is a free, static website that links to a set of web apps for
 | Soccer Practice Planner | [`/soccer/`](https://centerlinesports.app/soccer/) | Draw, save, and animate drills on a soccer field |
 | Mahjong Hand Finder (MJ Finder) | [`/mahjong/`](https://centerlinesports.app/mahjong/) | Tap in tiles and rank the hands on the card |
 
+The site also has a **[blog](https://centerlinesports.app/blog/)** (`/blog/`) for news, app updates, and tips.
+
 Coming soon (listed on the homepage, not built yet): Football, Baseball, Basketball, Lacrosse, Golf, Pinochle, Euchre.
 
 There are no servers, databases, or accounts. Everything is static files served by GitHub Pages, and each app keeps its data in the visitor's own browser.
@@ -80,7 +82,7 @@ The domain is registered at GoDaddy, and its DNS records are managed there (GoDa
 
 ### Rules
 
-- **No other A records for `@`.** GoDaddy sometimes adds a "Parked" A record or turns on **Forwarding**. Either one sends some visitors to a GoDaddy server that has no certificate for this domain, which shows "This Connection Is Not Private" (see [Troubleshooting](#9-troubleshooting)).
+- **No other A records for `@`.** GoDaddy sometimes adds a "Parked" A record or turns on **Forwarding**. Either one sends some visitors to a GoDaddy server that has no certificate for this domain, which shows "This Connection Is Not Private" (see [Troubleshooting](#10-troubleshooting)).
 - **No other MX records.** Old GoDaddy mail records (for example `*.secureserver.net`) must be removed, or some mail goes there.
 - **Only one SPF (`v=spf1`) TXT record.** If another service needs SPF, merge its `include:` into this one line.
 - **CAA records**, if any, must allow `letsencrypt.org`, or GitHub can't issue the certificate.
@@ -105,7 +107,7 @@ The domain is registered at GoDaddy, and its DNS records are managed there (GoDa
 
 Every `.app` domain is on the browsers' HSTS preload list, so Safari, Chrome, and others **only** connect over HTTPS. The site doesn't work at all without a valid certificate.
 
-GitHub issues the certificate (Let's Encrypt) after its DNS check passes, then renews it automatically. If the check fails (usually because of a stray DNS record), no certificate is issued, and **Enforce HTTPS** shows "certificate has not yet been issued". To fix it, see [Troubleshooting](#9-troubleshooting).
+GitHub issues the certificate (Let's Encrypt) after its DNS check passes, then renews it automatically. If the check fails (usually because of a stray DNS record), no certificate is issued, and **Enforce HTTPS** shows "certificate has not yet been issued". To fix it, see [Troubleshooting](#10-troubleshooting).
 
 ---
 
@@ -148,6 +150,11 @@ sequenceDiagram
 /
 ├── index.html            Homepage (centerlinesports.app)
 ├── 404.html              "Offside: That page isn't here" page
+├── blog/                 Blog (centerlinesports.app/blog/), see section 7
+│   ├── index.html        Blog home: "From the bench" with a card per post
+│   ├── blog.css          Shared styles for the blog home and every post
+│   ├── feed.xml          RSS feed
+│   └── <slug>/index.html One folder per post (welcome, practice-planners, mahjong-hand-finder)
 ├── CNAME                 Custom domain for GitHub Pages
 ├── README.md             This file
 ├── assets/
@@ -178,14 +185,14 @@ One self-contained HTML file with inline CSS and a small inline script. No frame
 
 | Section | Notes |
 |---|---|
-| Header | Wordmark plus a menu: Sports · Table games · Apps · FAQ · Contact (smooth-scroll links) |
+| Header | Wordmark plus a menu: Sports · Table games · Apps · Blog · FAQ · Contact (smooth-scroll links; Blog goes to `/blog/`) |
 | Hero | Logo, "Play at Center Line.", one-line intro |
 | Sports | Hockey and Soccer cards (with "Practice Planner" tags), then 5 coming-soon cards |
 | Table games | Mahjong card ("Hand Finder" tag), then Pinochle and Euchre coming-soon cards |
 | See the apps | Screenshots. Hockey and Soccer open the apps; Mahjong opens its how-to video. |
 | Questions | 6 tap-to-open FAQ items (`<details>`) |
 | Contact | Navy panel with the email button |
-| Footer | © year (filled in automatically), FAQ and Contact links |
+| Footer | © year (filled in automatically), Blog, FAQ, and Contact links |
 
 - **Brand colors:** navy `#0b1f3a`, red `#c8102e`, ice blue `#4fa8d8`, ink `#172536`, muted `#627184`, paper `#f4f7fa`.
 - **Sport icons** are inline SVG in the page, with no image files, so they stay sharp at any size.
@@ -195,7 +202,41 @@ One self-contained HTML file with inline CSS and a small inline script. No frame
 
 ---
 
-## 7. App architecture (summary)
+## 7. Blog (`/blog/`)
+
+Plain HTML pages, like the rest of the site, with no blog engine and no build step.
+
+| Page | Path |
+|---|---|
+| Blog home ("From the bench") | [`/blog/`](https://centerlinesports.app/blog/) |
+| Welcome to Center Line Sports | [`/blog/welcome/`](https://centerlinesports.app/blog/welcome/) |
+| Mahjong Hand Finder is live | [`/blog/mahjong-hand-finder/`](https://centerlinesports.app/blog/mahjong-hand-finder/) |
+| Hockey and Soccer Practice Planners are live | [`/blog/practice-planners/`](https://centerlinesports.app/blog/practice-planners/) |
+| RSS feed | [`/blog/feed.xml`](https://centerlinesports.app/blog/feed.xml) |
+
+### Design
+
+- **Blog home:** a navy hero with the red center-line stripe, then a grid of post cards (image, date, title, summary, "Read post →"). Cards fill two or three columns depending on screen width.
+- **Post page:** "← All posts", the date, title, and summary in the hero, then the article (about 760px wide) with screenshots and captions, a navy call-to-action box with buttons to the app, and links to the other posts.
+- **Shared header and footer:** the same menu as the homepage (its links point to `/#sports`, `/#faq`, and so on), with Blog highlighted on the blog home. The footer has Home, Blog, RSS, and Contact links.
+- **Styles:** everything lives in `blog/blog.css`, with the same brand colors as the homepage.
+- **Each page's `<head>`:** title, description, canonical URL, site icons, a link to the RSS feed, and link-preview tags using the post's image.
+
+### Adding a post
+
+1. Pick a short slug, such as `drill-of-the-week-1`, and create `blog/<slug>/index.html`. Copy an existing post as a starting point.
+2. In the new file, update the `<title>`, description, canonical URL, and `og:` tags; the date in the hero (`<time datetime="YYYY-MM-DD">`); the title and summary; the article text; and the call-to-action buttons.
+3. Put any images in `/assets/` (or in the post's folder) and reference them with full paths like `/assets/my-image.jpg`.
+4. Add a card for the post at the **top** of the grid in `blog/index.html` (newest first).
+5. Add an `<item>` at the top of `blog/feed.xml` with the title, link, guid, `pubDate`, and summary.
+6. Optional: add the new post to the "More posts" links at the bottom of the other posts.
+7. Commit and push. The post is live in about 1–2 minutes.
+
+Writing tips: lead with what the reader gets, use short sections with headings, include a screenshot, and end with a link to the app.
+
+---
+
+## 8. App architecture (summary)
 
 Each app is a static single-page web app. Details are in each folder's own README and docs.
 
@@ -211,7 +252,7 @@ Each app is a static single-page web app. Details are in each folder's own READM
 
 ---
 
-## 8. Making changes
+## 9. Making changes
 
 1. Edit files locally (the owner keeps a copy in `~/Documents/ai`), or edit on GitHub.
 2. Commit and push to `main`, or use **Add file → Upload files** on GitHub.
@@ -224,7 +265,7 @@ Each app is a static single-page web app. Details are in each folder's own READM
 
 ---
 
-## 9. Troubleshooting
+## 10. Troubleshooting
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
@@ -237,10 +278,11 @@ Each app is a static single-page web app. Details are in each folder's own READM
 
 ---
 
-## 10. Planned / optional
+## 11. Planned / optional
 
 - **GoatCounter** (privacy-friendly visit counts, free for non-commercial sites): sign up, pick a site code, and add its one-line script to `index.html`.
-- **Pages for the coming-soon sports and games**, as they're built.
+- **Pages for the coming-soon sports and games**, as they're built, each with a launch post on the blog.
+- **A "Latest from the blog" strip** on the homepage showing the newest 2–3 posts.
 - **Contact form** (Formspree or Web3Forms) as an alternative to the email button, if wanted.
 
 ---
