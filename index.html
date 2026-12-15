@@ -3,8 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Center Line Sports — hockey, soccer, and mahjong.">
-  <title>Center Line Sports</title>
+  <meta name="description" content="Free hockey and soccer practice planners and a mahjong hand finder. Draw, save, and animate drills on your phone, iPad, or Mac.">
+  <title>Center Line Sports: Free Hockey and Soccer Practice Planners and Mahjong Hand Finder</title>
+  <link rel="canonical" href="https://centerlinesports.app/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <meta name="theme-color" content="#0b1f3a">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Center Line Sports">
+  <meta property="og:url" content="https://centerlinesports.app/">
+  <meta property="og:title" content="Center Line Sports">
+  <meta property="og:description" content="Free hockey and soccer practice planners and a mahjong hand finder. Draw, save, and animate drills on your phone, iPad, or Mac.">
+  <meta property="og:image" content="https://centerlinesports.app/assets/share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Center Line Sports logo with the words Free practice planners and game helpers">
+  <meta name="twitter:card" content="summary_large_image">
   <style>
     :root {
       color-scheme: light;
@@ -174,6 +189,7 @@
   <footer>© <span id="year">2026</span> Center Line Sports · <a href="#faq" style="color:inherit">FAQ</a> · <a href="#contact" id="footer-email" style="color:inherit">Contact</a></footer>
   <script>
     (function () {
+      document.getElementById("year").textContent = new Date().getFullYear();
       var addr = ["hello", "centerlinesports.app"].join("@");
       var link = document.getElementById("email-link");
       link.href = "mailto:" + addr + "?subject=" + encodeURIComponent("Center Line Sports");
