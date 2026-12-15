@@ -148,7 +148,7 @@
   // ------------------------------------------------------------ state
   const S = {
     mode: 'part', system: 'Metric', sizeName: 'M8', fine: false, partialThread: false, color: '#C7CCD6',
-    cfg: BF.defaultConfig(), plate: [], plateSettings: Plate.defaults(), printOrient: false, showNut: false, material: 'PLA+', plateBuild: null, shells: null, stats: '', warn: [],
+    cfg: BF.defaultConfig(), plate: [], plateSettings: Plate.defaults(), printOrient: false, showNut: false, inches: false, material: 'PLA+', plateBuild: null, shells: null, stats: '', warn: [],
   };
   const sizeList = () => S.system === 'Imperial' ? BF.imperial : BF.metric;
   const entry = () => (S.system !== 'Custom' && sizeList().find(e => e.name === S.sizeName)) || BF.nearestMetric(S.cfg.diameter);
@@ -168,13 +168,13 @@
   // ------------------------------------------------------------ controls
   const ctl = document.getElementById('controls');
   function field(label, key, o = {}) {
-    const obj = o.obj || S.cfg, step = o.step || 'any';
-    const input = h('input', { type: 'number', step, value: String(Math.round(obj[key] * 10000) / 10000), inputmode: 'decimal' });
+    const obj = o.obj || S.cfg, step = o.step || 'any', inch = S.inches && (o.unit == null || o.unit === 'mm'), k = inch ? 25.4 : 1, dp = inch ? 100000 : 10000;
+    const input = h('input', { type: 'number', step, value: String(Math.round(obj[key] / k * dp) / dp), inputmode: 'decimal' });
     input.addEventListener('input', () => {
       const v = parseFloat(input.value); if (!isFinite(v)) return;
-      obj[key] = o.int ? Math.round(v) : v; if (o.onChange) o.onChange(v); schedule();
+      obj[key] = o.int ? Math.round(v) : v * k; if (o.onChange) o.onChange(v * k); schedule();
     });
-    return h('label', { class: 'field' }, h('span', null, label), input, o.unit !== '' ? h('em', null, o.unit == null ? 'mm' : o.unit) : null);
+    return h('label', { class: 'field' }, h('span', null, label), input, o.unit !== '' ? h('em', null, inch ? 'in' : (o.unit == null ? 'mm' : o.unit)) : null);
   }
   function check(label, get, set) {
     const i = h('input', { type: 'checkbox' }); i.checked = !!get();
@@ -214,6 +214,16 @@
       kids.push(check(S.system === 'Imperial' ? 'Fine pitch (UNF)' : 'Fine pitch', () => S.fine, v => { S.fine = v; BF.applyStandard(c, entry(), v); if (!S.partialThread) c.threadLength = c.length; renderControls(); }));
     }
     const toCustom = () => { if (S.system !== 'Custom') { S.system = 'Custom'; renderControls(); } };
+    if (S.system !== 'Custom') {
+      const dl = h('datalist', { id: 'sizeList' }, sizeList().map(e => h('option', { value: e.name })));
+      const find = h('input', { type: 'search', list: 'sizeList', placeholder: 'e.g. M10', autocomplete: 'off' });
+      find.addEventListener('change', () => {
+        const q = find.value.trim().toLowerCase().replace(/\s+/g, '').replace(/[”″]/g, '"'), list = sizeList();
+        const hit = list.find(e => e.name.toLowerCase().replace(/\s+/g, '') === q) || list.find(e => e.name.toLowerCase().replace(/["\s]/g, '') === q.replace(/"/g, '')) || list.find(e => e.name.toLowerCase().replace(/\s+/g, '') === 'm' + q);
+        if (hit) { S.sizeName = hit.name; BF.applyStandard(c, entry(), S.fine); if (!S.partialThread) c.threadLength = c.length; afterStructure(); } else find.setCustomValidity('No such size');
+      });
+      kids.push(h('label', { class: 'field' }, h('span', null, 'Find size'), find, dl));
+    }
     kids.push(field('Diameter', 'diameter', { onChange: toCustom }));
     kids.push(field('Pitch', 'pitch', { onChange: toCustom }));
     kids.push(check('Left-hand thread', () => c.leftHand, v => c.leftHand = v));
@@ -243,7 +253,7 @@
   function boltControls() {
     const c = S.cfg, out = [];
     out.push(group('Head', cardGrid('head', BF.HEADS, c.head, n => { c.head = n; BF.applyHeadDefaults(c, entry()); afterStructure(); })));
-    out.push(group('Print mode',
+    if (c.head !== 'Eye ring') out.push(group('Print mode',
       !c.splitBolt ? seg([{ value: 'Upright', label: 'Upright (head down)' }, { value: 'Flat', label: 'Flat (on its side)' }], () => c.printMode, v => { c.printMode = v; afterStructure(); }) : null,
       !c.splitBolt && c.printMode === 'Flat' ? [field('Flat cut depth', 'flatCut'), note('A flat is cut along the whole bolt, head included, so it lies on the plate. Only material is removed, so the nut still threads on. A deeper cut gives a wider flat and fewer overhangs, but a thinner core.')] : null,
       check('Split bolt (2 halves + 2 pins)', () => c.splitBolt, v => { c.splitBolt = v; if (v) c.profile = BF.PROFILE.rounded; renderControls(); }),
@@ -251,7 +261,11 @@
         note('The bolt is cut lengthwise through the axis into two halves that print with the cut face on the bed, plus two loose dowel pins that join them. No drive recess or center hole is possible, because the pins take that place. The thread profile is set to rounded; change it above if you like. Needs roughly M5 or larger for pin holes.')] : null));
     const rod = c.head === 'Threaded rod' || c.head === 'Set screw';
     out.push(group('Bolt dimensions',
-      !rod ? [field(c.head === 'Hex' ? 'Head across flats' : c.head === 'Wing' ? 'Wing span' : 'Head diameter', 'headDiameter'), field('Head height', 'headHeight')] : null,
+      !rod ? [field(c.head === 'Hex' ? 'Head across flats' : c.head === 'Wing' ? 'Wing span' : c.head === 'Eye ring' ? 'Ring outer diameter' : c.head === 'Square head' ? 'Head size (square)' : c.head === 'T-bolt' ? 'Head length' : 'Head diameter', 'headDiameter'), field(c.head === 'Eye ring' ? 'Ring tube thickness' : 'Head height', 'headHeight')] : null,
+      c.head === 'T-bolt' ? [field('Head width', 'headWidth'), note('A rectangular head for T-slot rails. The width must be smaller than the slot opening, the length wider.')] : null,
+      c.head === 'Hex' ? [check('Washer face under the head', () => c.washerFace, v => c.washerFace = v)] : null,
+      c.head === 'Hex' ? [check('High-detail corners (bigger file)', () => c.smoothHex, v => c.smoothHex = v)] : null,
+      c.head === 'Eye ring' ? note('An eye bolt prints flat on its side. The ring is a separate overlapping shape and the slicer merges it with the shank. Split bolt, drive and center hole are not available.') : null,
       c.head === 'Knurled thumb' ? [field('Knurl teeth', 'knurlCount', { int: true, unit: '' }), field('Knurl depth', 'knurlDepth')] : null,
       c.head === 'Wing' ? field('Wing thickness', 'wingThickness') : null,
       c.head === 'Carriage' ? field('Square neck height', 'neckHeight') : null,
@@ -261,6 +275,7 @@
       !c.splitBolt ? field('Tip taper (radius, 0 = none)', 'taper') : null,
       !c.splitBolt ? field('Center hole Ø (0 = solid)', 'holeDiameter') : null));
     if (!c.splitBolt && c.printMode === 'Upright') out.push(group('Preview', check('Show a matching nut on the bolt', () => S.showNut, v => S.showNut = v)));
+    out.push(group('Copy settings', h('button', { type: 'button', class: 'wide', onclick: () => convertKind('Nut') }, 'Make the matching nut'), note('Switches to a hex nut with the same size, thread and clearance. The bolt settings are kept, so you can switch back.')));
     if (BF.supportsDrive(c.head) && !c.splitBolt) {
       out.push(group('Drive',
         select('Drive', BF.DRIVES, () => c.drive, v => { c.drive = v; BF.applyDriveDefaults(c); afterStructure(); }),
@@ -280,7 +295,31 @@
     if (c.nut === 'Star knob') dims.push(field('Star points', 'nutStarPoints', { int: true, unit: '' }), field('Notch depth', 'nutStarDepth'));
     if (BF.nutHasFlats(c.nut)) dims.push(check('Chamfer the corners', () => c.nutChamfer, v => c.nutChamfer = v), check('Flat bottom (no chamfer on the bed side)', () => c.flatBottom, v => c.flatBottom = v));
     out.push(group('Nut dimensions', ...dims));
+    out.push(group('Copy settings', h('button', { type: 'button', class: 'wide', onclick: () => convertKind('Bolt') }, 'Make the matching bolt'), note('Switches back to a bolt with the same size and thread. Your earlier bolt settings are still there.')));
     return out;
+  }
+  function convertKind(k) {
+    const c = S.cfg;
+    if (k === 'Nut') { c.kind = 'Nut'; if (!BF.NUTS.includes(c.nut)) c.nut = 'Hex'; BF.applyNutDefaults(c, entry()); }
+    else c.kind = 'Bolt';
+    afterStructure();
+  }
+  function standoffControls() {
+    const c = S.cfg, ff = c.standoffStyle === 'Female-Female';
+    return [group('Standoff or coupling',
+      select('Style', [{ value: 'Male-Female', label: 'Standoff: thread hole + stud' }, { value: 'Female-Female', label: 'Coupling: thread through' }], () => c.standoffStyle, v => { c.standoffStyle = v; afterStructure(); }),
+      select('Body', ['Hex', 'Round'], () => c.standoffBody, v => { c.standoffBody = v; schedule(); }),
+      field(c.standoffBody === 'Hex' ? 'Across flats' : 'Body diameter', 'standoffAF'), field('Body length', 'standoffLength'),
+      ff ? null : [field('Stud length', 'standoffStud'), field('Thread hole depth (0 = automatic)', 'standoffBore')],
+      check('High-detail corners (bigger file)', () => c.smoothHex, v => c.smoothHex = v),
+      note(ff ? 'A long nut that joins two bolts or rods end to end. The thread runs through the whole body.' : 'Prints with the threaded hole on the bed and the stud pointing up, with no supports. The stud screws into another part; the hole takes a bolt of the same size.'))];
+  }
+  function hintsGroup() {
+    const kids = [h('summary', null, 'Slicer hints')];
+    const s = S.cfg.kind === 'Bolt' ? BF.strength(S.cfg, S.material) : null;
+    if (s) kids.push(h('p', { class: 'note' }, 'Strength: ' + s.text + '. A rough guide only, not a rating.'));
+    for (const x of BF.slicerHints(S.cfg)) kids.push(h('p', { class: 'note' }, x));
+    return h('details', { class: 'group hints' }, ...kids);
   }
   function washerControls() {
     const c = S.cfg;
@@ -344,9 +383,10 @@
     const y = ctl.scrollTop; ctl.replaceChildren();
     if (S.mode === 'plate') ctl.append(...plateControls());
     else {
-      ctl.append(h('div', { class: 'kind' }, seg(['Bolt', 'Nut', 'Washer'].map(k => ({ value: k, label: k })), () => S.cfg.kind, v => { S.cfg.kind = v; afterStructure(); })));
+      ctl.append(h('div', { class: 'kind' }, seg(['Bolt', 'Nut', 'Washer', 'Standoff'].map(k => ({ value: k, label: k })), () => S.cfg.kind, v => { S.cfg.kind = v; afterStructure(); })));
       ctl.append(...sizeGroup());
-      ctl.append(...(S.cfg.kind === 'Bolt' ? boltControls() : S.cfg.kind === 'Nut' ? nutControls() : washerControls()));
+      ctl.append(...(S.cfg.kind === 'Bolt' ? boltControls() : S.cfg.kind === 'Nut' ? nutControls() : S.cfg.kind === 'Standoff' ? standoffControls() : washerControls()));
+      ctl.append(hintsGroup());
       ctl.append(favoritesGroup());
       ctl.append(h('div', { class: 'note ver' }, 'BoltForge v' + BF.VERSION + ' · what\'s new is in VERSIONS.md'));
     }
@@ -379,6 +419,7 @@
     if (S.system === 'Imperial') s = `${S.sizeName} (${c.diameter.toFixed(2)} mm × ${pitch})`;
     s += ' · ' + hand;
     if (c.kind === 'Bolt') s += ` · ${c.length} mm long, thread ${c.threadLength >= c.length ? 'full' : c.threadLength + ' mm'}`;
+    if (c.kind === 'Standoff') s += ` · ${c.standoffStyle === 'Female-Female' ? 'coupling' : 'standoff'}, ${c.standoffBody.toLowerCase()} ${c.standoffAF} × ${c.standoffLength} mm`;
     return s;
   }
   // Rough numbers: filament is 1.75 mm. Print time = layers (0.2 mm) x (4 s + 2 s per part) + volume / 8 mm³/s. Varies a lot with slicer settings.
@@ -452,12 +493,13 @@
       const dx = bb.max[0] - bb.min[0], dy = bb.max[1] - bb.min[1], dz = bb.max[2] - bb.min[2], ps2 = S.plateSettings;
       const okFit = (dx <= ps2.width && dy <= ps2.depth) || (dy <= ps2.width && dx <= ps2.depth);
       const u = usage(vol, dz, S.shells.length), g = (vol * BF.MATERIALS[S.material].density).toFixed(1);
-      const nm = c.kind === 'Washer' ? `Washer ${c.diameter} mm` : `${S.system === 'Imperial' ? S.sizeName : 'M' + +c.diameter.toFixed(2)}${c.kind === 'Bolt' ? ' × ' + c.length : ''} ${c.kind.toLowerCase()}`;
+      const nm = c.kind === 'Washer' ? `Washer ${c.diameter} mm` : `${S.system === 'Imperial' ? S.sizeName : 'M' + +c.diameter.toFixed(2)}${c.kind === 'Bolt' ? ' × ' + c.length : ''} ${c.kind === 'Standoff' ? (c.standoffStyle === 'Female-Female' ? 'coupling' : 'standoff') : c.kind.toLowerCase()}`;
       renderStatus({
         summary: `${nm} · ${g} g · ≈ ${u.time}`, fit: { ok: okFit }, dirty: dirtyText(),
         rows: [['Part', threadSummary(c)],
           ['Size', `${dx.toFixed(1)} × ${dy.toFixed(1)} × ${dz.toFixed(1)} mm · ${vol.toFixed(2)} cm³`],
           ['Print', `${S.material} · nut clearance ${c.clearance.toFixed(2)} · ${g} g · ${u.metres} m filament · ≈ ${u.time} (rough, solid)`],
+          ...(c.kind === 'Bolt' ? [['Strength', 'rough: pull to break ≈ ' + Math.round(BF.strength(S.cfg, S.material).newtons) + ' N, keep under ' + Math.round(BF.strength(S.cfg, S.material).safe) + ' kg']] : []),
           ['Plate', fitMark(okFit, `Fits the ${ps2.width} × ${ps2.depth} plate`, `Too big for the ${ps2.width} × ${ps2.depth} plate`)],
           ['File', `STL ${fileSize(84 + 50 * merged.triangleCount)} · ${(merged.triangleCount / 1000).toFixed(0)}k triangles · built in ${(performance.now() - t0).toFixed(0)} ms`]].concat(dirtyText() ? [['State', dirtyText()]] : []),
       });
@@ -474,7 +516,7 @@
     const shells = shellsFor(S.cfg); return { name: BF.suggestedFileName(S.cfg), parts: shells, merged: BF.generate(S.cfg) };
   }
   document.getElementById('expSTL').onclick = () => { const e = exportParts(); if (!e) return; download(e.name + '.stl', e.merged.binarySTL(), 'model/stl'); };
-  document.getElementById('exp3MF').onclick = () => { const e = exportParts(); if (!e) return; download(e.name + '.3mf', BF.threeMF(e.parts, S.color), 'model/3mf'); };
+  document.getElementById('exp3MF').onclick = () => { const e = exportParts(); if (!e) return; download(e.name + '.3mf', BF.threeMF(e.parts, S.color, { title: e.name, description: `${S.cfg.kind} ${S.sizeName} · ${S.material} · nut clearance ${S.cfg.clearance} mm · BoltForge ${BF.VERSION}` }), 'model/3mf'); };
   document.getElementById('addPlate').onclick = () => {
     if (plateCount() >= Plate.maxParts) return;
     S.plate.push({ config: JSON.parse(JSON.stringify(S.cfg)), count: 1, label: BF.suggestedFileName(S.cfg) });
@@ -543,7 +585,59 @@
     vt.textContent = hide ? '3D view: Off' : '3D view: On'; vt.setAttribute('aria-pressed', String(!hide));
     if (!hide) requestAnimationFrame(() => viewer.draw());
   };
+  // ------------------------------------------------------------ undo / redo, share link, shortcuts, inches
+  const toast = m => { const el = document.getElementById('toast'); el.textContent = m; setTimeout(() => { if (el.textContent === m) el.textContent = ''; }, 2500); };
+  const snap = () => JSON.stringify({ cfg: S.cfg, system: S.system, sizeName: S.sizeName, fine: S.fine, partialThread: S.partialThread, plate: S.plate, mode: S.mode });
+  const hist = { list: [], pos: -1, timer: 0, busy: false };
+  function pushHist() { const s = snap(); if (hist.list[hist.pos] === s) return; hist.list.length = hist.pos + 1; hist.list.push(s); if (hist.list.length > 60) hist.list.shift(); hist.pos = hist.list.length - 1; syncHist(); }
+  function syncHist() { document.getElementById('undo').disabled = hist.pos <= 0; document.getElementById('redo').disabled = hist.pos >= hist.list.length - 1; }
+  function restore(s) {
+    const o = JSON.parse(s); S.cfg = Object.assign(BF.defaultConfig(), o.cfg); S.system = o.system; S.sizeName = o.sizeName; S.fine = o.fine; S.partialThread = o.partialThread; S.plate = o.plate || []; S.mode = o.mode || 'part';
+    viewer.plateMode = undefined; S.skipDirty = true; renderControls(); schedule();
+  }
+  function undo() { clearTimeout(hist.timer); pushHist(); if (hist.pos > 0) { hist.pos--; restore(hist.list[hist.pos]); syncHist(); } }
+  function redo() { if (hist.pos < hist.list.length - 1) { hist.pos++; restore(hist.list[hist.pos]); syncHist(); } }
+  const baseSchedule = schedule;
+  schedule = function () { baseSchedule(); clearTimeout(hist.timer); hist.timer = setTimeout(pushHist, 500); };
+  document.getElementById('undo').onclick = undo; document.getElementById('redo').onclick = redo;
+  function shareLink() {
+    const j = JSON.stringify({ cfg: S.cfg, system: S.system, sizeName: S.sizeName, fine: S.fine, partialThread: S.partialThread, color: S.color, material: S.material });
+    const url = location.href.split('#')[0] + '#s=' + btoa(unescape(encodeURIComponent(j)));
+    try { history.replaceState(null, '', url); } catch (e) {}
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(() => toast('Link copied'), () => toast('Link is in the address bar')); else toast('Link is in the address bar');
+  }
+  document.getElementById('share').onclick = shareLink;
+  function loadShared() {
+    const m = /[#&]s=([^&]+)/.exec(location.hash); if (!m) return false;
+    try {
+      const o = JSON.parse(decodeURIComponent(escape(atob(m[1]))));
+      S.cfg = Object.assign(BF.defaultConfig(), o.cfg); S.system = o.system || 'Metric'; S.sizeName = o.sizeName || 'M8'; S.fine = !!o.fine; S.partialThread = !!o.partialThread;
+      if (o.color && /^#[0-9a-f]{6}$/i.test(o.color)) { S.color = o.color.toUpperCase(); document.getElementById('colorPick').value = document.getElementById('colorHex').value = S.color; }
+      if (o.material && BF.MATERIALS[o.material]) S.material = o.material;
+      return true;
+    } catch (e) { return false; }
+  }
+  loadShared();
+  const inchBtn = document.getElementById('units');
+  const inchLabel = () => { inchBtn.textContent = S.inches ? 'Units: inches' : 'Units: mm'; };
+  S.inches = LS.get('bf.inches') === '1'; inchLabel();
+  inchBtn.onclick = () => { S.inches = !S.inches; LS.set('bf.inches', S.inches ? '1' : '0'); inchLabel(); renderControls(); };
+  document.addEventListener('keydown', e => {
+    const tag = (e.target.tagName || '').toLowerCase(), typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+    const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+    if (mod && k === 'z' && !typing) { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+    if (mod && k === 'y' && !typing) { e.preventDefault(); redo(); return; }
+    if (mod && k === 'enter') { e.preventDefault(); document.getElementById('addPlate').click(); return; }
+    if (typing || mod || e.altKey) return;
+    if (k === 'p') document.getElementById(S.mode === 'part' ? 'modePlate' : 'modePart').click();
+    else if (k === 't') document.getElementById('topView').click();
+    else if (k === 'r') document.getElementById('resetView').click();
+    else if (k === 's') document.getElementById('expSTL').click();
+    else if (k === 'm') document.getElementById('exp3MF').click();
+    else if (k === 'i') inchBtn.click();
+    else if (k === '?') toast('Keys: P part/plate · T top view · R reset view · S export STL · M export 3MF · I inches · Ctrl+Z undo · Ctrl+Shift+Z redo · Ctrl+Enter add to plate');
+  });
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
-  S.skipDirty = true; renderControls(); schedule(); runThumbs();
-  window.__BF = { S, regenerate, viewer, schedule, renderControls };
+  S.skipDirty = true; renderControls(); schedule(); runThumbs(); pushHist();
+  window.__BF = { S, regenerate, viewer, get schedule() { return schedule; }, renderControls, undo, redo, pushHist };
 })();

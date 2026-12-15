@@ -2,6 +2,7 @@
 // BoltForge core: geometry for bolts, nuts, washers, split bolts, plate layout, STL / 3MF export, presets.
 // A port of the FastenerKit Swift sources. Pure functions, no DOM, so it runs in the browser and in Node.
 const BF = (() => {
+  const VERSION = '4.5';
   const PI = Math.PI, TAU = 2 * Math.PI;
   const clamp = (x, lo, hi) => Math.min(Math.max(x, lo), Math.max(lo, hi));
   const r1 = x => Math.round(x * 10) / 10;
@@ -236,7 +237,7 @@ const BF = (() => {
   }
 
   // ---------------------------------------------------------------- Config
-  const HEADS = ['Hex', 'Socket cap', 'Button', 'Countersunk', 'Pan', 'Carriage', 'Knurled thumb', 'Wing', 'Set screw', 'Threaded rod'];
+  const HEADS = ['Hex', 'Socket cap', 'Button', 'Countersunk', 'Pan', 'Carriage', 'Square head', 'T-bolt', 'Eye ring', 'Knurled thumb', 'Wing', 'Set screw', 'Threaded rod'];
   const DRIVES = ['Hex key (Allen)', 'Torx', 'Phillips', 'Slot', 'Square (Robertson)', 'None'];
   const NUTS = ['Hex', 'Thin (jam)', 'Square', 'Flange', 'Cap (acorn)', 'Wing', 'Knurled thumb', 'Star knob', 'Lock (prevailing)'];
   const driveHeads = ['Socket cap', 'Button', 'Countersunk', 'Pan', 'Set screw'];
@@ -246,13 +247,14 @@ const BF = (() => {
   const nutHasFlats = n => ['Hex', 'Thin (jam)', 'Square', 'Flange', 'Cap (acorn)', 'Lock (prevailing)'].includes(n);
 
   const MATERIALS = {
-    'PLA+': { clearance: 0.30, pinClearance: 0.15, density: 1.24 }, 'PLA': { clearance: 0.25, pinClearance: 0.15, density: 1.24 },
-    'PETG': { clearance: 0.35, pinClearance: 0.20, density: 1.27 }, 'ABS / ASA': { clearance: 0.30, pinClearance: 0.15, density: 1.05 },
-    'Resin': { clearance: 0.15, pinClearance: 0.10, density: 1.10 },
+    'PLA+': { clearance: 0.30, pinClearance: 0.15, density: 1.24, sxy: 45, sz: 20 }, 'PLA': { clearance: 0.25, pinClearance: 0.15, density: 1.24, sxy: 50, sz: 20 },
+    'PETG': { clearance: 0.35, pinClearance: 0.20, density: 1.27, sxy: 40, sz: 22 }, 'ABS / ASA': { clearance: 0.30, pinClearance: 0.15, density: 1.05, sxy: 35, sz: 20 },
+    'Resin': { clearance: 0.15, pinClearance: 0.10, density: 1.10, sxy: 40, sz: 30 },
   };
   function defaultConfig() {
     return {
-      kind: 'Bolt', diameter: 8, pitch: 1.25, leftHand: false, profile: PROFILE.iso, clearance: 0.3, threadRunout: false, taper: 0, neckHeight: 5,
+      kind: 'Bolt', diameter: 8, pitch: 1.25, leftHand: false, profile: PROFILE.iso, clearance: 0.3, threadRunout: false, taper: 0, neckHeight: 5, smoothHex: false, washerFace: false, headWidth: 0,
+      standoffStyle: 'Male-Female', standoffBody: 'Hex', standoffAF: 13, standoffLength: 24, standoffStud: 10, standoffBore: 0,
       head: 'Hex', headDiameter: 13, headHeight: 5.3, driveSize: 6, driveDepth: 4, drive: 'Hex key (Allen)', driveBase: 6,
       knurlCount: 24, knurlDepth: 0.6, wingThickness: 4, length: 30, threadLength: 30, holeDiameter: 0,
       printMode: 'Upright', flatCut: 0.6, splitBolt: false, pinDiameter: 0, pinClearance: 0.15,
@@ -277,6 +279,9 @@ const BF = (() => {
       case 'Button': c.headDiameter = r1(1.75 * d); c.headHeight = r1(0.55 * d); c.driveDepth = Math.max(1, r1(c.headHeight * 0.55)); break;
       case 'Countersunk': c.headDiameter = r1(2 * d); c.headHeight = r1(0.5 * d + 0.4); c.driveDepth = Math.max(1, r1(c.headHeight * 0.55)); break;
       case 'Pan': c.headDiameter = r1(2 * d); c.headHeight = r1(0.7 * d); c.driveDepth = Math.max(1, r1(c.headHeight * 0.6)); break;
+      case 'Square head': c.headDiameter = r1(1.7 * d); c.headHeight = r1(0.65 * d); break;
+      case 'T-bolt': c.headDiameter = r1(2.6 * d); c.headWidth = r1(1.6 * d + 1); c.headHeight = r1(0.55 * d); break;
+      case 'Eye ring': c.headDiameter = r1(3.6 * d); c.headHeight = r1(0.9 * d); break;
       case 'Carriage': c.headDiameter = r1(2.2 * d); c.headHeight = r1(0.45 * d + 0.4); c.neckHeight = r1(0.7 * d); break;
       case 'Knurled thumb':
         c.headDiameter = r1(2.5 * d); c.headHeight = Math.max(4, r1(d));
@@ -309,7 +314,11 @@ const BF = (() => {
   }
   function applyStandard(c, s, fine) {
     c.diameter = s.d; c.pitch = fine ? s.fine : s.coarse;
-    applyHeadDefaults(c, s); applyNutDefaults(c, s); applyWasher(c);
+    applyHeadDefaults(c, s); applyNutDefaults(c, s); applyWasher(c); applyStandoffDefaults(c, s);
+  }
+  function applyStandoffDefaults(c, s) {
+    const d = c.diameter, k = d / s.d;
+    c.standoffAF = r1(s.hexAF * k); c.standoffLength = r1(Math.max(8, 3 * d)); c.standoffStud = r1(Math.max(6, 1.2 * d)); c.standoffBore = 0;
   }
 
   // ---------------------------------------------------------------- Heads and drives
@@ -406,13 +415,15 @@ const BF = (() => {
   function boltSegments(c) {
     const d = activeDrive(c);
     switch (c.head) {
-      case 'Hex': case 'Threaded rod': return SEG;
+      case 'Hex': return c.smoothHex ? 96 : SEG;
+      case 'Threaded rod': case 'Square head': case 'Eye ring': return SEG;
       case 'Socket cap': case 'Set screw': return (d === 'Hex key (Allen)' || d === 'None') ? SEG : 96;
       default: return 96;
     }
   }
+  const faceHeight = c => Math.max(0.4, Math.round(0.06 * c.diameter * 100) / 100);
   function boltLayout(c, t) {
-    const head = c.head, H = (head === 'Threaded rod' || head === 'Set screw') ? 0 : c.headHeight + (head === 'Carriage' ? c.neckHeight : 0);
+    const head = c.head, H = (head === 'Threaded rod' || head === 'Set screw') ? 0 : head === 'Eye ring' ? c.headDiameter : c.headHeight + (head === 'Carriage' ? c.neckHeight : head === 'Hex' && c.washerFace ? faceHeight(c) : 0);
     const tipR = Math.max(0.2, t.rMinor - 0.1 * t.pitch), topR = HeadGeo.topRadius(c, tipR), n = boltSegments(c);
     let drive = activeDrive(c), depth = 0, size = 0;
     if (drive !== 'None') {
@@ -425,7 +436,8 @@ const BF = (() => {
     let yExt = 0;
     if (drive !== 'None') { holeR = Math.min(holeR, Drives.inradius(drive, size) - 0.4); yExt = Drives.yExtent(drive, size, n, topR); }
     if (holeR < 0.2) holeR = 0;
-    return { head, H, drive, driveSize: size, depth, holeR, n, topR, yExtent: yExt };
+    const eyeStart = head === 'Eye ring' ? c.headDiameter - c.headHeight / 2 : 0;
+    return { head, H, drive, driveSize: size, depth, holeR, n, topR, yExtent: yExt, eyeStart };
   }
   function flatDistance(c) {
     if (c.printMode !== 'Flat') return null;
@@ -471,10 +483,21 @@ const BF = (() => {
         return rings;
       }
       case 'Threaded rod': case 'Set screw': return [];
+      case 'Square head': {
+        const s = R, sq = rectRadii(s, s, n), cb = Math.min(0.6, H / 3, 0.2 * s), k = 1 - cb / s;
+        return [ring(0, sq.map(x => x * k)), ring(cb, sq), ring(H, sq)];
+      }
+      case 'T-bolt': {
+        const hx = R, hy = Math.min(R, c.headWidth / 2), rr = rectRadii(hx, hy, n), cb = Math.min(0.6, H / 3, 0.2 * hy), k = 1 - cb / hy;
+        return [ring(0, rr.map(x => x * k)), ring(cb, rr), ring(H, rr)];
+      }
+      case 'Eye ring': return [ring(l.eyeStart, circle(t.rMajor, n))];
       default: { // Hex
-        const af = c.headDiameter, rf = af / 2, rc = rf / Math.cos(PI / 6);
-        const cb = Math.min(Math.max(0.2, (rc - rf) * Math.tan(PI / 6)), H / 3), hex = hexRadii(af, n);
-        return [...ramp(hex, rf, rc, 0, cb, true), ring(H, hex)];
+        const af = c.headDiameter, rf = af / 2, rc = rf / Math.cos(PI / 6), Hh = c.headHeight;
+        const cb = Math.min(Math.max(0.2, (rc - rf) * Math.tan(PI / 6)), Hh / 3), hex = hexRadii(af, n);
+        const r = [...ramp(hex, rf, rc, 0, cb, true, c.smoothHex ? 8 : 4), ring(Hh, hex)];
+        if (c.washerFace && H > Hh + 1e-9) { r.push(ring(Hh, circ(0.95 * rf))); r.push(ring(H, circ(0.95 * rf))); }
+        return r;
       }
     }
   }
@@ -492,7 +515,7 @@ const BF = (() => {
     const hasHead = l.head !== 'Threaded rod' && l.head !== 'Set screw', H = l.H, holeR = l.holeR, total = H + c.length;
     const fullThread = c.threadLength >= c.length - 1e-9, zT0 = fullThread ? H : total - c.threadLength;
     const tipR = Math.max(0.2, t.rMinor - 0.1 * t.pitch);
-    let body = [], firstZ = 0;
+    let body = [], firstZ = l.eyeStart;
     if (l.drive !== 'None') {
       firstZ = l.depth;
       const steps = l.drive === 'Phillips' ? [1, 0.5, 0] : [1, 0];
@@ -515,6 +538,27 @@ const BF = (() => {
     const last = holeR > 0 ? ring(total, circle(holeR, n)) : pointRing(total, n);
     return { rings: [first, ...body, last], thread: t, layout: l, headHeight: H, total, threadStart: zT0, tipR, hasHead };
   }
+  // Eye ring: a torus in the plane that contains the bolt axis. It overlaps the shank end, and the slicer merges the overlap.
+  function eyeTorus(c, flatH) {
+    const D = c.headDiameter, T = Math.min(c.headHeight, 0.6 * D), tr = T / 2, Rm = D / 2 - tr, zc = D / 2, nu = 64, nv = 20, m = new Mesh();
+    const ids = [];
+    for (let i = 0; i < nu; i++) {
+      const th = TAU * i / nu, row = [];
+      for (let j = 0; j < nv; j++) {
+        const ph = TAU * j / nv, rr = Rm + tr * Math.cos(ph);
+        let x = rr * Math.cos(th), y = tr * Math.sin(ph), z = zc + rr * Math.sin(th);
+        if (flatH !== null) { const sy = y + tr; [x, y, z] = [z, x, sy]; }
+        row.push(m.addVertex(x, y, z));
+      }
+      ids.push(row);
+    }
+    for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
+      const a = ids[i][j], b = ids[(i + 1) % nu][j], d2 = ids[i][(j + 1) % nv], e = ids[(i + 1) % nu][(j + 1) % nv];
+      m.addTriangle(a, b, e); m.addTriangle(a, e, d2);
+    }
+    if (m.signedVolume() < 0) { const t = m.idx; for (let k = 0; k + 2 < t.length; k += 3) { const s = t[k + 1]; t[k + 1] = t[k + 2]; t[k + 2] = s; } }
+    return m;
+  }
   function buildBolt(c) {
     const sk = boltSkeleton(c), holeR = sk.layout.holeR;
     let rings = sk.rings;
@@ -522,6 +566,7 @@ const BF = (() => {
     if (flatH !== null) rings = rings.map(r => ring(r.z, capToHalfPlane(r.radii, flatH)));
     let mesh = loftBuild(rings, holeR > 0, !c.leftHand);
     if (flatH !== null) mesh = mesh.mapped((x, y, z) => [z, x, y + flatH]);
+    if (c.head === 'Eye ring') mesh.append(eyeTorus(c, flatH));
     return mesh;
   }
 
@@ -551,7 +596,7 @@ const BF = (() => {
       return out;
     },
   };
-  const nutSegments = c => (c.nut === 'Wing' || c.nut === 'Knurled thumb' || c.nut === 'Star knob') ? 96 : SEG;
+  const nutSegments = c => (c.smoothHex && (c.nut === 'Hex' || c.nut === 'Thin (jam)' || c.nut === 'Lock (prevailing)' || c.nut === 'Square' || c.nut === 'Flange' || c.nut === 'Cap (acorn)')) || (c.nut === 'Wing' || c.nut === 'Knurled thumb' || c.nut === 'Star knob') ? 96 : SEG;
   function nutOuterRings(c, t, n, rBore) {
     const H = c.nutHeight, af = c.nutAF, rf = af / 2, circ = r => circle(r, n);
     function prism(outer, rc, z0, z1, topRound, bottomFlat) {
@@ -559,8 +604,8 @@ const BF = (() => {
       const r = [];
       if (c.nutChamfer) {
         if (bottomFlat) r.push(ring(z0, outer));
-        else r.push(...ramp(outer, rf, rc, z0, cb, true));
-        if (topRound) r.push(...ramp(outer, rf, rc, z1, cb, false));
+        else r.push(...ramp(outer, rf, rc, z0, cb, true, c.smoothHex ? 8 : 4));
+        if (topRound) r.push(...ramp(outer, rf, rc, z1, cb, false, c.smoothHex ? 8 : 4));
         else { r.push(ring(z1 - cb, outer)); r.push(ring(z1, outer)); }
       } else { r.push(ring(z0, outer)); r.push(ring(z1, outer)); }
       return r;
@@ -627,6 +672,35 @@ const BF = (() => {
       rings.push(ring(z, r));
     }
     return loftBuild(rings, true, !c.leftHand);
+  }
+
+  // ---------------------------------------------------------------- Standoff / coupling
+  // Male-Female: hex or round body with a blind internal thread opening on the bed and an external stud on top.
+  // Female-Female: a long nut (coupling) with the thread through the whole body.
+  function buildStandoff(c) {
+    const t = threadSpec(c.diameter, c.pitch, !c.leftHand, c.profile), clr = c.clearance, hexBody = c.standoffBody === 'Hex';
+    const n = (hexBody && c.smoothHex) ? 96 : SEG, Lb = c.standoffLength, af = c.standoffAF, rf = af / 2, rc = hexBody ? rf / Math.cos(PI / 6) : rf;
+    const K = c.smoothHex ? 8 : 4, rBore = t.rMajor + clr, through = c.standoffStyle === 'Female-Female';
+    const cb = Math.min(Math.max(0.3, hexBody ? (rc - rf) * Math.tan(PI / 6) : 0.5), Lb / 4);
+    const body = [], outer = hexBody ? hexRadii(af, n) : null;
+    if (hexBody) { body.push(...ramp(outer, rf, rc, 0, cb, true, K), ...ramp(outer, rf, rc, Lb, cb, false, K)); }
+    else body.push(ring(0, circle(rf - cb, n)), ring(cb, circle(rf, n)), ring(Lb - cb, circle(rf, n)), ring(Lb, circle(rf - cb, n)));
+    const boreTop = through ? Lb : (c.standoffBore > 0 ? c.standoffBore : Math.min(Lb - 1.5, Math.max(8, 1.2 * c.diameter)));
+    const c0 = Math.min(0.9 * t.pitch, boreTop / 3), csR = Math.min(rBore + c0, (hexBody ? rf : rf) - 0.3);
+    const boreRings = [];
+    for (const z of gridZ(0, boreTop, t.pitch, n).reverse()) {
+      const r = threadRadii(t, z, 0, clr, n), cs = through ? Math.max(csR - z, csR - (boreTop - z)) : (csR - z);
+      for (let i = 0; i < n; i++) r[i] = Math.max(r[i], cs);
+      boreRings.push(ring(z, r));
+    }
+    if (through) return loftBuild([...body, ...boreRings], true, !c.leftHand);
+    const Ls = c.standoffStud, total = Lb + Ls, tipR = Math.max(0.2, t.rMinor - 0.1 * t.pitch), stud = [];
+    for (const z of gridZ(Lb, total, t.pitch, n)) {
+      const r = threadRadii(t, z, Lb, 0, n), cap = tipR + (total - z);
+      for (let i = 0; i < n; i++) r[i] = Math.min(r[i], cap);
+      stud.push(ring(z, r));
+    }
+    return loftBuild([pointRing(boreTop, n), ...boreRings, ...body, ...stud, pointRing(total, n)], false, !c.leftHand);
   }
 
   // ---------------------------------------------------------------- Split bolt
@@ -823,6 +897,12 @@ const BF = (() => {
         c.headDiameter = clamp(c.headDiameter, c.diameter + 6, 300);
         const hub = HeadGeo.hubRadius(c, t.rMajor); c.wingThickness = clamp(c.wingThickness, 1.2, 2 * hub); break;
       }
+      case 'T-bolt':
+        c.headDiameter = clamp(c.headDiameter, c.diameter + 3, 200);
+        c.headWidth = clamp(c.headWidth > 0 ? c.headWidth : 0.6 * c.headDiameter, c.diameter + 1.5, c.headDiameter); break;
+      case 'Eye ring':
+        c.headDiameter = clamp(c.headDiameter, 2.4 * c.diameter, 200);
+        c.headHeight = clamp(c.headHeight, Math.max(1.0, 0.6 * c.diameter), 0.6 * c.headDiameter); break;
       default: c.headDiameter = clamp(c.headDiameter, c.diameter + 1, 200);
     }
     c.flatCut = clamp(c.flatCut, 0.1, 0.35 * t.rMajor);
@@ -842,6 +922,7 @@ const BF = (() => {
     if (c.holeDiameter < 0.4) c.holeDiameter = 0;
     c.pinClearance = clamp(c.pinClearance, 0.05, 0.5);
     if (c.pinDiameter > 0) c.pinDiameter = clamp(c.pinDiameter, 1.0, Math.max(1.0, 2 * (0.55 * t.rMinor - c.pinClearance)));
+    if (c.head === 'Eye ring') { c.printMode = 'Flat'; c.splitBolt = false; c.holeDiameter = 0; }
     if (c.splitBolt) { c.drive = 'None'; c.holeDiameter = 0; c.printMode = 'Upright'; c.taper = 0; }
 
     const rBore = t.rMajor + c.clearance;
@@ -864,6 +945,10 @@ const BF = (() => {
         c.nutAF = clamp(c.nutAF, 2 * (rBore + 1.7), 300);
         c.nutStarDepth = clamp(c.nutStarDepth, 0.1, Math.max(0.1, c.nutAF / 2 - rBore - 1.2)); break;
     }
+    c.standoffAF = clamp(c.standoffAF, c.diameter + 2 * c.clearance + 2.0, 250);
+    c.standoffLength = clamp(c.standoffLength, 3, 200);
+    c.standoffStud = clamp(c.standoffStud, Math.max(2, 2 * c.pitch), 100);
+    c.standoffBore = clamp(c.standoffBore, 0, Math.max(0, c.standoffLength - 1.5));
     c.washerInner = clamp(c.washerInner, 0.5, 200);
     c.washerOuter = clamp(c.washerOuter, c.washerInner + 0.8, 400);
     c.washerThickness = clamp(c.washerThickness, 0.2, 50);
@@ -874,6 +959,7 @@ const BF = (() => {
     const c = sanitized(config);
     if (c.kind === 'Bolt') return c.splitBolt ? SplitBolt.merged(SplitBolt.build(c)) : buildBolt(c);
     if (c.kind === 'Nut') return buildNut(c);
+    if (c.kind === 'Standoff') return buildStandoff(c);
     return buildWasher(c);
   }
   function generateParts(config) {
@@ -924,10 +1010,17 @@ const BF = (() => {
       if (config.nut === 'Knurled thumb') note('Knurl depth', config.nutKnurlDepth, c.nutKnurlDepth);
       if (config.nut === 'Star knob') note('Star depth', config.nutStarDepth, c.nutStarDepth);
       if (c.nutHeight < c.pitch * 2) w.push('Nut is thinner than two thread pitches; it may strip easily');
+    } else if (config.kind === 'Standoff') {
+      note('Diameter', config.diameter, c.diameter); note('Pitch', config.pitch, c.pitch);
+      note(c.standoffBody === 'Hex' ? 'Across flats' : 'Body diameter', config.standoffAF, c.standoffAF);
+      note('Body length', config.standoffLength, c.standoffLength);
+      if (c.standoffStyle === 'Male-Female') { note('Stud length', config.standoffStud, c.standoffStud); w.push('Standoff prints with the threaded hole on the bed and the stud pointing up.'); }
+      else w.push('Coupling: the thread runs through the whole body. Screw a stud or threaded rod into each end.');
     } else {
       note('Inner diameter', config.washerInner, c.washerInner); note('Outer diameter', config.washerOuter, c.washerOuter);
       note('Thickness', config.washerThickness, c.washerThickness); note('Chamfer', config.washerChamfer, c.washerChamfer);
     }
+    if (config.kind === 'Bolt' && c.head === 'Eye ring') w.push('Eye bolt prints flat. The ring is a separate overlapping shape that your slicer merges with the shank.');
     if (config.kind !== 'Washer') {
       if (c.clearance < 0.15) w.push('Clearance below 0.15 mm will likely fuse bolt and nut when printed. Print the fit test strip.');
       else if (c.clearance < 0.25) w.push('Clearance under 0.25 mm may be snug on FDM printers. Print the fit test strip to find your value.');
@@ -971,6 +1064,7 @@ const BF = (() => {
       const mode = c.splitBolt ? '-split' : (c.printMode === 'Flat' ? '-flat' : '');
       return `${size}${hand}-${head}-bolt-${fmt(c.length)}mm${mode}`;
     }
+    if (c.kind === 'Standoff') return `${size}${hand}-${c.standoffStyle === 'Female-Female' ? 'coupling' : 'standoff'}-${c.standoffBody.toLowerCase()}-${fmt(c.standoffLength)}mm`;
     if (c.kind === 'Nut') return `${size}${hand}-${c.nut.toLowerCase().replace(/ /g, '-').replace(/[()]/g, '')}-nut`;
     return `washer${c.washerShape === 'Square' ? '-square' : ''}-${fmt(c.washerInner)}x${fmt(c.washerOuter)}x${fmt(c.washerThickness)}`;
   }
@@ -1006,6 +1100,33 @@ const BF = (() => {
     return { maxParts, defaults, arrange, build, merged };
   })();
 
+  // ---------------------------------------------------------------- Strength estimate and slicer hints
+  // Rough only: tensile stress area x layer strength x 0.5 (voids, thread notch). Upright prints pull across layers (weak, Z); flat prints pull along them (XY).
+  function strength(config, material) {
+    const c = sanitized(config), m = MATERIALS[material] || MATERIALS['PLA+'];
+    if (c.kind !== 'Bolt') return null;
+    const as = PI / 4 * Math.pow(Math.max(0.5, c.diameter - 0.9382 * c.pitch), 2);
+    const upright = c.printMode === 'Upright' && !c.splitBolt && c.head !== 'Eye ring';
+    const mpa = upright ? m.sz : m.sxy, newtons = as * mpa * 0.5;
+    return { area: as, mpa, newtons, kg: newtons / 9.81, safe: newtons / 3 / 9.81, upright,
+      text: `about ${Math.round(newtons)} N (${Math.round(newtons / 9.81)} kg) breaking pull, so keep loads under ${Math.round(newtons / 3 / 9.81)} kg · ${upright ? 'upright: weakest between layers' : 'printed flat: along the layers'}` };
+  }
+  function slicerHints(config) {
+    const c = sanitized(config), h = [];
+    const walls = 'Use 4 or more walls and 3 or more top and bottom layers so the thread is solid, and 15 to 40% infill.';
+    if (c.kind === 'Bolt') {
+      if (c.head === 'Eye ring') { h.push('Prints flat on its side with no supports. Use 5 or more walls; the ring is the weak spot.', 'The ring and the shank are separate overlapping shells. Slicers merge them; in Bambu Studio keep them as one object.'); }
+      else if (c.splitBolt) h.push('Print both halves cut-face down and the pins on their sides. Pins need 100% infill. Use 4 or more walls.');
+      else if (c.printMode === 'Flat') h.push('Lies on its flat side: no supports. Use 4 or more walls. Layers run along the bolt, which makes it stronger in pull than upright.');
+      else h.push(c.head === 'Hex' || c.head === 'Square head' ? 'Prints head-down with no supports. The head corners are chamfered for a clean first layer.' : 'Prints head-down with no supports.', 'Prints upright, so strength across layers is lower. Prefer a flat print for heavy loads.');
+      h.push(walls, 'Layer height 0.12 to 0.16 mm gives smoother threads than 0.2 mm. Turn off "ironing" and "fuzzy skin". Make sure Elephant foot compensation is off or small.');
+    } else if (c.kind === 'Nut') h.push('Prints flat with the thread axis vertical: no supports. Layer height 0.12 to 0.16 mm for a smooth thread. Use 4 or more walls.', 'If it grips, raise the nut clearance or print the fit test strip. Do not use "horizontal hole compensation" unless you also lower the clearance.');
+    else if (c.kind === 'Standoff') h.push(c.standoffStyle === 'Female-Female' ? 'Prints on its end, thread vertical, no supports. Use 4 or more walls.' : 'Prints with the threaded hole on the bed and the stud pointing up: no supports. Use 4 or more walls.', 'The inner thread gets a lead-in so it starts easily. Layer height 0.12 to 0.16 mm.');
+    else h.push('Prints flat, no supports. 2 or more walls are enough.');
+    h.push('Bambu Studio: import the 3MF, the part names and size are already set. Use Standard (not Tree) supports only if you changed the orientation.');
+    return h;
+  }
+
   // ---------------------------------------------------------------- ZIP + 3MF
   const crcTable = (() => { const t = new Uint32Array(256); for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[i] = c >>> 0; } return t; })();
   function crc32(data) { let c = 0xFFFFFFFF; for (let i = 0; i < data.length; i++) c = crcTable[(c ^ data[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
@@ -1026,11 +1147,12 @@ const BF = (() => {
     const out = new Uint8Array(total); let p = 0; for (const a of all) { out.set(a, p); p += a.length; }
     return out;
   }
-  function threeMF(parts, colorHex) {
+  function threeMF(parts, colorHex, meta) {
+    meta = meta || {};
     const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const num = v => { let s = v.toFixed(4); if (s === '-0.0000') s = '0.0000'; return s; };
     const xml = [];
-    xml.push('<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">\n <metadata name="Application">BoltForge</metadata>\n <resources>\n');
+    xml.push(`<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">\n <metadata name="Application">BoltForge ${VERSION}</metadata>\n <metadata name="Title">${esc(meta.title || (parts[0] && parts[0].name) || 'BoltForge part')}</metadata>\n <metadata name="Description">${esc(meta.description || '')}</metadata>\n <metadata name="Designer">BoltForge</metadata>\n <resources>\n`);
     let pid = ''; let hex = colorHex || ''; if (hex.startsWith('#')) hex = hex.slice(1);
     if (/^[0-9a-fA-F]{6}$/.test(hex)) { xml.push(`  <basematerials id="1"><base name="Part" displaycolor="#${hex.toUpperCase()}"/></basematerials>\n`); pid = ' pid="1" pindex="0"'; }
     parts.forEach((p, i) => {
@@ -1068,7 +1190,7 @@ const BF = (() => {
   }
 
   return {
-    VERSION: '4.4', MATERIALS, setItems, fitTestItems, generateAll, FIT_CLEARANCES, Mesh, PROFILE, HEADS, DRIVES, NUTS, metric, imperial, nearestMetric, defaultConfig, applyStandard, applyHeadDefaults, applyDriveDefaults,
+    VERSION, MATERIALS, strength, slicerHints, setItems, fitTestItems, generateAll, FIT_CLEARANCES, Mesh, PROFILE, HEADS, DRIVES, NUTS, metric, imperial, nearestMetric, defaultConfig, applyStandard, applyHeadDefaults, applyDriveDefaults,
     applyNutDefaults, applyWasher, supportsDrive, driveSizeLabel, nutSizeLabel, nutHasFlats, sanitized, generate, generateParts, warnings,
     suggestedFileName, Plate, threeMF, presetJSON, loadPreset, SplitBolt, boltSkeleton, crc32, zipStore,
   };

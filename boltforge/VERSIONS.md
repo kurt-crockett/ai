@@ -1,6 +1,6 @@
 # BoltForge versions
 
-Current version: **4.4** (shown next to the name in the web app, and as the version of BoltForge.app in Finder > Get Info).
+Current version: **4.5** (web), **4.4** (Mac) (shown next to the name in the web app, and as the version of BoltForge.app in Finder > Get Info).
 "Mac" = the Swift app. "Web" = BoltForge.html / index.html. A dash means not in that app.
 
 | Version | Date | What it added | Mac | Web |
@@ -17,10 +17,12 @@ Current version: **4.4** (shown next to the name in the web app, and as the vers
 | 4.2 | Dec 2026 | Fit test strip widened to 7 nuts: 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45 mm | yes | yes |
 | 4.3 | Dec 2026 | Richer status bar: thread summary, material and clearance in use, filament length, rough print time, plate fit marker (green check or red cross); web also shows the loaded favorite and an unsaved-changes dot | yes | yes (unsaved dot web only) |
 | 4.4 | Dec 2026 | Status bar layouts: labeled rows (Part, Size, Print, Plate, File) in the web app on wide screens; a one-line summary with a Details toggle on phones and in the Mac app | yes (summary + Details) | yes (both) |
+| 4.5 | Dec 2026 | New heads: square head, T-bolt, eye bolt (prints flat). Washer-faced hex head and a high-detail corners option. Standoffs (thread hole + stud) and couplings, hex or round. Undo and redo, copy link, find-a-size box, keyboard shortcuts (press ?), inches display, make-matching nut or bolt. Slicer hints per part type, strength estimate in newtons and kg, 3MF with title and description | - | yes |
 
 ## Not built
-Eye bolt, click-to-measure, print-in-place, washer-faced hex head, standoffs and couplings, T-slot and square-head bolts, web worker, print-time estimate.
+Click-to-measure, print-in-place, web worker, precise print-time estimate, Mac port of the 4.5 shapes, other languages.
 
 ## Known status
 - The Mac app's changes since 2.1 have not been compiled by the author (no Swift toolchain in the cloud). Build in Xcode and report errors.
+- Version 4.5 shapes (eye bolt, T-bolt, standoffs) are checked for closed, valid meshes by tests but not yet printed.
 - Not yet checked on a real printer: the best nut clearance for a Bambu P1S with Sunlu PLA+ 2.0 (0.4 mm nozzle). Print the fit test strip and set the default.

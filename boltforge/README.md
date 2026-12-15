@@ -91,3 +91,10 @@ It uses the same geometry, presets and 3MF/STL export as the Mac app, plus a few
 - **Favorites**: named part settings saved in the browser.
 - Add it to the iPhone/iPad home screen from the browser's Share menu.
 Not included in either version: eye bolts and a click-to-measure tool (dimensions show in the status line).
+
+## Version 4.5 additions (web only)
+- **Heads:** Square head, T-bolt (set head length and width), Eye ring (eye bolt, prints flat). Hex heads have a "Washer face" option and "High-detail corners" for smoother edges.
+- **Standoff:** a new part type. Style "Standoff" has a threaded hole in one end and a stud on the other; "Coupling" has the thread through the whole body. Body hex or round.
+- **Using it:** Undo and redo (Ctrl or Cmd+Z, add Shift to redo), Copy link (opens the exact part), Find size box, Units mm or inches (shown in inches, stored in mm), "Make the matching nut" and "Make the matching bolt".
+- **Keys (press ? in the app):** P part or plate, T top view, R reset view, S export STL, M export 3MF, I inches.
+- **Printing:** a Slicer hints panel for the part type, a strength estimate for bolts (rough guide, not a rating), and 3MF files that carry a title and description.

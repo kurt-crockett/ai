@@ -137,6 +137,9 @@ body{height:100vh;height:100dvh}
     <div class="colorbox"><input type="color" id="colorPick" value="#c7ccd6" aria-label="Part color"><input type="text" id="colorHex" value="#C7CCD6" maxlength="7" aria-label="Color hex" autocapitalize="characters" autocomplete="off"></div>
     <button id="savePreset">Save preset</button>
     <span class="filebtn"><button type="button">Load preset</button><input type="file" id="loadPreset" accept=".json,application/json"></span>
+    <button id="undo" title="Undo (Ctrl+Z)" disabled>Undo</button><button id="redo" title="Redo (Ctrl+Shift+Z)" disabled>Redo</button>
+    <button id="share" title="Copy a link that opens this exact part">Copy link</button>
+    <button id="units" title="Show lengths in mm or inches (I)">Units: mm</button>
     <button id="reset">Reset all</button>
   </div></details>
   <div class="exports"><button id="exp3MF">Export 3MF</button><button id="expSTL" class="primary">Export STL</button></div>
