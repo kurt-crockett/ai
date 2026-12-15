@@ -5,6 +5,7 @@
 - **Open the app:** https://centerlinesports.app/mahjong/
 - **How to install (video):** https://centerlinesports.app/mahjong/installapp.html
 - **How to use (video):** https://centerlinesports.app/mahjong/howtouseapp.html
+- **Printable flyer (front and back, with QR code):** https://centerlinesports.app/mahjong/flyer.pdf
 - **Feature guide and pattern format:** [mahjong.md](mahjong.md)
 - **Editing, publishing and backing up the card (admin):** [mahjong_updating_hands.md](mahjong_updating_hands.md)
 - **2-minute iPhone check after big updates:** [mahjong_iphone_checklist.md](mahjong_iphone_checklist.md)
@@ -79,6 +80,7 @@ Open the app link in Safari, tap **Share → Add to Home Screen**. It appears as
 | `backups/` | Copies of the card made before each publish or restore (newest 20 per card) |
 | `sw.js` | Lets the app open without internet |
 | `installapp.html`, `howtouseapp.html` and their `.mp4` videos | The two help videos |
+| `flyer.pdf`, `qr.png` | Printable flyer and its QR code (both open centerlinesports.app/mahjong); linked from the home page |
 | `mahjong_icon.png`, `mahjong_guru_*`, `mahjong_guru_voice.mp3` | Icon, Mahjong Guru pictures and sound |
 | `tests/` | Automatic checks (see below) |
 | `mahjong.md`, `mahjong_updating_hands.md`, `mahjong_iphone_checklist.md` | Guides |
