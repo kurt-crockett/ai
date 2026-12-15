@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-build" content="20261213-2033">
+<meta name="app-build" content="20261214-1748">
 <meta name="theme-color" content="#0f5a3c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1388,7 +1388,7 @@ async function check(auto){if(busy||!/^https?:/.test(location.protocol))return;b
   catch(e){}finally{busy=false}}
 function go(){sessionStorage.setItem('mj.upd',nb);location.replace(location.pathname+'?v='+encodeURIComponent(nb))}
 document.getElementById('updbtn').onclick=go;
-if('serviceWorker' in navigator&&/(^|\.)github\.io$|^localhost$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&/(^|\.)github\.io$|^centerlinesports\.app$|^localhost$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 check(true);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check(false)});}</script>
 </body>
 </html>

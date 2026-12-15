@@ -417,7 +417,7 @@ All access goes through `store` and `sess`, which ignore errors (for example, pr
 | Pictures and sounds | **Saved copy first**, then network |
 | Videos and `backups/` | Not cached |
 
-The cache name (`mjfinder-vN`) is bumped when a cached asset changes (for example, a new Guru sound), so phones fetch the new one. The service worker is registered only on `github.io` (and `localhost` for tests).
+The cache name (`mjfinder-vN`) is bumped when a cached asset changes (for example, a new Guru sound), so phones fetch the new one. The service worker is registered only on `centerlinesports.app` and `github.io` (and `localhost` for tests).
 
 ### 11.2 App updates
 
