@@ -98,7 +98,7 @@ public enum PrintMaterial: String, CaseIterable, Identifiable {
     case plaPlus = "PLA+", pla = "PLA", petg = "PETG", abs = "ABS / ASA", resin = "Resin"
     public var id: String { rawValue }
     public var clearance: Double {
-        switch self { case .plaPlus: return 0.30; case .pla: return 0.25; case .petg: return 0.35; case .abs: return 0.30; case .resin: return 0.15 }
+        switch self { case .plaPlus: return 0.45; case .pla: return 0.25; case .petg: return 0.35; case .abs: return 0.30; case .resin: return 0.15 }
     }
     /// Solid density in g/cm³.
     public var density: Double {
@@ -110,7 +110,7 @@ public enum PrintMaterial: String, CaseIterable, Identifiable {
 }
 
 public enum Fastener {
-    public static let version = "4.4"
+    public static let version = "4.6"
     public static let fitClearances: [Double] = [0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45]
 
     /// A short test bolt plus five nuts at different clearances, to find the right fit for a printer.
