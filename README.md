@@ -13,7 +13,9 @@ Center Line Sports is a free, static website that links to a set of web apps for
 
 The site also has a **[blog](https://centerlinesports.app/blog/)** (`/blog/`) for news, app updates, and tips.
 
-Coming soon (listed on the homepage, not built yet): Football, Baseball, Basketball, Lacrosse, Golf, Volleyball, Pinochle, Euchre.
+The homepage lists only the sports apps. The Mahjong Hand Finder is still live at `/mahjong/` but is no longer linked from the homepage.
+
+Coming soon (listed on the homepage, not built yet): Football, Baseball, Basketball, Lacrosse, Golf, Volleyball.
 
 There are no servers, databases, or accounts. Everything is static files served by GitHub Pages, and each app keeps its data in the visitor's own browser.
 
@@ -211,7 +213,7 @@ To create each one: Gmail search bar → filter icon → put the text (with quot
 │   ├── favicon.svg, favicon-32.png   Browser tab icon
 │   ├── apple-touch-icon.png          iPhone/iPad Home Screen icon (180×180)
 │   ├── share.png                     Link-preview image (1200×630)
-│   └── hockey-/soccer-/mahjong-preview.jpg   "See the apps" screenshots
+│   └── hockey-/soccer-/mahjong-preview.jpg   "See the apps" screenshots (mahjong's is no longer used on the homepage)
 ├── hockey/               Hockey Practice Planner (live)
 ├── soccer/               Soccer Practice Planner (live)
 ├── mahjong/              Mahjong Hand Finder (live)
@@ -235,11 +237,10 @@ One self-contained HTML file with inline CSS and a small inline script. No frame
 
 | Section | Notes |
 |---|---|
-| Header | Wordmark plus a menu: Sports · Games · Apps · Blog · About · FAQ · Contact (Sports, Games, and Apps scroll on the page; the rest open their own pages) |
+| Header | Wordmark plus a menu: Sports · Apps · Blog · About · FAQ · Contact (Sports and Apps scroll on the page; the rest open their own pages) |
 | Hero | Logo, "Play at Center Line.", one-line intro |
 | Sports | Hockey and Soccer cards (with "Practice Planner" tags), then 6 coming-soon cards |
-| Table games | Mahjong card ("Hand Finder" tag), then Pinochle and Euchre coming-soon cards |
-| See the apps | Screenshots. Hockey and Soccer open the apps; Mahjong opens its how-to video. |
+| See the apps | Hockey and Soccer screenshots (two columns); each opens its app. |
 | Help strip | Two cards: **Read the FAQ** → `/faq/` and **Send us a message** → `/contact/` |
 | Footer | © year (filled in automatically), Blog, About, FAQ, and Contact links |
 
