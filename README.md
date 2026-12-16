@@ -3,7 +3,7 @@
 **Live site:** https://centerlinesports.app
 **Repository:** `kurt-crockett/ai` (GitHub Pages, `main` branch, repo root)
 
-Center Line Sports is a free, static website that links to a set of web apps for sports and table games:
+Center Line Sports is a free, static website that links to a set of web apps for sports:
 
 | App | Path | What it does |
 |---|---|---|
@@ -13,7 +13,7 @@ Center Line Sports is a free, static website that links to a set of web apps for
 
 The site also has a **[blog](https://centerlinesports.app/blog/)** (`/blog/`) for news, app updates, and tips.
 
-The homepage lists only the sports apps. The Mahjong Hand Finder is still live at `/mahjong/` but is no longer linked from the homepage.
+The site's pages (homepage, About, FAQ, Contact, blog, 404) cover only the sports apps. The Mahjong Hand Finder is still live at `/mahjong/` by direct link, but no site page links to it, and its blog post is unlisted (see section 7).
 
 Coming soon (listed on the homepage, not built yet): Football, Baseball, Basketball, Lacrosse, Golf, Volleyball.
 
@@ -168,8 +168,7 @@ flowchart LR
 |---|---|---|
 | Hockey Practice Planner | `Hockey` | `[CLS Hockey] New message from centerlinesports.app` |
 | Soccer Practice Planner | `Soccer` | `[CLS Soccer] New message from centerlinesports.app` |
-| Mahjong Hand Finder | `Mahjong` | `[CLS Mahjong] New message from centerlinesports.app` |
-| Coming soon: notify me or suggest a game | `Coming soon` | `[CLS Coming Soon] …`, or `[CLS Coming Soon] Notify me: <Sport>` from a card |
+| Coming soon: notify me or suggest a sport | `Coming soon` | `[CLS Coming Soon] …`, or `[CLS Coming Soon] Notify me: <Sport>` from a card |
 | Website or something else | `General` | `[CLS General] New message from centerlinesports.app` |
 
 The values and tags are set in `index.html` on each `<option>` (`value` and `data-tag`).
@@ -180,13 +179,12 @@ The values and tags are set in `index.html` on each `<option>` (`value` and `dat
 |---|---|
 | `"CLS Hockey"` | Hockey |
 | `"CLS Soccer"` | Soccer |
-| `"CLS Mahjong"` | Mahjong |
 | `"CLS Coming Soon"` | Coming Soon |
 | `"CLS General"` | General |
 
 To create each one: Gmail search bar → filter icon → put the text (with quotes) in **Subject** → **Create filter** → **Apply the label** (and optionally **Also apply filter to matching conversations**) → **Create filter**.
 
-**Notify me:** each coming-soon card links to `/contact/?topic=Coming%20soon&sport=<Sport>`. The Contact page reads those values, picks the "Coming soon" topic, and fills in the message. This works without any script on the homepage. The page also accepts `?topic=Hockey` (or Soccer, Mahjong, General) to preselect a topic.
+**Notify me:** each coming-soon card links to `/contact/?topic=Coming%20soon&sport=<Sport>`. The Contact page reads those values, picks the "Coming soon" topic, and fills in the message. This works without any script on the homepage. The page also accepts `?topic=Hockey` (or Soccer, General) to preselect a topic. The Mahjong topic was removed; an old `?topic=Mahjong` link just leaves the dropdown unselected.
 
 **Contact list from Gmail:** [`tools/gmail-contact-list/`](tools/gmail-contact-list/) holds a Google Apps Script that searches Gmail for the `[CLS …]` form messages and builds a private Google Sheet of everyone who wrote (with a "Notify me" list per sport). The list itself lives only in Google Sheets. Never commit names or email addresses to this public repo.
 
@@ -205,14 +203,14 @@ To create each one: Gmail search bar → filter icon → put the text (with quot
 │   ├── index.html        Blog home: "From the bench" with a card per post
 │   ├── blog.css          Shared styles for the blog, About, FAQ, and Contact pages (linked as blog.css?v=N; raise N whenever it changes so browsers fetch the new copy)
 │   ├── feed.xml          RSS feed
-│   └── <slug>/index.html One folder per post (welcome, practice-planners, mahjong-hand-finder)
+│   └── <slug>/index.html One folder per post (welcome, practice-planners; mahjong-hand-finder is unlisted)
 ├── CNAME                 Custom domain for GitHub Pages
 ├── README.md             This file
 ├── assets/
 │   ├── center-line-sports-logo.png   Logo used on the homepage and 404
 │   ├── favicon.svg, favicon-32.png   Browser tab icon
 │   ├── apple-touch-icon.png          iPhone/iPad Home Screen icon (180×180)
-│   ├── share.png                     Link-preview image (1200×630)
+│   ├── share.png                     Link-preview image (1200×630): "Free practice planners for coaches · Hockey · Soccer"
 │   └── hockey-/soccer-/mahjong-preview.jpg   "See the apps" screenshots (mahjong's is no longer used on the homepage)
 ├── hockey/               Hockey Practice Planner (live)
 ├── soccer/               Soccer Practice Planner (live)
@@ -258,9 +256,9 @@ These pages share one look (`blog/blog.css`): the same header menu, a navy hero 
 
 | Page | Path | Contents |
 |---|---|---|
-| About | [`/about/`](https://centerlinesports.app/about/) | The story (retired software engineer, 10 years coaching hockey, mahjong with friends), at-a-glance facts, values, contact panel |
+| About | [`/about/`](https://centerlinesports.app/about/) | The story (retired software engineer, 10 years coaching hockey), at-a-glance facts, values, contact panel |
 | FAQ | [`/faq/`](https://centerlinesports.app/faq/) | Six tap-to-open questions, then "Didn't find your answer?" linking to Contact |
-| Contact | [`/contact/`](https://centerlinesports.app/contact/) | Helpful links (FAQ, MJ Finder video, blog) and the contact form (section 4) |
+| Contact | [`/contact/`](https://centerlinesports.app/contact/) | Helpful links (FAQ, blog) and the contact form (section 4) |
 
 ### Blog (`/blog/`)
 
@@ -270,7 +268,7 @@ Plain HTML pages, like the rest of the site, with no blog engine and no build st
 |---|---|
 | Blog home ("From the bench") | [`/blog/`](https://centerlinesports.app/blog/) |
 | Welcome to Center Line Sports | [`/blog/welcome/`](https://centerlinesports.app/blog/welcome/) |
-| Mahjong Hand Finder is live | [`/blog/mahjong-hand-finder/`](https://centerlinesports.app/blog/mahjong-hand-finder/) |
+| Mahjong Hand Finder is live (unlisted: not on the blog home, in the feed, or linked from other posts) | [`/blog/mahjong-hand-finder/`](https://centerlinesports.app/blog/mahjong-hand-finder/) |
 | Hockey and Soccer Practice Planners are live | [`/blog/practice-planners/`](https://centerlinesports.app/blog/practice-planners/) |
 | RSS feed | [`/blog/feed.xml`](https://centerlinesports.app/blog/feed.xml) |
 
@@ -292,7 +290,7 @@ The blog's headline is currently **"From the bench"**. These alternatives are be
 | The Huddle | Works for every sport; feels like news shared with the team |
 | Notes from the Line | Direct nod to Center Line, and less tied to one sport than "the bench" |
 | Chalk Talk | The coaching term for drawing plays on a board, which is what the planners do |
-| Game Notes | Simple and neutral; fits hockey, soccer, and mahjong equally |
+| Game Notes | Simple and neutral; fits every sport equally |
 | Between Plays | Casual; suggests tips and updates in the moments between games |
 
 Top picks so far: **Notes from the Line** (ties to the brand) and **Chalk Talk** (suits the practice planners).
