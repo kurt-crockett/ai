@@ -27,6 +27,12 @@ const strip = (code, file) => {
   return out.trim();
 };
 
+// One shared scope in the built file, so two modules must never declare the same top-level name.
+const seen = new Map();
+for (const f of order) for (const m of read(f).matchAll(/^(?:export )?(?:async )?(?:function\*? |const |let |class )([\w$]+)/gm)) {
+  if (seen.has(m[1]) && m[1] !== 'G') throw new Error(`${m[1]} is declared in both ${seen.get(m[1])} and ${f}`);
+  seen.set(m[1], f);
+}
 const js = order.map(f => `/* ---------- ${f} ---------- */\n` + strip(read(f), f)).join('\n\n');
 // app.html sits in src/, so it links shared files as ../x; soccer.html sits beside them.
 const html = read('app.html').replace(/(href|src)="\.\.\//g, '$1="');

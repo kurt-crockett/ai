@@ -57,7 +57,7 @@ The first time you open the app, it loads a **Sample practice** with two drills 
 | **⋯** (top right) | Image, print/PDF, export, import, settings, lock, and help. |
 | **Toolbar** | Undo/Redo, Select, objects to place, line types, Delete. |
 | **Options bar** (below toolbar) | Changes depending on what you're doing: player role and team, line color and step, or the settings of the selected item. |
-| **Notice bar** (below the toolbar, when needed) | A backup reminder or a new-version message. |
+| **Notice bar** (below the toolbar, when needed) | A backup reminder, a sync problem, or a new-version message. |
 | **Field** | Where you build the drill. Pinch with two fingers to zoom in; tap **⤢ Fit** (top right of the field) to zoom back out. |
 | **Snapshot bar** | Download the drill as a PNG, PDF, or video, or erase the drawing. |
 | **Animation bar** (bottom) | Reset, Back, Play/Pause, Step, speed, Loop. |
@@ -420,6 +420,26 @@ Plans are saved **on the device you're using**, in that browser's database. Your
 - **Backup reminder:** if you've changed plans and haven't used **Export all plans** for 14 days, a yellow bar asks you to back up. Tap **Back up now**, or **Later** to be reminded again in 3 days.
 - **Two windows at once:** if the app is open in two tabs or windows, a change in one shows up in the other. If both change the same plan at the same moment, nothing is lost: you get both versions, one named "(this window)".
 
+### Sync between devices (optional)
+Sync keeps your plans the same on your Mac, iPad and iPhone without exporting files. It uses a **secret GitHub Gist** (a private file in your free GitHub account) as the go-between. Your plans are **encrypted on the device** before they leave it, so GitHub only ever stores scrambled data.
+
+**Turn it on (first device):**
+1. Sign in at github.com (a free account is fine) and open **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
+2. Give it a name, pick an expiry, and under **Account permissions** set **Gists** to **Read and write**. Nothing else is needed. Copy the token.
+3. In the app, open **⋯ → Settings → 🔄 Sync**, paste the token and tap **Turn on sync**.
+
+**Add another device:** on the first device tap **Copy setup link**, then send the link to yourself (AirDrop, Notes, Messages) and open it on the other device. Or paste the same token there and type the **sync key** (Settings → 🔄 Sync → **Show sync key**). An untouched sample plan on the new device is dropped; any other plans there are added to the shared set.
+
+**How it behaves:**
+- Changes sync a few seconds after you make them, every 2 minutes while the app is open, when you come back to the app, and when you tap **Sync now**.
+- Plans, library drills and your own templates sync, and so do deletions. Settings, rosters, the password lock and version history stay on each device.
+- If two devices change the same plan before syncing, nothing is lost: you get both versions, one named "(other device)".
+- Without internet the app works as usual and syncs when you're back online.
+- If GitHub turns the token down (for example it expired), a bar says so with a **Sync settings** button. Tap **Change token** there and paste a new one.
+- **Turn off on this device** stops sync on that device only. Plans stay where they are.
+
+Keep the token, sync key and setup link private: together they open your synced plans. The token is stored only in this app on each device. While sync is on, the backup reminder is turned off, but **Export all plans** still works as an extra copy.
+
 ### Move plans between devices or share with other coaches
 1. **⋯ → Export this plan** (or **Export all plans**).
    - On iPhone/iPad the Share sheet opens: AirDrop, Messages, Mail, or **Save to Files** (iCloud Drive).
@@ -486,7 +506,7 @@ To get a PDF instead of paper:
 
 ## 14. Settings
 
-**⋯ → Settings** has five tabs. It reopens on the last tab you used.
+**⋯ → Settings** has six tabs. It reopens on the last tab you used.
 
 | Tab | What's in it |
 |---|---|
@@ -494,6 +514,7 @@ To get a PDF instead of paper:
 | **⚽ Field** | Field style pictures, item size, print style, field direction, step numbers |
 | **⭐ Center logo** | Center circle logo, team name or initials, main and accent colors, your own image |
 | **💾 Data** | Last backup, Export all / Import, storage status, offline status, app version |
+| **🔄 Sync** | Turn sync on or off, Sync now, setup link, sync key, change token. See [Sync between devices](#sync-between-devices-optional). |
 | **🔒 Lock** | Password lock |
 
 Details:
@@ -511,7 +532,7 @@ Details:
 | **Show step numbers on lines** | Turns the circled step numbers on or off |
 | **Password lock** | See below |
 
-Settings, including field style and an uploaded center logo, are saved on each device. Set them on every device you use.
+Settings, including field style and an uploaded center logo, are saved on each device and are not synced. Set them on every device you use.
 
 ---
 
@@ -554,7 +575,7 @@ The password is stored only on that device. It keeps out casual edits but is not
 - **The wrong player moves:** select the line and set **Moves:** to the right player or ball.
 - **A pass doesn't move the ball:** make sure the pass starts where the ball is at that moment (the end of the dribble or previous pass), or set **Moves:** to the ball.
 - **Items too small on iPhone:** turn the phone sideways, use **Half** or **Third**, or set **Item size → Large**.
-- **Plans missing on another device:** plans don't sync on their own. Use Export → Import, or send single drills by link (see section 12).
+- **Plans missing on another device:** turn on sync (Settings → 🔄 Sync), or use Export → Import, or send single drills by link (see section 12). If sync is on, tap **Sync now** on both devices.
 - **Plans disappeared:** clearing Safari's website data deletes saved plans, and Safari can clear a site's data after 7 days without a visit in a Safari tab. Keep a backup with **Export all plans** (the app reminds you). Using the Home Screen app instead of a Safari tab avoids the 7-day rule.
 - **Screen turns off during practice:** see the note in [Run practice mode](#10-run-practice-mode) about Auto-Lock.
 - **Video button says the browser can't record:** use Safari or Chrome.
