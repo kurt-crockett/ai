@@ -9,11 +9,10 @@ Center Line Sports is a free, static website that links to a set of web apps for
 |---|---|---|
 | Hockey Practice Planner | [`/hockey/`](https://centerlinesports.app/hockey/) | Draw, save, and animate drills on an NHL rink |
 | Soccer Practice Planner | [`/soccer/`](https://centerlinesports.app/soccer/) | Draw, save, and animate drills on a soccer field |
-| Mahjong Hand Finder (MJ Finder) | [`/mahjong/`](https://centerlinesports.app/mahjong/) | Tap in tiles and rank the hands on the card |
 
 The site also has a **[blog](https://centerlinesports.app/blog/)** (`/blog/`) for news, app updates, and tips.
 
-The site's pages (homepage, About, FAQ, Contact, blog, 404) cover only the sports apps. The Mahjong Hand Finder is still live at `/mahjong/` by direct link, but no site page links to it, and its blog post is unlisted (see section 7).
+The Mahjong Hand Finder was removed from the site in December 2026 (the `mahjong/` folder, its blog post, screenshot, and test workflow were deleted; `/mahjong/` now shows the 404 page). It's still in the git history if it's ever needed again.
 
 Coming soon (listed on the homepage, not built yet): Football, Baseball, Basketball, Lacrosse, Golf, Volleyball.
 
@@ -203,7 +202,7 @@ To create each one: Gmail search bar → filter icon → put the text (with quot
 │   ├── index.html        Blog home: "From the bench" with a card per post
 │   ├── blog.css          Shared styles for the blog, About, FAQ, and Contact pages (linked as blog.css?v=N; raise N whenever it changes so browsers fetch the new copy)
 │   ├── feed.xml          RSS feed
-│   └── <slug>/index.html One folder per post (welcome, practice-planners; mahjong-hand-finder is unlisted)
+│   └── <slug>/index.html One folder per post (welcome, practice-planners)
 ├── CNAME                 Custom domain for GitHub Pages
 ├── README.md             This file
 ├── assets/
@@ -211,10 +210,9 @@ To create each one: Gmail search bar → filter icon → put the text (with quot
 │   ├── favicon.svg, favicon-32.png   Browser tab icon
 │   ├── apple-touch-icon.png          iPhone/iPad Home Screen icon (180×180)
 │   ├── share.png                     Link-preview image (1200×630): "Free practice planners for coaches · Hockey · Soccer"
-│   └── hockey-/soccer-/mahjong-preview.jpg   "See the apps" screenshots (mahjong's is no longer used on the homepage)
+│   └── hockey-/soccer-preview.jpg    "See the apps" screenshots
 ├── hockey/               Hockey Practice Planner (live)
 ├── soccer/               Soccer Practice Planner (live)
-├── mahjong/              Mahjong Hand Finder (live)
 ├── hockey-preview/       Test copy of the hockey app for a pull request (separate data)
 ├── soccer-preview/       Test copy of the soccer app for a pull request (separate data)
 ├── boltforge/            BoltForge: macOS STL fastener generator (+ web version)
@@ -222,7 +220,7 @@ To create each one: Gmail search bar → filter icon → put the text (with quot
 ├── spotify/              Song-clip player page
 ├── flag/                 Flag mounting ring design notes
 ├── tools/gmail-contact-list/  Google Apps Script: build a private contact list from the form emails in Gmail
-└── .github/workflows/    hockey-, soccer-, mahjong-tests.yml; pages-retry.yml
+└── .github/workflows/    hockey-, soccer-tests.yml; pages-retry.yml
 ```
 
 Everything in the repo is public and reachable at `centerlinesports.app/<path>`, including the folders that aren't linked from the homepage.
@@ -268,7 +266,6 @@ Plain HTML pages, like the rest of the site, with no blog engine and no build st
 |---|---|
 | Blog home ("From the bench") | [`/blog/`](https://centerlinesports.app/blog/) |
 | Welcome to Center Line Sports | [`/blog/welcome/`](https://centerlinesports.app/blog/welcome/) |
-| Mahjong Hand Finder is live (unlisted: not on the blog home, in the feed, or linked from other posts) | [`/blog/mahjong-hand-finder/`](https://centerlinesports.app/blog/mahjong-hand-finder/) |
 | Hockey and Soccer Practice Planners are live | [`/blog/practice-planners/`](https://centerlinesports.app/blog/practice-planners/) |
 | RSS feed | [`/blog/feed.xml`](https://centerlinesports.app/blog/feed.xml) |
 
@@ -315,15 +312,15 @@ Writing tips: lead with what the reader gets, use short sections with headings, 
 
 Each app is a static single-page web app. Details are in each folder's own README and docs.
 
-| | Hockey / Soccer planners | Mahjong Hand Finder |
-|---|---|---|
-| Code | ES modules in `src/`, joined into one `hockey.html` / `soccer.html` by `build.mjs` (Node, no dependencies) | `mahjong.html` plus JSON card files |
-| Data | IndexedDB in the visitor's browser; settings in localStorage. Nothing is sent to a server. | The card file is encrypted (AES-GCM, key from the card password via PBKDF2). Players need the card password once per session. |
-| Moving data | Export/Import JSON files; drill links pack the drill into the URL after `#drill=` (never sent to a server) | Admin publishes card updates to GitHub from inside the app |
-| Offline | `sw.js` service worker keeps a copy; shows a Reload banner when a new version is posted | `sw.js` service worker; updates itself when a new version or card is published |
-| Home Screen | `manifest.webmanifest` (`start_url` = the app page, `display: standalone`) | Add to Home Screen from Safari |
-| Tests | Playwright smoke tests in `tests/`, run by GitHub Actions | Playwright smoke tests with a made-up practice card |
-| Docs | `README.md`, `HOW-TO-USE.md` | `README.md`, `ARCHITECTURE.md`, `mahjong.md`, help videos |
+| | Hockey / Soccer planners |
+|---|---|
+| Code | ES modules in `src/`, joined into one `hockey.html` / `soccer.html` by `build.mjs` (Node, no dependencies) |
+| Data | IndexedDB in the visitor's browser; settings in localStorage. Nothing is sent to a server. |
+| Moving data | Export/Import JSON files; drill links pack the drill into the URL after `#drill=` (never sent to a server) |
+| Offline | `sw.js` service worker keeps a copy; shows a Reload banner when a new version is posted |
+| Home Screen | `manifest.webmanifest` (`start_url` = the app page, `display: standalone`) |
+| Tests | Playwright smoke tests in `tests/`, run by GitHub Actions |
+| Docs | `README.md`, `HOW-TO-USE.md` |
 
 ---
 
